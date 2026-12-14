@@ -36,7 +36,8 @@ app.post('/api/create-payment', async (req, res) => {
   try {
     const r = await FLW.post('/payments', {
       tx_ref, amount, currency,
-      payment_options: currency === 'XAF' ? 'mobilemoney' : 'card,banktransfer,ussd',
+      payment_options: currency === 'XAF' ? 'mobilemoneyfranco' : 'card,banktransfer,ussd',
+redirect_url: 'https://cvapay.onrender.com',
       customer: { email, name, phonenumber: phone },
       customizations: { title: 'CvaPay', description: `CvaPay - ${amount} ${currency} to ${to_currency}` },
       meta: { to_currency, receiver_bank, receiver_account, receiver_name, phone }
