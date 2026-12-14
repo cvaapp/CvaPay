@@ -2,134 +2,151 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CvaPay - CFA to Naira in Minutes</title>
+<title>CvaPay - CFA to Naira</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui;background:#0a1f14;color:#111}
-.top{background:#0a7a42;color:white;padding:22px 18px 28px;text-align:center;border-radius:0 0 24px 24px}
-.top h1{margin:0;font-size:32px}
-.top p{opacity:.9;margin:6px 0 0}
-.card{background:white;margin:-12px 16px 16px;padding:20px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-label{font-size:13px;font-weight:600;color:#555}
-input,select{width:100%;padding:13px;margin:6px 0 12px;border:1.5px solid #e5e5e5;border-radius:12px;font-size:16px}
-select{background:#f8f8f8}
-.rate{background:#e8f5e9;border:1px dashed #0a7a42;padding:14px;border-radius:12px;text-align:center;margin:8px 0}
+body{margin:0;font-family:system-ui;background:#0a1f14}
+.top{background:#0a7a42;color:white;padding:20px;text-align:center}
+.top h1{margin:0;font-size:30px}
+.card{background:white;margin:12px;padding:18px;border-radius:18px}
+label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}
+input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}
+.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}
 .rate b{font-size:22px;color:#0a7a42}
-.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:8px}
+.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}
 .btn2{background:#111}
-.small{font-size:12px;color:#777;text-align:center;margin-top:10px}
-.wa-wrap{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.wa{background:#25D366;color:white;padding:12px 16px;border-radius:50px;text-decoration:none;font-weight:700;box-shadow:0 5px 15px rgba(0,0,0,.2);font-size:14px}
-.trust{display:flex;gap:8px;margin-top:12px}
-.trust div{flex:1;background:#f6f6f6;padding:10px;border-radius:12px;text-align:center;font-size:12px}
-#verifyMsg{font-size:13px;margin:-8px 0 10px;color:#0a7a42;min-height:18px}
+#verifyMsg{font-size:13px;color:#e65100;margin-top:6px}
+.wa-wrap{position:fixed;bottom:14px;right:14px;display:flex;flex-direction:column;gap:8px}
+.wa{background:#25D366;color:white;padding:10px 14px;border-radius:50px;text-decoration:none;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
-<div class="top"><h1>💚 CvaPay</h1><p>CFA ↔ Naira • Fast • Safe • Low Fee</p><p style="font-size:12px">Live rate • Updated every minute</p></div>
+<div class="top"><h1>💚 CvaPay</h1><p style="margin:4px 0 0">CFA ↔ Naira • Live rate • 1.5% fee</p></div>
 <div class="card">
-<label>YOU SEND</label>
-<input id="amount" type="number" value="50000" oninput="getRate()">
-<div style="display:flex;gap:10px">
-<div style="flex:1"><label>FROM</label><select id="from" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select></div>
-<div style="flex:1"><label>TO</label><select id="to" onchange="getRate()"><option>NGN</option><option>XAF</option></select></div>
-</div>
-<div class="rate"><div>YOU RECEIVE</div><b id="result">Loading rate...</b><div id="fee" style="font-size:12px;color:#555"></div><div id="rateInfo" style="font-size:12px;color:#555"></div></div>
-<label>YOUR NAME</label><input id="name" placeholder="John Doe">
-<label>YOUR PHONE (MoMo)</label><input id="phone" placeholder="237689352097 or 2348069825025">
-<label>EMAIL</label><input id="email" placeholder="you@gmail.com">
-<label>RECEIVER BANK NAME</label>
-<input id="bankSearch" placeholder="Type bank name e.g Access..." oninput="filterBanks()">
-<select id="rbank"></select>
-<label>RECEIVER ACCOUNT NUMBER</label>
-<input id="racc" placeholder="0123456789" maxlength="10" oninput="verifyAccount()">
+
+<label>1. YOU SEND - AMOUNT</label>
+<input id="sendAmount" type="number" value="50000" oninput="getRate()">
+
+<label>2. FROM</label>
+<select id="fromCurr" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select>
+
+<label>3. TO</label>
+<select id="toCurr" onchange="getRate()"><option>NGN</option><option>XAF</option></select>
+
+<div class="rate"><div>YOU RECEIVE</div><b id="result">Loading...</b><div id="fee" style="font-size:12px"></div><div id="rateInfo" style="font-size:12px"></div></div>
+
+<label>4. YOUR NAME (Sender)</label>
+<input id="senderName" placeholder="e.g Chibuodogwu Ekwunife">
+
+<label>5. YOUR PHONE</label>
+<input id="senderPhone" placeholder="e.g 237689352097" inputmode="numeric">
+
+<label>6. YOUR EMAIL</label>
+<input id="senderEmail" placeholder="e.g cvaapp.inc@gmail.com">
+
+<label>7. RECEIVER BANK</label>
+<select id="recvBank">
+<option value="044">Access Bank</option>
+<option value="058">GTBank</option>
+<option value="011">First Bank</option>
+<option value="033">UBA</option>
+<option value="057">Zenith Bank</option>
+<option value="214">First City Monument Bank</option>
+<option value="035">Wema Bank</option>
+<option value="032">Union Bank</option>
+<option value="070">Fidelity Bank</option>
+<option value="221">Stanbic IBTC</option>
+<option value="232">Sterling Bank</option>
+<option value="305">OPay</option>
+<option value="312">PalmPay</option>
+<option value="50515">Moniepoint</option>
+<option value="50211">Kuda Bank</option>
+</select>
+
+<label>8. RECEIVER ACCOUNT NUMBER (10 digits)</label>
+<input id="recvAccount" placeholder="e.g 8069825025" maxlength="10" inputmode="numeric" oninput="verifyAccount()">
 <div id="verifyMsg"></div>
-<label>RECEIVER NAME</label>
-<input id="rname" placeholder="Auto-fills, or type manually">
+
+<label>9. RECEIVER NAME</label>
+<input id="recvName" placeholder="Type receiver name here">
+
 <button class="btn" onclick="pay()">Continue to Pay →</button>
 <button class="btn btn2" onclick="getRate()">🔄 Refresh Rate</button>
-<div class="trust"><div>⚡ 5-10 mins</div><div>🔒 Secured by Flutterwave</div><div>💸 1.5% fee</div></div>
-<p class="small">CvaPay is powered by Flutterwave. Your money is safe.<br>🇨🇲 Cameroon: +237 689 35 20 97<br>🇳🇬 Nigeria: +234 806 982 5025</p>
+<p style="font-size:12px;color:#777;text-align:center">🇨🇲 +237 689 35 20 97<br>🇳🇬 +234 806 982 5025</p>
 </div>
+
 <div class="wa-wrap">
-<a class="wa" href="https://wa.me/237689352097?text=Hi%20CvaPay%20Cameroon%20I%20need%20help">💬 🇨🇲 Cameroon Help</a>
-<a class="wa" href="https://wa.me/2348069825025?text=Hi%20CvaPay%20Nigeria%20I%20need%20help">💬 🇳🇬 Nigeria Help</a>
+<a class="wa" href="https://wa.me/237689352097">💬 🇨🇲 Cameroon</a>
+<a class="wa" href="https://wa.me/2348069825025">💬 🇳🇬 Nigeria</a>
 </div>
+
 <script>
-let allBanks = [];
-async function loadBanks(){
-  try{ const r = await fetch('/api/banks'); allBanks = await r.json(); }catch(e){ allBanks = []; }
-  const sel = document.getElementById('rbank');
-  sel.innerHTML = allBanks.map(b=>`<option value="${b.code}">${b.name}</option>`).join('');
-}
-function filterBanks(){
-  const q = document.getElementById('bankSearch').value.toLowerCase();
-  const filtered = allBanks.filter(b=>b.name.toLowerCase().includes(q));
-  const sel = document.getElementById('rbank');
-  sel.innerHTML = filtered.map(b=>`<option value="${b.code}">${b.name}</option>`).join('');
-  if(filtered.length>0) sel.value = filtered[0].code;
-}
 async function getRate(){
-  const a = document.getElementById('amount').value;
-  const f = document.getElementById('from').value;
-  const t = document.getElementById('to').value;
-  document.getElementById('result').innerText = 'Loading...';
+  const a=document.getElementById('sendAmount').value;
+  const f=document.getElementById('fromCurr').value;
+  const t=document.getElementById('toCurr').value;
+  document.getElementById('result').innerText='Loading...';
   try{
-    const r = await fetch(`/api/rate?amount=${a}&from=${f}&to=${t}`);
-    const d = await r.json();
+    const r=await fetch('/api/rate?amount='+a+'&from='+f+'&to='+t);
+    const d=await r.json();
     if(d.youReceive){
-      document.getElementById('result').innerText = d.youReceive.toLocaleString() + ' ' + t;
-      document.getElementById('fee').innerText = 'Fee: ' + d.fee.toLocaleString() + ' ' + t + ' (1.5%) included';
-      document.getElementById('rateInfo').innerText = 'Live rate: 1 ' + f + ' = ' + Number(d.rate).toFixed(4) + ' ' + t;
-    } else { document.getElementById('result').innerText = 'Rate unavailable, tap Refresh'; }
-  }catch(e){ document.getElementById('result').innerText = 'Rate unavailable, tap Refresh'; }
+      document.getElementById('result').innerText=d.youReceive.toLocaleString()+' '+t;
+      document.getElementById('fee').innerText='Fee: '+d.fee.toLocaleString()+' '+t+' (1.5%)';
+      document.getElementById('rateInfo').innerText='1 '+f+' = '+Number(d.rate).toFixed(4)+' '+t;
+    } else { document.getElementById('result').innerText='Tap Refresh Rate'; }
+  }catch(e){ document.getElementById('result').innerText='Tap Refresh Rate'; }
 }
-function swapCheck(){ const f=document.getElementById('from').value; document.getElementById('to').value = f==='XAF'?'NGN':'XAF'; getRate(); }
-let verifyTimer;
+function swapCheck(){
+  const f=document.getElementById('fromCurr').value;
+  document.getElementById('toCurr').value = f==='XAF' ? 'NGN' : 'XAF';
+  getRate();
+}
+let vt;
 function verifyAccount(){
-  clearTimeout(verifyTimer);
-  const num = document.getElementById('racc').value;
-  if(num.length !== 10){ document.getElementById('verifyMsg').innerText=''; return; }
-  document.getElementById('verifyMsg').innerText = 'Verifying...';
-  document.getElementById('verifyMsg').style.color = '#0a7a42';
-  verifyTimer = setTimeout(async()=>{
+  clearTimeout(vt);
+  const num=document.getElementById('recvAccount').value;
+  if(num.length!==10){ document.getElementById('verifyMsg').innerText=''; return; }
+  document.getElementById('verifyMsg').innerText='Verifying...';
+  vt=setTimeout(async()=>{
     try{
-      const r = await fetch('/api/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:num, account_bank:document.getElementById('rbank').value})});
-      const d = await r.json();
+      const r=await fetch('/api/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:num,account_bank:document.getElementById('recvBank').value})});
+      const d=await r.json();
       if(d.account_name){
-        document.getElementById('rname').value = d.account_name;
-        document.getElementById('verifyMsg').innerText = '✅ Verified: ' + d.account_name;
-        document.getElementById('verifyMsg').style.color = '#0a7a42';
+        document.getElementById('recvName').value=d.account_name;
+        document.getElementById('verifyMsg').innerText='✅ Verified: '+d.account_name;
+        document.getElementById('verifyMsg').style.color='#0a7a42';
       } else {
-        document.getElementById('verifyMsg').innerText = '⚠️ Could not auto-verify. Please type receiver name manually below.';
-        document.getElementById('verifyMsg').style.color = '#e65100';
+        document.getElementById('verifyMsg').innerText='⚠️ Could not auto-verify. Please type receiver name in box 9.';
+        document.getElementById('verifyMsg').style.color='#e65100';
       }
     }catch(e){
-      document.getElementById('verifyMsg').innerText = '⚠️ Could not auto-verify. Please type receiver name manually below.';
-      document.getElementById('verifyMsg').style.color = '#e65100';
+      document.getElementById('verifyMsg').innerText='⚠️ Could not auto-verify. Please type receiver name in box 9.';
     }
   },800);
 }
 async function pay(){
-  const body = {
-    amount: Number(document.getElementById('amount').value),
-    currency: document.getElementById('from').value,
-    name: document.getElementById('name').value,
-    phone: document.getElementById('phone').value,
-    email: document.getElementById('email').value,
-    to_currency: document.getElementById('to').value,
-    receiver_bank: document.getElementById('rbank').value,
-    receiver_account: document.getElementById('racc').value,
-    receiver_name: document.getElementById('rname').value
-  };
-  if(!body.name || !body.phone || !body.racc) return alert('Please fill name, phone and receiver account');
-  if(!body.receiver_name) return alert('Please type receiver name');
-  const r = await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d = await r.json();
-  if(d.link) window.location.href = d.link;
-  else alert(JSON.stringify(d));
+  const amount=Number(document.getElementById('sendAmount').value);
+  const senderName=document.getElementById('senderName').value.trim();
+  const senderPhone=document.getElementById('senderPhone').value.trim();
+  const senderEmail=document.getElementById('senderEmail').value.trim();
+  const recvBank=document.getElementById('recvBank').value;
+  const recvAccount=document.getElementById('recvAccount').value.trim();
+  const recvName=document.getElementById('recvName').value.trim();
+  const fromCurr=document.getElementById('fromCurr').value;
+  const toCurr=document.getElementById('toCurr').value;
+
+  if(!senderName) return alert('Missing BOX 4: YOUR NAME');
+  if(!senderPhone) return alert('Missing BOX 5: YOUR PHONE');
+  if(!senderEmail) return alert('Missing BOX 6: YOUR EMAIL');
+  if(!recvAccount || recvAccount.length!==10) return alert('Missing BOX 8: RECEIVER ACCOUNT NUMBER must be 10 digits. You typed: ['+recvAccount+']');
+  if(!recvName) return alert('Missing BOX 9: RECEIVER NAME');
+
+  const body={amount:amount,currency:fromCurr,name:senderName,phone:senderPhone,email:senderEmail,to_currency:toCurr,receiver_bank:recvBank,receiver_account:recvAccount,receiver_name:recvName};
+  const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.link) window.location.href=d.link;
+  else alert('Payment error: '+JSON.stringify(d));
 }
-loadBanks();
 getRate();
 </script>
 </body>
