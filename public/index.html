@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CvaPay - CFA to Naira</title>
+<style>body{font-family:sans-serif;background:#f0f7f0;padding:20px} .card{background:white;padding:20px;border-radius:15px;max-width:400px;margin:auto} h1{color:#0a7a42;text-align:center} input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px} button{width:100%;padding:14px;background:#0a7a42;color:white;border:none;border-radius:8px;font-size:16px} .result{background:#e8f5e9;padding:12px;border-radius:8px;margin:10px 0;text-align:center}</style>
+</head><body><div class="card">
+<h1>CvaPay</h1><p style="text-align:center">CFA ↔ Naira in minutes</p>
+<label>You Send</label><input id="amount" type="number" value="50000">
+<label>From</label><select id="from"><option>XAF</option><option>NGN</option></select>
+<label>To</label><select id="to"><option>NGN</option><option>XAF</option></select>
+<div class="result" id="result">You receive: --</div>
+<button onclick="getRate()">Check Rate</button><br><br>
+<input id="name" placeholder="Your full name"><input id="phone" placeholder="Phone e.g 237650000000"><input id="email" placeholder="Email">
+<input id="rbank" placeholder="Receiver Bank Code e.g 044"><input id="racc" placeholder="Receiver Account Number"><input id="rname" placeholder="Receiver Account Name">
+<button onclick="pay()">Pay with CvaPay</button>
+</div><script>
+async function getRate(){
+  const a=document.getElementById('amount').value, f=document.getElementById('from').value, t=document.getElementById('to').value;
+  const r=await fetch(`/api/rate?amount=${a}&from=${f}&to=${t}`); const d=await r.json();
+  document.getElementById('result').innerText=`You receive: ${d.youReceive.toLocaleString()} ${t} (Fee: ${Math.round(d.fee).toLocaleString()})`;
+}
+async function pay(){
+  const body={amount:Number(document.getElementById('amount').value),currency:document.getElementById('from').value,name:document.getElementById('name').value,phone:document.getElementById('phone').value,email:document.getElementById('email').value,to_currency:document.getElementById('to').value,receiver_bank:document.getElementById('rbank').value,receiver_account:document.getElementById('racc').value,receiver_name:document.getElementById('rname').value};
+  const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json();
+  if(d.link) window.location.href=d.link; else alert(JSON.stringify(d));
+}
+getRate();
+</script></body></html>
