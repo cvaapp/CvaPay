@@ -1,24 +1,35 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CvaPay - CFA to Naira</title>
-<style>body{font-family:sans-serif;background:#f0f7f0;padding:20px} .card{background:white;padding:20px;border-radius:15px;max-width:400px;margin:auto} h1{color:#0a7a42;text-align:center} input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px} button{width:100%;padding:14px;background:#0a7a42;color:white;border:none;border-radius:8px;font-size:16px} .result{background:#e8f5e9;padding:12px;border-radius:8px;margin:10px 0;text-align:center}</style>
-</head><body><div class="card">
-<h1>CvaPay</h1><p style="text-align:center">CFA ↔ Naira in minutes</p>
-<label>You Send</label><input id="amount" type="number" value="50000">
-<label>From</label><select id="from"><option>XAF</option><option>NGN</option></select>
-<label>To</label><select id="to"><option>NGN</option><option>XAF</option></select>
-<div class="result" id="result">You receive: --</div>
-<button onclick="getRate()">Check Rate</button><br><br>
-<input id="name" placeholder="Your full name"><input id="phone" placeholder="Phone e.g 237650000000"><input id="email" placeholder="Email">
-<input id="rbank" placeholder="Receiver Bank Code e.g 044"><input id="racc" placeholder="Receiver Account Number"><input id="rname" placeholder="Receiver Account Name">
-<button onclick="pay()">Pay with CvaPay</button>
-</div><script>
+<title>CvaPay - CFA to Naira in Minutes</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14;color:#111}.top{background:#0a7a42;color:white;padding:22px 18px 28px;text-align:center;border-radius:0 0 24px 24px}.top h1{margin:0;font-size:32px;letter-spacing:1px}.top p{opacity:.9;margin:6px 0 0}.card{background:white;margin:-12px 16px 16px;padding:20px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.15)}label{font-size:13px;font-weight:600;color:#555}input,select{width:100%;padding:13px;margin:6px 0 12px;border:1.5px solid #e5e5e5;border-radius:12px;font-size:16px}select{background:#f8f8f8}.rate{background:#e8f5e9;border:1px dashed #0a7a42;padding:14px;border-radius:12px;text-align:center;margin:8px 0}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:8px}.btn2{background:#111}.small{font-size:12px;color:#777;text-align:center;margin-top:10px}.wa{position:fixed;bottom:18px;right:18px;background:#25D366;color:white;padding:12px 16px;border-radius:50px;text-decoration:none;font-weight:700;box-shadow:0 5px 15px rgba(0,0,0,.2)}.trust{display:flex;gap:8px;margin-top:12px}.trust div{flex:1;background:#f6f6f6;padding:10px;border-radius:12px;text-align:center;font-size:12px}</style>
+</head><body>
+<div class="top"><h1>💚 CvaPay</h1><p>CFA ↔ Naira • Fast • Safe • Low Fee</p><p style="font-size:12px">1 XAF ≈ 2.50 NGN • Updated live</p></div>
+<div class="card">
+<label>YOU SEND</label><input id="amount" type="number" value="50000" oninput="getRate()">
+<div style="display:flex;gap:10px"><div style="flex:1"><label>FROM</label><select id="from" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select></div><div style="flex:1"><label>TO</label><select id="to" onchange="getRate()"><option>NGN</option><option>XAF</option></select></div></div>
+<div class="rate"><div>YOU RECEIVE</div><b id="result">--</b><div id="fee" style="font-size:12px;color:#555"></div></div>
+<label>YOUR NAME</label><input id="name" placeholder="John Doe">
+<label>YOUR PHONE (MoMo)</label><input id="phone" placeholder="237650000000">
+<label>EMAIL</label><input id="email" placeholder="you@gmail.com">
+<label>RECEIVER BANK CODE</label><input id="rbank" placeholder="NGN: 044 for Access, 058 for GTB">
+<label>RECEIVER ACCOUNT NUMBER</label><input id="racc" placeholder="0123456789">
+<label>RECEIVER NAME</label><input id="rname" placeholder="Name on account">
+<button class="btn" onclick="pay()">Continue to Pay →</button>
+<button class="btn btn2" onclick="getRate()">🔄 Refresh Rate</button>
+<div class="trust"><div>⚡ 5-10 mins</div><div>🔒 Secured by Flutterwave</div><div>💸 2.5% fee</div></div>
+<p class="small">CvaPay is powered by Flutterwave. Your money is safe.</p>
+</div>
+<a class="wa" href="https://wa.me/237650000000?text=Hi%20CvaPay%20I%20need%20help">💬 Help</a>
+<script>
 async function getRate(){
   const a=document.getElementById('amount').value, f=document.getElementById('from').value, t=document.getElementById('to').value;
-  const r=await fetch(`/api/rate?amount=${a}&from=${f}&to=${t}`); const d=await r.json();
-  document.getElementById('result').innerText=`You receive: ${d.youReceive.toLocaleString()} ${t} (Fee: ${Math.round(d.fee).toLocaleString()})`;
+  try{ const r=await fetch(`/api/rate?amount=${a}&from=${f}&to=${t}`); const d=await r.json();
+  document.getElementById('result').innerText=d.youReceive.toLocaleString()+' '+t;
+  document.getElementById('fee').innerText='Fee included • CvaPay rate'; }catch(e){}
 }
+function swapCheck(){ const f=document.getElementById('from').value; document.getElementById('to').value = f==='XAF'?'NGN':'XAF'; getRate(); }
 async function pay(){
   const body={amount:Number(document.getElementById('amount').value),currency:document.getElementById('from').value,name:document.getElementById('name').value,phone:document.getElementById('phone').value,email:document.getElementById('email').value,to_currency:document.getElementById('to').value,receiver_bank:document.getElementById('rbank').value,receiver_account:document.getElementById('racc').value,receiver_name:document.getElementById('rname').value};
+  if(!body.name||!body.phone||!body.racc) return alert('Please fill name, phone and receiver account');
   const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json();
   if(d.link) window.location.href=d.link; else alert(JSON.stringify(d));
 }
