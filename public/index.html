@@ -1,153 +1,145 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CvaPay - CFA to Naira</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui;background:#0a1f14}
-.top{background:#0a7a42;color:white;padding:20px;text-align:center}
-.top h1{margin:0;font-size:30px}
-.card{background:white;margin:12px;padding:18px;border-radius:18px}
-label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}
-input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}
-.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}
-.rate b{font-size:22px;color:#0a7a42}
-.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}
-.btn2{background:#111}
-#verifyMsg{font-size:13px;color:#e65100;margin-top:6px}
-.wa-wrap{position:fixed;bottom:14px;right:14px;display:flex;flex-direction:column;gap:8px}
-.wa{background:#25D366;color:white;padding:10px 14px;border-radius:50px;text-decoration:none;font-weight:700;font-size:13px}
-</style>
-</head>
-<body>
-<div class="top"><h1>🇨🇲🇳🇬CvaPay</h1><p style="margin:4px 0 0">CFA ↔ Naira • Live rate • 1.5% fee</p></div>
-<div class="card">
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:#0a7a42;color:white;padding:20px;text-align:center}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.btn3{background:#eee;color:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}</style>
+</head><body>
+<div class="top"><h1 style="margin:0">💚 CvaPay</h1><p style="margin:4px 0 0">FREE • FAST • RELIABLE • 0% Fee</p></div>
 
-<label>1. YOU SEND - AMOUNT</label>
-<input id="sendAmount" type="number" value="50000" oninput="getRate()">
+<!-- AUTH SCREEN -->
+<div class="card" id="authCard">
+<div class="tab"><button id="tabLogin" class="activeTab" onclick="showTab('login')">Login</button><button id="tabSignup" onclick="showTab('signup')">Sign Up</button></div>
 
-<label>2. FROM</label>
-<select id="fromCurr" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select>
-
-<label>3. TO</label>
-<select id="toCurr" onchange="getRate()"><option>NGN</option><option>XAF</option></select>
-
-<div class="rate"><div>YOU RECEIVE</div><b id="result">Loading...</b><div id="fee" style="font-size:12px"></div><div id="rateInfo" style="font-size:12px"></div></div>
-
-<label>4. YOUR NAME (Sender)</label>
-<input id="senderName" placeholder="e.g Chibuodogwu Ekwunife">
-
-<label>5. YOUR PHONE</label>
-<input id="senderPhone" placeholder="e.g 237689352097" inputmode="numeric">
-
-<label>6. YOUR EMAIL</label>
-<input id="senderEmail" placeholder="e.g cvaapp.inc@gmail.com">
-
-<label>7. RECEIVER BANK</label>
-<select id="recvBank">
-<option value="044">Access Bank</option>
-<option value="058">GTBank</option>
-<option value="011">First Bank</option>
-<option value="033">UBA</option>
-<option value="057">Zenith Bank</option>
-<option value="214">First City Monument Bank</option>
-<option value="035">Wema Bank</option>
-<option value="032">Union Bank</option>
-<option value="070">Fidelity Bank</option>
-<option value="221">Stanbic IBTC</option>
-<option value="232">Sterling Bank</option>
-<option value="305">OPay</option>
-<option value="312">PalmPay</option>
-<option value="50515">Moniepoint</option>
-<option value="50211">Kuda Bank</option>
-</select>
-
-<label>8. RECEIVER ACCOUNT NUMBER (10 digits)</label>
-<input id="recvAccount" placeholder="e.g 8069825025" maxlength="10" inputmode="numeric" oninput="verifyAccount()">
-<div id="verifyMsg"></div>
-
-<label>9. RECEIVER NAME</label>
-<input id="recvName" placeholder="Type receiver name here">
-
-<button class="btn" onclick="pay()">Continue to Pay →</button>
-<button class="btn btn2" onclick="getRate()">🔄 Refresh Rate</button>
-<p style="font-size:12px;color:#777;text-align:center">🇨🇲 +237 689 35 20 97<br>🇳🇬 +234 806 982 5025</p>
+<div id="loginBox">
+<label>Phone Number OR Email</label><input id="loginId" placeholder="e.g 237689352097 or you@gmail.com">
+<label>Password</label><input id="loginPass" type="password" placeholder="Your password">
+<button class="btn" onclick="doLogin()">Login →</button>
 </div>
 
-<div class="wa-wrap">
-<a class="wa" href="https://wa.me/237689352097">💬 🇨🇲 Cameroon</a>
-<a class="wa" href="https://wa.me/2348069825025">💬 🇳🇬 Nigeria</a>
+<div id="signupBox" class="hidden">
+<label>Full Name</label><input id="suName" placeholder="e.g Chibuodogwu Ekwunife">
+<label>Phone Number</label><input id="suPhone" placeholder="e.g 237689352097">
+<label>Email (or leave empty if using phone)</label><input id="suEmail" placeholder="e.g you@gmail.com">
+<label>Password</label><input id="suPass" type="password" placeholder="Create password">
+<button class="btn" onclick="requestOTP()">Send OTP Code →</button>
+<div id="otpBox" class="hidden">
+<label>Enter 6-Digit Code sent to you</label><input id="otpCode" placeholder="123456" maxlength="6" inputmode="numeric">
+<button class="btn btn2" onclick="verifyOTP()">Verify & Create Account</button>
+<p style="font-size:12px;color:#777">Check your Email / SMS. If you didn't receive it, check Render Logs for the test code.</p>
+</div>
+</div>
+</div>
+
+<!-- APP SCREEN -->
+<div class="card hidden" id="appCard">
+<p style="margin:0">Welcome, <b id="userName"></b> <span style="float:right;color:#0a7a42" onclick="logout()">Logout</span></p>
+
+<label>YOU SEND</label><input id="sendAmount" type="number" placeholder="Enter amount e.g 100000" oninput="getRate()">
+<div style="display:flex;gap:10px"><div style="flex:1"><label>FROM</label><select id="fromCurr" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select></div><div style="flex:1"><label>TO</label><select id="toCurr" onchange="getRate()"><option>NGN</option><option>XAF</option></select></div></div>
+<div class="rate"><div>YOU RECEIVE</div><b id="result">Enter amount</b><div id="fee" style="font-size:12px;color:green">Fee: 0 - FREE</div><div id="rateInfo" style="font-size:12px"></div></div>
+
+<label>RECEIVER BANK</label>
+<select id="recvBank"><option value="044">Access Bank</option><option value="058">GTBank</option><option value="011">First Bank</option><option value="033">UBA</option><option value="057">Zenith Bank</option><option value="214">FCMB</option><option value="035">Wema Bank</option><option value="032">Union Bank</option><option value="070">Fidelity Bank</option><option value="221">Stanbic IBTC</option><option value="232">Sterling Bank</option><option value="305">OPay</option><option value="312">PalmPay</option><option value="50515">Moniepoint</option><option value="50211">Kuda Bank</option></select>
+
+<label>RECEIVER ACCOUNT NUMBER</label><input id="recvAccount" placeholder="e.g 8069825025" maxlength="10" inputmode="numeric" oninput="verifyAccount()">
+<div id="verifyMsg"></div>
+<label>RECEIVER NAME</label><input id="recvName" placeholder="Type receiver name">
+<button class="btn" onclick="pay()">Continue to Pay →</button>
+<button class="btn btn2" onclick="loadTxns()">🔄 Refresh My Transactions</button>
+
+<h3 style="margin-top:20px">My Transactions - Auto Updated</h3>
+<div id="txnList"><p style="font-size:13px;color:#777">No transactions yet</p></div>
 </div>
 
 <script>
+let token = localStorage.getItem('cvapay_token') || '';
+let signupId = '';
+function showTab(t){
+  document.getElementById('loginBox').classList.toggle('hidden', t!=='login');
+  document.getElementById('signupBox').classList.toggle('hidden', t!=='signup');
+  document.getElementById('tabLogin').classList.toggle('activeTab', t==='login');
+  document.getElementById('tabSignup').classList.toggle('activeTab', t==='signup');
+}
+function logout(){ localStorage.removeItem('cvapay_token'); location.reload(); }
+async function requestOTP(){
+  const name=document.getElementById('suName').value.trim();
+  const phone=document.getElementById('suPhone').value.trim();
+  const email=document.getElementById('suEmail').value.trim();
+  const password=document.getElementById('suPass').value;
+  if(!name || !password) return alert('Fill name and password');
+  if(!phone && !email) return alert('Fill phone or email');
+  signupId = email || phone;
+  const r=await fetch('/api/auth/signup-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email:email||null,password})});
+  const d=await r.json();
+  if(d.success){ document.getElementById('otpBox').classList.remove('hidden'); alert(d.message); }
+  else alert(d.error);
+}
+async function verifyOTP(){
+  const code=document.getElementById('otpCode').value.trim();
+  const r=await fetch('/api/auth/signup-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:signupId, code})});
+  const d=await r.json();
+  if(d.success){ localStorage.setItem('cvapay_token', d.token); showApp(d.user); }
+  else alert(d.error);
+}
+async function doLogin(){
+  const identifier=document.getElementById('loginId').value.trim();
+  const password=document.getElementById('loginPass').value;
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier,password})});
+  const d=await r.json();
+  if(d.success){ localStorage.setItem('cvapay_token', d.token); showApp(d.user); }
+  else alert(d.error);
+}
+function showApp(user){
+  document.getElementById('authCard').classList.add('hidden');
+  document.getElementById('appCard').classList.remove('hidden');
+  document.getElementById('userName').innerText=user.name;
+  loadTxns();
+}
 async function getRate(){
   const a=document.getElementById('sendAmount').value;
-  const f=document.getElementById('fromCurr').value;
-  const t=document.getElementById('toCurr').value;
+  if(!a) { document.getElementById('result').innerText='Enter amount'; return; }
+  const f=document.getElementById('fromCurr').value; const t=document.getElementById('toCurr').value;
   document.getElementById('result').innerText='Loading...';
   try{
-    const r=await fetch('/api/rate?amount='+a+'&from='+f+'&to='+t);
-    const d=await r.json();
-    if(d.youReceive){
-      document.getElementById('result').innerText=d.youReceive.toLocaleString()+' '+t;
-      document.getElementById('fee').innerText='Fee: '+d.fee.toLocaleString()+' '+t+' (1.5%)';
-      document.getElementById('rateInfo').innerText='1 '+f+' = '+Number(d.rate).toFixed(4)+' '+t;
-    } else { document.getElementById('result').innerText='Tap Refresh Rate'; }
-  }catch(e){ document.getElementById('result').innerText='Tap Refresh Rate'; }
+    const r=await fetch(`/api/rate?amount=${a}&from=${f}&to=${t}`); const d=await r.json();
+    if(d.youReceive){ document.getElementById('result').innerText=d.youReceive.toLocaleString()+' '+t; document.getElementById('rateInfo').innerText='1 '+f+' = '+Number(d.rate).toFixed(4)+' '+t; }
+    else document.getElementById('result').innerText='Tap Refresh';
+  }catch(e){ document.getElementById('result').innerText='Tap Refresh'; }
 }
-function swapCheck(){
-  const f=document.getElementById('fromCurr').value;
-  document.getElementById('toCurr').value = f==='XAF' ? 'NGN' : 'XAF';
-  getRate();
-}
+function swapCheck(){ const f=document.getElementById('fromCurr').value; document.getElementById('toCurr').value=f==='XAF'?'NGN':'XAF'; getRate(); }
 let vt;
 function verifyAccount(){
-  clearTimeout(vt);
-  const num=document.getElementById('recvAccount').value;
+  clearTimeout(vt); const num=document.getElementById('recvAccount').value;
   if(num.length!==10){ document.getElementById('verifyMsg').innerText=''; return; }
   document.getElementById('verifyMsg').innerText='Verifying...';
   vt=setTimeout(async()=>{
     try{
       const r=await fetch('/api/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:num,account_bank:document.getElementById('recvBank').value})});
       const d=await r.json();
-      if(d.account_name){
-        document.getElementById('recvName').value=d.account_name;
-        document.getElementById('verifyMsg').innerText='✅ Verified: '+d.account_name;
-        document.getElementById('verifyMsg').style.color='#0a7a42';
-      } else {
-        document.getElementById('verifyMsg').innerText='⚠️ Could not auto-verify. Please type receiver name in box 9.';
-        document.getElementById('verifyMsg').style.color='#e65100';
-      }
-    }catch(e){
-      document.getElementById('verifyMsg').innerText='⚠️ Could not auto-verify. Please type receiver name in box 9.';
-    }
+      if(d.account_name){ document.getElementById('recvName').value=d.account_name; document.getElementById('verifyMsg').innerText='✅ '+d.account_name; }
+      else document.getElementById('verifyMsg').innerText='⚠️ Type receiver name manually';
+    }catch(e){ document.getElementById('verifyMsg').innerText='⚠️ Type receiver name manually'; }
   },800);
 }
 async function pay(){
   const amount=Number(document.getElementById('sendAmount').value);
-  const senderName=document.getElementById('senderName').value.trim();
-  const senderPhone=document.getElementById('senderPhone').value.trim();
-  const senderEmail=document.getElementById('senderEmail').value.trim();
-  const recvBank=document.getElementById('recvBank').value;
   const recvAccount=document.getElementById('recvAccount').value.trim();
   const recvName=document.getElementById('recvName').value.trim();
-  const fromCurr=document.getElementById('fromCurr').value;
-  const toCurr=document.getElementById('toCurr').value;
-
-  if(!senderName) return alert('Missing BOX 4: YOUR NAME');
-  if(!senderPhone) return alert('Missing BOX 5: YOUR PHONE');
-  if(!senderEmail) return alert('Missing BOX 6: YOUR EMAIL');
-  if(!recvAccount || recvAccount.length!==10) return alert('Missing BOX 8: RECEIVER ACCOUNT NUMBER must be 10 digits. You typed: ['+recvAccount+']');
-  if(!recvName) return alert('Missing BOX 9: RECEIVER NAME');
-
-  const body={amount:amount,currency:fromCurr,name:senderName,phone:senderPhone,email:senderEmail,to_currency:toCurr,receiver_bank:recvBank,receiver_account:recvAccount,receiver_name:recvName};
-  const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!amount) return alert('Enter amount');
+  if(!recvAccount || recvAccount.length!==10) return alert('Receiver account must be 10 digits');
+  if(!recvName) return alert('Enter receiver name');
+  const body={amount,currency:document.getElementById('fromCurr').value,to_currency:document.getElementById('toCurr').value,receiver_bank:document.getElementById('recvBank').value,receiver_account:recvAccount,receiver_name:recvName};
+  const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
   const d=await r.json();
-  if(d.link) window.location.href=d.link;
-  else alert('Payment error: '+JSON.stringify(d));
+  if(d.link) window.location.href=d.link; else alert(JSON.stringify(d));
 }
-getRate();
+async function loadTxns(){
+  const r=await fetch('/api/my-transactions',{headers:{'Authorization':'Bearer '+token}});
+  const list=await r.json();
+  if(!list.length){ document.getElementById('txnList').innerHTML='<p style="font-size:13px;color:#777">No transactions yet</p>'; return; }
+  document.getElementById('txnList').innerHTML=list.map(t=>`<div class="txn"><b>${t.amount} ${t.currency} → ${t.youReceive||'?'} ${t.to_currency}</b><br>To: ${t.receiver_name} - ${t.receiver_account}<br>Status: <b>${t.status}</b> ${t.payout_status ? '• Payout: '+t.payout_status : ''}<br><span style="color:#999">${new Date(t.createdAt).toLocaleString()}</span></div>`).join('');
+}
+// Auto-check login on load
+if(token){
+  fetch('/api/auth/me',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json()).then(d=>{ if(d.user) showApp(d.user); });
+}
 </script>
-</body>
-</html>
+</body></html>
