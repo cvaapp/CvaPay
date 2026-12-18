@@ -57,7 +57,7 @@ async function pay(){
   document.getElementById('payStatus').innerText='⏳ Creating order...';
   const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({amount,currency:from,to_currency:document.getElementById('toCurr').value,receiver_bank:document.getElementById('recvBank').value,receiver_account:recvAccount,receiver_name:recvName,payment_method:'flutterwave_inline'})});
   const d=await r.json();
-  if(!d.success || !d.tx_ref) return alert('Could not create order: '+JSON.stringify(d));
+  if(!d.success || !d.tx_ref) return alert('Could not create order: '+(d.error||JSON.stringify(d)));
   const tx_ref=d.tx_ref;
   const kr=await fetch('/api/public-key'); const kd=await kr.json();
   if(!kd.public_key) return alert('Public Key not set in Render - Add FLW_PUBLIC_KEY');
