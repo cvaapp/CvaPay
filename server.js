@@ -35,7 +35,6 @@ async function getMarketRate(from, to){
 
 let otps = {};
 
-// SIGNUP STEP 1 - OTP SHOWS ON SCREEN (Simple version - no email service needed)
 app.post('/api/auth/signup-request', async (req,res)=>{
   const { name, phone, email, password } = req.body;
   if(!name || !password) return res.status(400).json({error:'Name and password required'});
@@ -47,7 +46,6 @@ app.post('/api/auth/signup-request', async (req,res)=>{
   const passwordHash = await bcrypt.hash(password, 10);
   otps[identifier] = { code, name, phone, email, passwordHash, expires: Date.now()+10*60*1000 };
   console.log('OTP for', identifier, 'is', code);
-  // For SIMPLE version we return the code so it shows on screen
   res.json({ success:true, message:'Your code is ready', code: code });
 });
 
@@ -105,7 +103,7 @@ app.post('/api/create-payment', auth, async (req,res)=>{
   try{
     const r = await FLW.post('/payments', {
       tx_ref, amount, currency,
-      payment_options: currency==='XAF' ? 'mobilemoneyfranco' : 'card,banktransfer,ussd',
+      payment_options: currency==='XAF' ? 'card,banktransfer,mobilemoneyfranco,mobilemoney' : 'card,banktransfer,ussd,mobilemoney',
       redirect_url: 'https://cvapay.onrender.com',
       customer: { email: req.user.email || 'user@cvapay.com', name: req.user.name, phonenumber: req.user.phone || '' },
       customizations: { title: 'CvaPay', description: `CvaPay - ${amount} ${currency} to ${to_currency}` },
@@ -157,4 +155,4 @@ app.post('/api/webhook', async (req,res)=>{
   res.sendStatus(200);
 });
 
-app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 SIMPLE - OTP on screen - 0% fee'));
+app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 - OTP on screen - 0% fee - MoMo enabled'));
