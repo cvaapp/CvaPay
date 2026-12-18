@@ -2,7 +2,6 @@ const express = require('express');
 const axios = require('axios');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const nodemailer = require('nodemailer');
 const fs = require('fs');
 require('dotenv').config();
 
@@ -12,9 +11,8 @@ app.use(express.static('public'));
 
 const FLW = axios.create({ baseURL: 'https://api.flutterwave.com/v3', headers: { Authorization: `Bearer ${process.env.FLW_SECRET_KEY}` } });
 const JWT_SECRET = process.env.JWT_SECRET || 'cvapay-secret-change-this';
-const MY_FEE = 0; // 0% - FREE as you asked
+const MY_FEE = 0;
 
-// --- Simple JSON DB ---
 function readDB(file, def){ try{ if(!fs.existsSync(file)) return def; return JSON.parse(fs.readFileSync(file)); }catch(e){ return def; } }
 function writeDB(file, data){ fs.writeFileSync(file, JSON.stringify(data, null, 2)); }
 const getUsers = () => readDB('users.json', []);
@@ -22,26 +20,28 @@ const saveUsers = (u) => writeDB('users.json', u);
 const getTxns = () => readDB('transactions.json', []);
 const saveTxns = (t) => writeDB('transactions.json', t);
 
-// --- Email OTP (FREE with Gmail) ---
-const mailer = nodemailer.createTransport({
-  service: 'gmail',
-  auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
-});
+// --- Email OTP via Resend ---
 async function sendEmailOTP(email, code){
-  try{ await mailer.sendMail({ from: process.env.EMAIL_USER, to: email, subject: 'CvaPay Verification Code', text: `Your CvaPay code is: ${code}. It expires in 10 minutes.` }); return true; }
-  catch(e){ console.log('Email OTP failed:', e.message, 'CODE FOR TESTING:', code); return false; }
-}
-// --- SMS OTP via Termii (Nigeria) - needs TERMII_API_KEY ---
-async function sendSmsOTP(phone, code){
-  if(!process.env.TERMII_API_KEY){ console.log('SMS OTP TEST CODE for', phone, ':', code); return false; }
   try{
-    await axios.post('https://api.ng.termii.com/api/sms/send', { to: phone, from: 'CvaPay', sms: `Your CvaPay code is: ${code}`, type: 'plain', channel: 'generic', api_key: process.env.TERMII_API_KEY });
+    await axios.post('https://api.resend.com/emails', {
+      from: 'CvaPay <onboarding@resend.dev>',
+      to: [email],
+      subject: 'CvaPay Verification Code',
+      text: `Your CvaPay code is: ${code}. It expires in 10 minutes.`
+    }, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' } });
+    console.log('OTP email sent to', email);
     return true;
-  }catch(e){ console.log('SMS failed:', e.message); return false; }
+  }catch(e){
+    console.log('Email OTP failed:', e.response?.data || e.message, 'CODE FOR TESTING:', code);
+    return false;
+  }
+}
+async function sendSmsOTP(phone, code){
+  console.log('SMS OTP TEST CODE for', phone, ':', code);
+  return false;
 }
 function genCode(){ return Math.floor(100000 + Math.random()*900000).toString(); }
 
-// --- Rate - 0% fee ---
 async function getMarketRate(from, to){
   try{
     const r = await FLW.get(`/transfers/rates?amount=10000&source_currency=${from}&destination_currency=${to}`);
@@ -53,10 +53,8 @@ async function getMarketRate(from, to){
   }
 }
 
-// --- AUTH ---
-let otps = {}; // { identifier: {code, name, phone, email, passwordHash, expires} }
+let otps = {};
 
-// 1. SIGNUP - Step 1: Request OTP
 app.post('/api/auth/signup-request', async (req,res)=>{
   const { name, phone, email, password } = req.body;
   if(!name || !password) return res.status(400).json({error:'Name and password required'});
@@ -64,18 +62,15 @@ app.post('/api/auth/signup-request', async (req,res)=>{
   const identifier = email || phone;
   const users = getUsers();
   if(users.find(u=> (email && u.email===email) || (phone && u.phone===phone))) return res.status(400).json({error:'User already exists, please login'});
-
   const code = genCode();
   const passwordHash = await bcrypt.hash(password, 10);
   otps[identifier] = { code, name, phone, email, passwordHash, expires: Date.now()+10*60*1000 };
   if(email) await sendEmailOTP(email, code);
   else await sendSmsOTP(phone, code);
-  // For testing if email/sms not configured, code is in Render Logs
   console.log('OTP for', identifier, 'is', code);
   res.json({ success:true, message:'OTP sent to '+(email ? 'email' : 'phone') });
 });
 
-// 2. SIGNUP - Step 2: Verify OTP + Create Account
 app.post('/api/auth/signup-verify', async (req,res)=>{
   const { identifier, code } = req.body;
   const o = otps[identifier];
@@ -89,7 +84,6 @@ app.post('/api/auth/signup-verify', async (req,res)=>{
   res.json({ success:true, token, user: { id: newUser.id, name: newUser.name, phone: newUser.phone, email: newUser.email } });
 });
 
-// 3. LOGIN - Phone or Email + Password
 app.post('/api/auth/login', async (req,res)=>{
   const { identifier, password } = req.body;
   const users = getUsers();
@@ -108,7 +102,6 @@ function auth(req,res,next){
 }
 app.get('/api/auth/me', auth, (req,res)=>{ res.json({ user: req.user }); });
 
-// --- RATE ---
 app.get('/api/rate', async (req,res)=>{
   try{
     const amount = Number(req.query.amount);
@@ -118,7 +111,6 @@ app.get('/api/rate', async (req,res)=>{
   }catch(e){ res.status(500).json({error:'Rate unavailable'}); }
 });
 
-// --- VERIFY BANK ---
 app.post('/api/verify-account', async (req,res)=>{
   try{
     const r = await FLW.post('/v3/accounts/resolve', { account_number: String(req.body.account_number), account_bank: String(req.body.account_bank) });
@@ -127,7 +119,6 @@ app.post('/api/verify-account', async (req,res)=>{
   }catch(e){ return res.json({ error:'manual' }); }
 });
 
-// --- CREATE PAYMENT + SAVE TRANSACTION ---
 app.post('/api/create-payment', auth, async (req,res)=>{
   const { amount, currency, to_currency, receiver_bank, receiver_account, receiver_name } = req.body;
   const tx_ref = `CVAPAY-${Date.now()}-${req.user.id.slice(-4)}`;
@@ -147,13 +138,11 @@ app.post('/api/create-payment', auth, async (req,res)=>{
   }catch(e){ res.status(500).json({ error: e.response?.data || e.message }); }
 });
 
-// --- MY TRANSACTIONS - Auto Updated ---
 app.get('/api/my-transactions', auth, (req,res)=>{
   const txns = getTxns().filter(t=> t.user_id === req.user.id);
   res.json(txns);
 });
 
-// --- WEBHOOK - AUTO TRANSFER TO USER'S BANK, NOT YOUR SETTLEMENT ---
 app.post('/api/webhook', async (req,res)=>{
   try{
     const data = req.body.data;
@@ -165,15 +154,7 @@ app.post('/api/webhook', async (req,res)=>{
       const to_currency = v.meta?.to_currency || txn?.to_currency || 'NGN';
       const rate = await getMarketRate(v.currency, to_currency);
       const youReceive = Math.floor(v.amount * rate * (1 - MY_FEE));
-
-      if(txn){
-        txn.status = 'paid';
-        txn.youReceive = youReceive;
-        txn.rate = rate;
-        txn.paidAt = new Date().toISOString();
-      }
-
-      // AUTO PAYOUT DIRECT TO RECEIVER BANK
+      if(txn){ txn.status = 'paid'; txn.youReceive = youReceive; txn.rate = rate; txn.paidAt = new Date().toISOString(); }
       if(to_currency === 'NGN'){
         try{
           const payout = await FLW.post('/transfers', {
@@ -186,10 +167,8 @@ app.post('/api/webhook', async (req,res)=>{
             callback_url: 'https://cvapay.onrender.com/api/webhook'
           });
           if(txn){ txn.payout_status = 'sent'; txn.payout_ref = payout.data.data?.reference || v.tx_ref; txn.status = 'completed'; }
-          console.log('Payout sent:', youReceive, 'NGN to', v.meta.receiver_account);
         }catch(payoutErr){
           if(txn){ txn.payout_status = 'failed'; txn.payout_error = payoutErr.response?.data || payoutErr.message; }
-          console.log('Payout failed:', payoutErr.response?.data);
         }
       }
       if(txn) saveTxns(txns);
@@ -198,4 +177,4 @@ app.post('/api/webhook', async (req,res)=>{
   res.sendStatus(200);
 });
 
-app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 running - 0% fee'));
+app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 running - 0% fee - Resend OTP'));
