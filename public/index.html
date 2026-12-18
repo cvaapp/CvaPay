@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:#0a7a42;color:white;padding:20px;text-align:center}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}</style>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:#0a7a42;color:white;padding:20px;text-align:center}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}.otpShow{background:#fff3cd;padding:14px;border-radius:12px;text-align:center;margin-top:12px;border:2px dashed #e6a817}.otpShow b{font-size:28px;letter-spacing:4px}</style>
 </head><body>
 <div class="top"><h1 style="margin:0">💚 CvaPay</h1><p style="margin:4px 0 0">FREE • FAST • RELIABLE • 0% Fee</p></div>
 <div class="card" id="authCard">
@@ -13,13 +13,13 @@
 <div id="signupBox" class="hidden">
 <label>Full Name</label><input id="suName" placeholder="e.g Chibuodogwu Ekwunife">
 <label>Phone Number</label><input id="suPhone" placeholder="e.g 237689352097">
-<label>Email (use Email for OTP)</label><input id="suEmail" placeholder="e.g you@gmail.com">
+<label>Email</label><input id="suEmail" placeholder="e.g you@gmail.com">
 <label>Password</label><input id="suPass" type="password" placeholder="Create password">
-<button class="btn" onclick="requestOTP()">Send OTP Code →</button>
+<button class="btn" onclick="requestOTP()">Get My Code →</button>
+<div id="otpShowBox" class="hidden otpShow"><div>Your One-Time Code:</div><b id="otpShowCode"></b><div style="font-size:12px">Copy this code below</div></div>
 <div id="otpBox" class="hidden">
-<label>Enter 6-Digit Code sent to your Email</label><input id="otpCode" placeholder="123456" maxlength="6" inputmode="numeric">
+<label>Enter 6-Digit Code</label><input id="otpCode" placeholder="123456" maxlength="6" inputmode="numeric">
 <button class="btn btn2" onclick="verifyOTP()">Verify & Create Account</button>
-<p style="font-size:12px;color:#777">Check your Email + Spam folder. Code expires in 10 mins.</p>
 </div>
 </div>
 </div>
@@ -54,11 +54,17 @@ async function requestOTP(){
   const email=document.getElementById('suEmail').value.trim();
   const password=document.getElementById('suPass').value;
   if(!name || !password) return alert('Fill name and password');
-  if(!email) return alert('Please fill Email - OTP goes to Email');
-  signupId = email;
-  const r=await fetch('/api/auth/signup-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email,password})});
+  if(!phone && !email) return alert('Fill phone or email');
+  signupId = email || phone;
+  const r=await fetch('/api/auth/signup-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email:email||null,password})});
   const d=await r.json();
-  if(d.success){ document.getElementById('otpBox').classList.remove('hidden'); alert(d.message); }
+  if(d.success){
+    document.getElementById('otpBox').classList.remove('hidden');
+    document.getElementById('otpShowBox').classList.remove('hidden');
+    document.getElementById('otpShowCode').innerText = d.code;
+    document.getElementById('otpCode').value = d.code;
+    alert('Your code is: ' + d.code);
+  }
   else alert(d.error);
 }
 async function verifyOTP(){
