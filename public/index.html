@@ -1,8 +1,20 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:white;color:#0a1f14;padding:14px;text-align:center}.top img{max-width:230px;width:85%;height:auto}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}.otpShow{background:#fff3cd;padding:14px;border-radius:12px;text-align:center;margin-top:12px;border:2px dashed #e6a817}.otpShow b{font-size:28px;letter-spacing:4px}</style>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:white;color:#0a1f14;padding:16px 12px 10px;text-align:center}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}.otpShow{background:#fff3cd;padding:14px;border-radius:12px;text-align:center;margin-top:12px;border:2px dashed #e6a817}.otpShow b{font-size:28px;letter-spacing:4px}</style>
 </head><body>
-<div class="top"><img src="/logo.png" alt="CvaPay"><p style="margin:4px 0 0;color:#0a7a42;font-weight:700;font-size:13px">FREE • FAST • RELIABLE • 0% Fee</p></div>
+<div class="top">
+<div style="display:flex;align-items:center;justify-content:center;gap:10px">
+<div style="width:48px;height:48px;background:#0a7a42;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0">
+<span style="color:white;font-size:26px;font-weight:900;font-family:system-ui">C</span>
+<span style="position:absolute;right:6px;top:6px;color:#7CFC00;font-size:14px;font-weight:900">⇄</span>
+</div>
+<div style="text-align:left;line-height:1">
+<div style="font-size:30px;font-weight:900;color:#0a1f14;letter-spacing:-0.5px">Cva<span style="color:#0a7a42">Pay</span></div>
+<div style="font-size:9px;letter-spacing:2.5px;color:#0a7a42;font-weight:700">PAY • TRANSFER • GROW</div>
+</div>
+</div>
+<p style="margin:8px 0 0;color:#0a7a42;font-weight:700;font-size:13px">FREE • FAST • RELIABLE • 0% Fee</p>
+</div>
 <div class="card" id="authCard">
 <div class="tab"><button id="tabLogin" class="activeTab" onclick="showTab('login')">Login</button><button id="tabSignup" onclick="showTab('signup')">Sign Up</button></div>
 <div id="loginBox">
