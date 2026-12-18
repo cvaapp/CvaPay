@@ -103,7 +103,7 @@ app.post('/api/create-payment', auth, async (req,res)=>{
   try{
     const r = await FLW.post('/payments', {
       tx_ref, amount, currency,
-      payment_options: currency==='XAF' ? 'card,banktransfer,mobilemoneyfranco,mobilemoney' : 'card,banktransfer,ussd,mobilemoney',
+      payment_options: currency==='XAF' ? 'card,banktransfer,mobilemoneyfranco' : 'card,banktransfer,ussd',
       redirect_url: 'https://cvapay.onrender.com',
       customer: { email: req.user.email || 'user@cvapay.com', name: req.user.name, phonenumber: req.user.phone || '' },
       customizations: { title: 'CvaPay', description: `CvaPay - ${amount} ${currency} to ${to_currency}` },
@@ -155,4 +155,4 @@ app.post('/api/webhook', async (req,res)=>{
   res.sendStatus(200);
 });
 
-app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 - OTP on screen - 0% fee - MoMo enabled'));
+app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 - OTP on screen - 0% fee - MoMo fixed'));
