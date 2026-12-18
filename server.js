@@ -20,26 +20,6 @@ const saveUsers = (u) => writeDB('users.json', u);
 const getTxns = () => readDB('transactions.json', []);
 const saveTxns = (t) => writeDB('transactions.json', t);
 
-// --- Email OTP via Resend ---
-async function sendEmailOTP(email, code){
-  try{
-    await axios.post('https://api.resend.com/emails', {
-      from: 'CvaPay <onboarding@resend.dev>',
-      to: [email],
-      subject: 'CvaPay Verification Code',
-      text: `Your CvaPay code is: ${code}. It expires in 10 minutes.`
-    }, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' } });
-    console.log('OTP email sent to', email);
-    return true;
-  }catch(e){
-    console.log('Email OTP failed:', e.response?.data || e.message, 'CODE FOR TESTING:', code);
-    return false;
-  }
-}
-async function sendSmsOTP(phone, code){
-  console.log('SMS OTP TEST CODE for', phone, ':', code);
-  return false;
-}
 function genCode(){ return Math.floor(100000 + Math.random()*900000).toString(); }
 
 async function getMarketRate(from, to){
@@ -55,6 +35,7 @@ async function getMarketRate(from, to){
 
 let otps = {};
 
+// SIGNUP STEP 1 - OTP SHOWS ON SCREEN (Simple version - no email service needed)
 app.post('/api/auth/signup-request', async (req,res)=>{
   const { name, phone, email, password } = req.body;
   if(!name || !password) return res.status(400).json({error:'Name and password required'});
@@ -65,10 +46,9 @@ app.post('/api/auth/signup-request', async (req,res)=>{
   const code = genCode();
   const passwordHash = await bcrypt.hash(password, 10);
   otps[identifier] = { code, name, phone, email, passwordHash, expires: Date.now()+10*60*1000 };
-  if(email) await sendEmailOTP(email, code);
-  else await sendSmsOTP(phone, code);
   console.log('OTP for', identifier, 'is', code);
-  res.json({ success:true, message:'OTP sent to '+(email ? 'email' : 'phone') });
+  // For SIMPLE version we return the code so it shows on screen
+  res.json({ success:true, message:'Your code is ready', code: code });
 });
 
 app.post('/api/auth/signup-verify', async (req,res)=>{
@@ -177,4 +157,4 @@ app.post('/api/webhook', async (req,res)=>{
   res.sendStatus(200);
 });
 
-app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 running - 0% fee - Resend OTP'));
+app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V2 SIMPLE - OTP on screen - 0% fee'));
