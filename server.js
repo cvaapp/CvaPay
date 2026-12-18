@@ -39,7 +39,7 @@ async function doPayout(txn, amountNGN){
       currency: 'NGN',
       narration: 'CvaPay Exchange - ' + txn.receiver_name,
       reference: txn.tx_ref,
-      callback_url: 'https://cvapay.onrender.com/api/webhook'
+      callback_url: 'https://cvapay.online/api/webhook'
     });
     txn.payout_status = 'sent';
     txn.payout_ref = payout.data.data?.reference || txn.tx_ref;
@@ -107,37 +107,36 @@ app.post('/api/verify-account', async (req,res)=>{
     return res.json({ error:'manual' });
   }catch(e){ return res.json({ error:'manual' }); }
 });
-
-// NEW: DIRECT MoMo CHARGE - XAF -> NGN
 app.post('/api/create-payment', auth, async (req,res)=>{
   const { amount, currency, to_currency, receiver_bank, receiver_account, receiver_name, sender_phone, sender_network } = req.body;
   const tx_ref = `CVAPAY-${Date.now()}-${req.user.id.slice(-4)}`;
   const txns = getTxns();
-  // XAF VIA DIRECT MoMo - Customer gets prompt on phone
   if(currency === 'XAF'){
     if(!sender_phone) return res.status(400).json({error:'Enter your MoMo number'});
     if(!sender_network) return res.status(400).json({error:'Select MTN or Orange'});
+    let cleanPhone = String(sender_phone).replace(/\s/g,'');
+    if(cleanPhone.startsWith('0')) cleanPhone = '237' + cleanPhone.slice(1);
+    if(!cleanPhone.startsWith('237') && cleanPhone.length===9) cleanPhone = '237' + cleanPhone;
     try{
       const r = await FLW.post('/charges?type=mobile_money_franco', {
         tx_ref, amount, currency: 'XAF', country: 'CM',
         email: req.user.email || 'user@cvapay.com',
-        phone_number: String(sender_phone),
+        phone_number: cleanPhone,
         network: sender_network,
         fullname: req.user.name,
-        redirect_url: 'https://cvapay.onrender.com',
-        meta: { to_currency, receiver_bank, receiver_account, receiver_name, user_id: req.user.id, user_name: req.user.name, sender_phone, sender_network }
+        redirect_url: 'https://cvapay.online',
+        meta: { to_currency, receiver_bank, receiver_account, receiver_name, user_id: req.user.id, user_name: req.user.name, sender_phone: cleanPhone, sender_network }
       });
-      txns.unshift({ tx_ref, user_id: req.user.id, user_name: req.user.name, amount, currency, to_currency, receiver_bank, receiver_account, receiver_name, sender_phone, sender_network, status: 'pending_momo', createdAt: new Date().toISOString(), flw_id: r.data.data?.id || null });
+      txns.unshift({ tx_ref, user_id: req.user.id, user_name: req.user.name, amount, currency, to_currency, receiver_bank, receiver_account, receiver_name, sender_phone: cleanPhone, sender_network, status: 'pending_momo', createdAt: new Date().toISOString(), flw_id: r.data.data?.id || null });
       saveTxns(txns);
       return res.json({ success:true, tx_ref, message:'Check your phone - approve MoMo prompt with your PIN', flw_id: r.data.data?.id });
     }catch(e){ return res.status(500).json({ error: e.response?.data?.message || e.response?.data || e.message }); }
   }
-  // NGN VIA CHECKOUT LINK - fallback
   try{
     const r = await FLW.post('/payments', {
       tx_ref, amount, currency,
       payment_options: 'card,banktransfer,ussd',
-      redirect_url: 'https://cvapay.onrender.com',
+      redirect_url: 'https://cvapay.online',
       customer: { email: req.user.email || 'user@cvapay.com', name: req.user.name, phonenumber: req.user.phone || '' },
       customizations: { title: 'CvaPay', description: `CvaPay - ${amount} ${currency} to ${to_currency}` },
       meta: { to_currency, receiver_bank, receiver_account, receiver_name, user_id: req.user.id, user_name: req.user.name }
@@ -147,13 +146,10 @@ app.post('/api/create-payment', auth, async (req,res)=>{
     res.json({ success:true, tx_ref, link: r.data.data.link });
   }catch(e){ res.status(500).json({ error: e.response?.data || e.message }); }
 });
-
-// CHECK STATUS - App polls this every 10 sec after MoMo prompt
 app.get('/api/check-status/:tx_ref', auth, async (req,res)=>{
   const txns = getTxns();
   let txn = txns.find(t=> t.tx_ref === req.params.tx_ref);
   if(!txn) return res.status(404).json({error:'Not found'});
-  // If still pending, check Flutterwave
   if(txn.status === 'pending_momo' && txn.flw_id){
     try{
       const v = await FLW.get(`/charges/${txn.flw_id}`);
@@ -169,9 +165,7 @@ app.get('/api/check-status/:tx_ref', auth, async (req,res)=>{
   }
   res.json(txn);
 });
-
 app.get('/api/my-transactions', auth, (req,res)=>{ res.json(getTxns().filter(t=> t.user_id === req.user.id)); });
-
 app.post('/api/webhook', async (req,res)=>{
   try{
     const data = req.body.data;
@@ -192,4 +186,4 @@ app.post('/api/webhook', async (req,res)=>{
   }catch(e){ console.log('Webhook Error:', e.response?.data || e.message); }
   res.sendStatus(200);
 });
-app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V3 - Direct MoMo Franco - Auto NGN Payout'));
+app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V3 - cvapay.online - Direct MoMo Franco'));
