@@ -2,7 +2,7 @@
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay</title>
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:#0a7a42;color:white;padding:20px;text-align:center}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}.otpShow{background:#fff3cd;padding:14px;border-radius:12px;text-align:center;margin-top:12px;border:2px dashed #e6a817}.otpShow b{font-size:28px;letter-spacing:4px}</style>
 </head><body>
-<div class="top"><h1 style="margin:0">💚 CvaPay</h1><p style="margin:4px 0 0">FREE • FAST • RELIABLE • 0% Fee</p></div>
+<div class="top"><h1 style="margin:0">CvaPay</h1><p style="margin:4px 0 0">FREE • FAST • RELIABLE • 0% Fee</p></div>
 <div class="card" id="authCard">
 <div class="tab"><button id="tabLogin" class="activeTab" onclick="showTab('login')">Login</button><button id="tabSignup" onclick="showTab('signup')">Sign Up</button></div>
 <div id="loginBox">
@@ -29,7 +29,61 @@
 <div style="display:flex;gap:10px"><div style="flex:1"><label>FROM</label><select id="fromCurr" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select></div><div style="flex:1"><label>TO</label><select id="toCurr" onchange="getRate()"><option>NGN</option><option>XAF</option></select></div></div>
 <div class="rate"><div>YOU RECEIVE</div><b id="result">Enter amount</b><div style="font-size:12px;color:green">Fee: 0 - FREE</div><div id="rateInfo" style="font-size:12px"></div></div>
 <label>RECEIVER BANK</label>
-<select id="recvBank"><option value="044">Access Bank</option><option value="058">GTBank</option><option value="011">First Bank</option><option value="033">UBA</option><option value="057">Zenith Bank</option><option value="214">FCMB</option><option value="035">Wema Bank</option><option value="032">Union Bank</option><option value="070">Fidelity Bank</option><option value="221">Stanbic IBTC</option><option value="232">Sterling Bank</option><option value="305">OPay</option><option value="312">PalmPay</option><option value="50515">Moniepoint</option><option value="50211">Kuda Bank</option></select>
+<select id="recvBank">
+<option value="044">Access Bank</option>
+<option value="063">Access Bank (Diamond)</option>
+<option value="023">Citibank Nigeria</option>
+<option value="050">Ecobank Nigeria</option>
+<option value="070">Fidelity Bank</option>
+<option value="011">First Bank of Nigeria</option>
+<option value="214">First City Monument Bank (FCMB)</option>
+<option value="00103">Globus Bank</option>
+<option value="058">GTBank</option>
+<option value="030">Heritage Bank</option>
+<option value="301">Jaiz Bank</option>
+<option value="082">Keystone Bank</option>
+<option value="303">Lotus Bank</option>
+<option value="104">Parallex Bank</option>
+<option value="076">Polaris Bank</option>
+<option value="105">PremiumTrust Bank</option>
+<option value="101">Providus Bank</option>
+<option value="221">Stanbic IBTC Bank</option>
+<option value="068">Standard Chartered Bank</option>
+<option value="232">Sterling Bank</option>
+<option value="100">SunTrust Bank</option>
+<option value="302">TAJ Bank</option>
+<option value="102">Titan Trust Bank</option>
+<option value="032">Union Bank</option>
+<option value="033">UBA</option>
+<option value="215">Unity Bank</option>
+<option value="035">Wema Bank</option>
+<option value="057">Zenith Bank</option>
+<option value="107">Optimus Bank</option>
+<option value="106">Signature Bank</option>
+<option value="559">Coronation Merchant Bank</option>
+<option value="501">FSDH Merchant Bank</option>
+<option value="502">Rand Merchant Bank</option>
+<option value="562">Greenwich Merchant Bank</option>
+<option value="999992">OPay</option>
+<option value="999991">PalmPay</option>
+<option value="50515">Moniepoint MFB</option>
+<option value="50211">Kuda Bank</option>
+<option value="566">VFD Microfinance Bank</option>
+<option value="565">Carbon</option>
+<option value="100002">Paga</option>
+<option value="125">Rubies MFB</option>
+<option value="090110">VFD MFB - V Bank</option>
+<option value="120001">9Payment Service Bank (9PSB)</option>
+<option value="120003">MTN MoMo PSB</option>
+<option value="120004">Airtel SmartCash PSB</option>
+<option value="120002">Hope PSB</option>
+<option value="090405">NomBank MFB</option>
+<option value="50549">Links MFB</option>
+<option value="090267">Kuda MFB - Alternative</option>
+<option value="50126">Eyowo</option>
+<option value="090175">Rubies - Highstreet MFB</option>
+<option value="090489">SmartCash by Airtel - Alt</option>
+</select>
 <label>RECEIVER ACCOUNT NUMBER</label><input id="recvAccount" placeholder="e.g 8069825025" maxlength="10" inputmode="numeric" oninput="verifyAccount()">
 <div id="verifyMsg"></div>
 <label>RECEIVER NAME</label><input id="recvName" placeholder="Type receiver name">
