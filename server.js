@@ -1,189 +1,29 @@
-const express = require('express');
-const axios = require('axios');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const fs = require('fs');
-require('dotenv').config();
-
-const app = express();
-app.use(express.json());
-app.use(express.static('public'));
-
-const FLW = axios.create({ baseURL: 'https://api.flutterwave.com/v3', headers: { Authorization: `Bearer ${process.env.FLW_SECRET_KEY}` } });
-const JWT_SECRET = process.env.JWT_SECRET || 'cvapay-secret-change-this';
-
-function readDB(file, def){ try{ if(!fs.existsSync(file)) return def; return JSON.parse(fs.readFileSync(file)); }catch(e){ return def; } }
-function writeDB(file, data){ fs.writeFileSync(file, JSON.stringify(data, null, 2)); }
-const getUsers = () => readDB('users.json', []);
-const saveUsers = (u) => writeDB('users.json', u);
-const getTxns = () => readDB('transactions.json', []);
-const saveTxns = (t) => writeDB('transactions.json', t);
-function genCode(){ return Math.floor(100000 + Math.random()*900000).toString(); }
-
-async function getMarketRate(from, to){
-  try{
-    const r = await FLW.get(`/transfers/rates?amount=10000&source_currency=${from}&destination_currency=${to}`);
-    if(r.data.data && r.data.data.rate) return r.data.data.rate;
-    throw new Error('no rate');
-  }catch(e){
-    const r2 = await axios.get(`https://open.er-api.com/v6/latest/${from}`);
-    return r2.data.rates[to];
-  }
-}
-async function doPayout(txn, amountNGN){
-  try{
-    const payout = await FLW.post('/transfers', {
-      account_bank: txn.receiver_bank,
-      account_number: txn.receiver_account,
-      amount: amountNGN,
-      currency: 'NGN',
-      narration: 'CvaPay Exchange - ' + txn.receiver_name,
-      reference: txn.tx_ref,
-      callback_url: 'https://cvapay.online/api/webhook'
-    });
-    txn.payout_status = 'sent';
-    txn.payout_ref = payout.data.data?.reference || txn.tx_ref;
-    txn.status = 'completed';
-    return true;
-  }catch(e){
-    txn.payout_status = 'failed';
-    txn.payout_error = e.response?.data || e.message;
-    return false;
-  }
-}
-
-let otps = {};
-app.post('/api/auth/signup-request', async (req,res)=>{
-  const { name, phone, email, password } = req.body;
-  if(!name || !password) return res.status(400).json({error:'Name and password required'});
-  if(!phone && !email) return res.status(400).json({error:'Phone or Email required'});
-  const identifier = email || phone;
-  const users = getUsers();
-  if(users.find(u=> (email && u.email===email) || (phone && u.phone===phone))) return res.status(400).json({error:'User already exists, please login'});
-  const code = genCode();
-  const passwordHash = await bcrypt.hash(password, 10);
-  otps[identifier] = { code, name, phone, email, passwordHash, expires: Date.now()+10*60*1000 };
-  console.log('OTP for', identifier, 'is', code);
-  res.json({ success:true, message:'Your code is ready', code });
-});
-app.post('/api/auth/signup-verify', async (req,res)=>{
-  const { identifier, code } = req.body;
-  const o = otps[identifier];
-  if(!o || o.code !== String(code) || Date.now() > o.expires) return res.status(400).json({error:'Invalid or expired code'});
-  const users = getUsers();
-  const newUser = { id: Date.now().toString(), name: o.name, phone: o.phone || null, email: o.email || null, passwordHash: o.passwordHash, createdAt: new Date().toISOString(), verified: true };
-  users.push(newUser); saveUsers(users); delete otps[identifier];
-  const token = jwt.sign({ id: newUser.id, name: newUser.name, phone: newUser.phone, email: newUser.email }, JWT_SECRET, { expiresIn: '30d' });
-  res.json({ success:true, token, user: { id: newUser.id, name: newUser.name, phone: newUser.phone, email: newUser.email } });
-});
-app.post('/api/auth/login', async (req,res)=>{
-  const { identifier, password } = req.body;
-  const users = getUsers();
-  const user = users.find(u=> u.email===identifier || u.phone===identifier);
-  if(!user) return res.status(400).json({error:'User not found, please signup'});
-  const ok = await bcrypt.compare(password, user.passwordHash);
-  if(!ok) return res.status(400).json({error:'Wrong password'});
-  const token = jwt.sign({ id: user.id, name: user.name, phone: user.phone, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-  res.json({ success:true, token, user: { id: user.id, name: user.name, phone: user.phone, email: user.email } });
-});
-function auth(req,res,next){
-  const token = (req.headers.authorization || '').replace('Bearer ','');
-  if(!token) return res.status(401).json({error:'Please login'});
-  try{ req.user = jwt.verify(token, JWT_SECRET); next(); }catch(e){ return res.status(401).json({error:'Session expired, login again'}); }
-}
-app.get('/api/auth/me', auth, (req,res)=>{ res.json({ user: req.user }); });
-app.get('/api/rate', async (req,res)=>{
-  try{
-    const amount = Number(req.query.amount);
-    const rate = await getMarketRate(req.query.from, req.query.to);
-    const youReceive = Math.floor(amount * rate);
-    res.json({ send: amount, from: req.query.from, to: req.query.to, youReceive, fee: 0, rate });
-  }catch(e){ res.status(500).json({error:'Rate unavailable'}); }
-});
-app.post('/api/verify-account', async (req,res)=>{
-  try{
-    const r = await FLW.post('/accounts/resolve', { account_number: String(req.body.account_number), account_bank: String(req.body.account_bank) });
-    if(r.data.data && r.data.data.account_name) return res.json({ account_name: r.data.data.account_name });
-    return res.json({ error:'manual' });
-  }catch(e){ return res.json({ error:'manual' }); }
-});
-app.post('/api/create-payment', auth, async (req,res)=>{
-  const { amount, currency, to_currency, receiver_bank, receiver_account, receiver_name, sender_phone, sender_network } = req.body;
-  const tx_ref = `CVAPAY-${Date.now()}-${req.user.id.slice(-4)}`;
-  const txns = getTxns();
-  if(currency === 'XAF'){
-    if(!sender_phone) return res.status(400).json({error:'Enter your MoMo number'});
-    if(!sender_network) return res.status(400).json({error:'Select MTN or Orange'});
-    let cleanPhone = String(sender_phone).replace(/\s/g,'');
-    if(cleanPhone.startsWith('0')) cleanPhone = '237' + cleanPhone.slice(1);
-    if(!cleanPhone.startsWith('237') && cleanPhone.length===9) cleanPhone = '237' + cleanPhone;
-    try{
-      const r = await FLW.post('/charges?type=mobile_money_franco', {
-        tx_ref, amount, currency: 'XAF', country: 'CM',
-        email: req.user.email || 'user@cvapay.com',
-        phone_number: cleanPhone,
-        network: sender_network,
-        fullname: req.user.name,
-        redirect_url: 'https://cvapay.online',
-        meta: { to_currency, receiver_bank, receiver_account, receiver_name, user_id: req.user.id, user_name: req.user.name, sender_phone: cleanPhone, sender_network }
-      });
-      txns.unshift({ tx_ref, user_id: req.user.id, user_name: req.user.name, amount, currency, to_currency, receiver_bank, receiver_account, receiver_name, sender_phone: cleanPhone, sender_network, status: 'pending_momo', createdAt: new Date().toISOString(), flw_id: r.data.data?.id || null });
-      saveTxns(txns);
-      return res.json({ success:true, tx_ref, message:'Check your phone - approve MoMo prompt with your PIN', flw_id: r.data.data?.id });
-    }catch(e){ return res.status(500).json({ error: e.response?.data?.message || e.response?.data || e.message }); }
-  }
-  try{
-    const r = await FLW.post('/payments', {
-      tx_ref, amount, currency,
-      payment_options: 'card,banktransfer,ussd',
-      redirect_url: 'https://cvapay.online',
-      customer: { email: req.user.email || 'user@cvapay.com', name: req.user.name, phonenumber: req.user.phone || '' },
-      customizations: { title: 'CvaPay', description: `CvaPay - ${amount} ${currency} to ${to_currency}` },
-      meta: { to_currency, receiver_bank, receiver_account, receiver_name, user_id: req.user.id, user_name: req.user.name }
-    });
-    txns.unshift({ tx_ref, user_id: req.user.id, user_name: req.user.name, amount, currency, to_currency, receiver_bank, receiver_account, receiver_name, status: 'pending', createdAt: new Date().toISOString(), flutterwave_link: r.data.data.link });
-    saveTxns(txns);
-    res.json({ success:true, tx_ref, link: r.data.data.link });
-  }catch(e){ res.status(500).json({ error: e.response?.data || e.message }); }
-});
-app.get('/api/check-status/:tx_ref', auth, async (req,res)=>{
-  const txns = getTxns();
-  let txn = txns.find(t=> t.tx_ref === req.params.tx_ref);
-  if(!txn) return res.status(404).json({error:'Not found'});
-  if(txn.status === 'pending_momo' && txn.flw_id){
-    try{
-      const v = await FLW.get(`/charges/${txn.flw_id}`);
-      const s = v.data.data?.status;
-      if(s === 'successful'){
-        const rate = await getMarketRate(txn.currency, txn.to_currency);
-        const youReceive = Math.floor(txn.amount * rate);
-        txn.status = 'paid'; txn.youReceive = youReceive; txn.rate = rate; txn.paidAt = new Date().toISOString();
-        if(txn.to_currency === 'NGN') await doPayout(txn, youReceive);
-        saveTxns(txns);
-      } else if(s === 'failed'){ txn.status = 'failed'; saveTxns(txns); }
-    }catch(e){}
-  }
-  res.json(txn);
-});
-app.get('/api/my-transactions', auth, (req,res)=>{ res.json(getTxns().filter(t=> t.user_id === req.user.id)); });
-app.post('/api/webhook', async (req,res)=>{
-  try{
-    const data = req.body.data;
-    if(data && data.status === 'successful'){
-      const verify = await FLW.get(`/transactions/${data.id}/verify`);
-      const v = verify.data.data;
-      const txns = getTxns();
-      const txn = txns.find(t=> t.tx_ref === v.tx_ref);
-      if(txn && txn.status !== 'completed'){
-        const to_currency = v.meta?.to_currency || txn.to_currency || 'NGN';
-        const rate = await getMarketRate(v.currency, to_currency);
-        const youReceive = Math.floor(v.amount * rate);
-        txn.status = 'paid'; txn.youReceive = youReceive; txn.rate = rate; txn.paidAt = new Date().toISOString();
-        if(to_currency === 'NGN') await doPayout(txn, youReceive);
-        saveTxns(txns);
-      }
-    }
-  }catch(e){ console.log('Webhook Error:', e.response?.data || e.message); }
-  res.sendStatus(200);
-});
-app.listen(process.env.PORT || 3000, ()=> console.log('CvaPay V3 - cvapay.online - Direct MoMo Franco'));
+const express=require('express');const cors=require('cors');const axios=require('axios');const crypto=require('crypto');const path=require('path');
+const app=express();app.use(cors());app.use(express.json());app.use(express.static(path.join(__dirname,'public')));
+const FLW_SECRET=process.env.FLW_SECRET_KEY||process.env.FLUTTERWAVE_SECRET_KEY||'';
+const FLW_PUBLIC=process.env.FLW_PUBLIC_KEY||process.env.FLUTTERWAVE_PUBLIC_KEY||'';
+const FLW=axios.create({baseURL:'https://api.flutterwave.com/v3',headers:{Authorization:'Bearer '+FLW_SECRET,'Content-Type':'application/json'}});
+let users=[];let otps={};let tokens={};let txns=[];globalThis._cvapayTxns=txns;
+function auth(req,res,next){const h=req.headers.authorization||'';const t=h.replace('Bearer ','');if(!t||!tokens[t])return res.status(401).json({error:'Login first'});req.user=tokens[t];next();}
+function genCode(){return String(Math.floor(100000+Math.random()*900000));}
+// AUTH
+app.post('/api/auth/signup-request',(req,res)=>{const {name,phone,email,password}=req.body;if(!name||!password)return res.json({success:false,error:'Fill name and password'});if(!phone&&!email)return res.json({success:false,error:'Fill phone or email'});const id=(email||phone).toLowerCase();if(users.find(u=>u.id===id))return res.json({success:false,error:'Account already exists - Login'});const code=genCode();otps[id]={name,phone,email:email||null,password,code,exp:Date.now()+10*60*1000};console.log('OTP for',id,code);return res.json({success:true,code});});
+app.post('/api/auth/signup-verify',(req,res)=>{const {identifier,code}=req.body;const id=(identifier||'').toLowerCase();const o=otps[id];if(!o||o.code!==String(code))return res.json({success:false,error:'Wrong code'});const user={id,name:o.name,phone:o.phone,email:o.email,password:o.password};users.push(user);delete otps[id];const token=crypto.randomBytes(24).toString('hex');tokens[token]=user;return res.json({success:true,token,user:{name:user.name,phone:user.phone,email:user.email}});});
+app.post('/api/auth/login',(req,res)=>{const {identifier,password}=req.body;const id=(identifier||'').toLowerCase();const u=users.find(x=>x.id===id||x.phone===identifier||x.email===id);if(!u||u.password!==password)return res.json({success:false,error:'Wrong login or password'});const token=crypto.randomBytes(24).toString('hex');tokens[token]=u;return res.json({success:true,token,user:{name:u.name,phone:u.phone,email:u.email}});});
+app.get('/api/auth/me',auth,(req,res)=>{return res.json({user:{name:req.user.name,phone:req.user.phone,email:req.user.email}});});
+// RATE
+app.get('/api/rate',async(req,res)=>{try{const amount=Number(req.query.amount||0);const from=req.query.from||'XAF';const to=req.query.to||'NGN';const r1=await axios.get('https://open.er-api.com/v6/latest/XAF');const xafToUsd=r1.data.rates.USD||0.0017;const r2=await axios.get('https://open.er-api.com/v6/latest/USD');const usdToNgn=r2.data.rates.NGN||1500;const xafToNgn=xafToUsd*usdToNgn;const rate=from==='XAF'?xafToNgn:1/xafToNgn;return res.json({rate,youReceive:Math.round(amount*rate),fee:0});}catch(e){const rate=2.5;return res.json({rate,youReceive:Math.round(Number(req.query.amount||0)*rate),fee:0});}});
+// PUBLIC KEY
+app.get('/api/public-key',(req,res)=>{return res.json({public_key:FLW_PUBLIC});});
+// VERIFY
+app.post('/api/verify-account',async(req,res)=>{try{const account_number=String(req.body.account_number||'').trim();const account_bank=String(req.body.account_bank||'').trim();if(account_number.length!==10)return res.json({error:'manual'});const r=await FLW.post('/accounts/resolve',{account_number,account_bank,country:'NG'});if(r.data?.data?.account_name)return res.json({account_name:r.data.data.account_name});return res.json({error:'manual'});}catch(e){console.log('Verify failed:',e.response?.data||e.message);return res.json({error:'manual'});}});
+// CREATE PAYMENT - INLINE - NO FLUTTERWAVE CALL HERE
+app.post('/api/create-payment',auth,async(req,res)=>{try{const amount=Number(req.body.amount||0);const currency=req.body.currency||'XAF';const to_currency=req.body.to_currency||(currency==='XAF'?'NGN':'XAF');const receiver_bank=req.body.receiver_bank;const receiver_account=req.body.receiver_account;const receiver_name=req.body.receiver_name;if(!amount)return res.json({success:false,error:'Enter amount'});if(!receiver_account)return res.json({success:false,error:'Enter receiver account'});let rate=2.5;try{const r1=await axios.get('https://open.er-api.com/v6/latest/XAF');const r2=await axios.get('https://open.er-api.com/v6/latest/USD');const xafToNgn=(r1.data.rates.USD||0.0017)*(r2.data.rates.NGN||1500);rate=currency==='XAF'?xafToNgn:1/xafToNgn;}catch(e){}const youReceive=Math.round(amount*rate);const tx_ref='CVAPAY-'+Date.now()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();const txn={tx_ref,txRef:tx_ref,userId:req.user.id,amount,currency,to_currency,receiver_bank,receiver_account,receiver_name,youReceive,rate,status:'pending',payout_status:'pending',createdAt:new Date().toISOString()};txns.push(txn);console.log('Order created:',tx_ref);return res.json({success:true,tx_ref,youReceive,rate});}catch(e){console.log('Create payment FAILED:',e.message);return res.json({success:false,error:'Server error: '+e.message});}});
+// CHECK STATUS - Verifies with Flutterwave, then pays out NGN
+app.get('/api/check-status/:tx_ref',auth,async(req,res)=>{const t=txns.find(x=>x.tx_ref===req.params.tx_ref||x.txRef===req.params.tx_ref);if(!t)return res.json({status:'pending'});if(t.status==='completed')return res.json(t);try{if(FLW_SECRET){const v=await FLW.get('/transactions/verify_by_reference?tx_ref='+t.tx_ref);const d=v.data?.data;if(d&&d.status==='successful'&&Number(d.amount)>=Number(t.amount)){t.status='paid';console.log('Paid:',t.tx_ref);try{const p=await FLW.post('/transfers',{account_bank:t.receiver_bank,account_number:t.receiver_account,amount:t.youReceive,narration:'CvaPay '+t.tx_ref,currency:'NGN',reference:t.tx_ref,callback_url:'https://cvapay.online',debit_currency:'NGN'});console.log('Payout:',p.data);t.payout_status=p.data?.status||'initiated';if(p.data?.status==='success')t.status='completed';}catch(pe){console.log('Payout failed:',pe.response?.data||pe.message);t.payout_status='manual - pay from dashboard';}}}}catch(e){}return res.json(t);});
+// MY TRANSACTIONS
+app.get('/api/my-transactions',auth,(req,res)=>{return res.json(txns.filter(x=>x.userId===req.user.id).reverse());});
+// WEBHOOK - Flutterwave calls this when payment succeeds
+app.post('/api/webhook',async(req,res)=>{try{const tx_ref=req.body?.data?.tx_ref||req.body?.tx_ref;const t=txns.find(x=>x.tx_ref===tx_ref);if(t&&req.body?.data?.status==='successful'){t.status='paid';}return res.json({ok:true});}catch(e){return res.json({ok:true});}});
+app.get('/',(req,res)=>{res.sendFile(path.join(__dirname,'public','index.html'));});
+const PORT=process.env.PORT||10000;app.listen(PORT,()=>console.log('CvaPay live on '+PORT));
