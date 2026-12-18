@@ -1,85 +1,135 @@
-<!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0a1f14}.top{background:white;padding:16px 12px 10px;text-align:center}.card{background:white;margin:12px;padding:18px;border-radius:18px}label{display:block;font-size:13px;font-weight:700;color:#444;margin-top:14px}input,select{width:100%;padding:13px;margin-top:6px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}.rate{background:#e8f5e9;padding:12px;border-radius:12px;text-align:center;margin-top:12px}.rate b{font-size:22px;color:#0a7a42}.btn{width:100%;padding:15px;background:#0a7a42;color:white;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px}.btn2{background:#111}.hidden{display:none}.txn{background:#f8f8f8;padding:12px;border-radius:12px;margin-top:10px;font-size:13px}.txn b{color:#0a7a42}.tab{display:flex;gap:8px;margin-bottom:10px}.tab button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}.activeTab{background:#0a7a42!important;color:white!important}#verifyMsg{font-size:13px;margin-top:6px}.otpShow{background:#fff3cd;padding:14px;border-radius:12px;text-align:center;margin-top:12px;border:2px dashed #e6a817}.otpShow b{font-size:28px;letter-spacing:4px}.momoBox{background:#fff7e6;border:2px solid #ffb800;padding:14px;border-radius:12px;margin-top:14px}.momoBox b{color:#b77900}</style>
-</head><body>
-<div class="top"><div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:48px;height:48px;background:#0a7a42;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative"><span style="color:white;font-size:26px;font-weight:900">C</span><span style="position:absolute;right:6px;top:6px;color:#7CFC00;font-size:14px;font-weight:900">⇄</span></div><div style="text-align:left;line-height:1"><div style="font-size:30px;font-weight:900;color:#0a1f14">Cva<span style="color:#0a7a42">Pay</span></div><div style="font-size:9px;letter-spacing:2.5px;color:#0a7a42;font-weight:700">PAY • TRANSFER • GROW</div></div></div><p style="margin:8px 0 0;color:#0a7a42;font-weight:700;font-size:13px">FREE • FAST • RELIABLE • 0% Fee</p></div>
-<div class="card" id="authCard">
-<div class="tab"><button id="tabLogin" class="activeTab" onclick="showTab('login')">Login</button><button id="tabSignup" onclick="showTab('signup')">Sign Up</button></div>
-<div id="loginBox"><label>Phone Number OR Email</label><input id="loginId" placeholder="e.g 237689352097 or you@gmail.com"><label>Password</label><input id="loginPass" type="password" placeholder="Your password"><button class="btn" onclick="doLogin()">Login →</button></div>
-<div id="signupBox" class="hidden"><label>Full Name</label><input id="suName" placeholder="e.g Chibuodogwu Ekwunife"><label>Phone Number</label><input id="suPhone" placeholder="e.g 237689352097"><label>Email</label><input id="suEmail" placeholder="e.g you@gmail.com"><label>Password</label><input id="suPass" type="password" placeholder="Create password"><button class="btn" onclick="requestOTP()">Get My Code →</button><div id="otpShowBox" class="hidden otpShow"><div>Your One-Time Code:</div><b id="otpShowCode"></b><div style="font-size:12px">Copy this code below</div></div><div id="otpBox" class="hidden"><label>Enter 6-Digit Code</label><input id="otpCode" placeholder="123456" maxlength="6" inputmode="numeric"><button class="btn btn2" onclick="verifyOTP()">Verify & Create Account</button></div></div>
-</div>
-<div class="card hidden" id="appCard">
-<p style="margin:0">Welcome, <b id="userName"></b> <span style="float:right;color:#0a7a42" onclick="logout()">Logout</span></p>
-<label>YOU SEND</label><input id="sendAmount" type="number" placeholder="Enter amount" oninput="getRate()">
-<div style="display:flex;gap:10px"><div style="flex:1"><label>FROM</label><select id="fromCurr" onchange="swapCheck()"><option>XAF</option><option>NGN</option></select></div><div style="flex:1"><label>TO</label><select id="toCurr" onchange="getRate()"><option>NGN</option><option>XAF</option></select></div></div>
-<div class="rate"><div>YOU RECEIVE</div><b id="result">Enter amount</b><div style="font-size:12px;color:green">Fee: 0 - FREE</div><div id="rateInfo" style="font-size:12px"></div></div>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f6f7f6;padding-bottom:80px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;position:sticky;top:0;z-index:10}
+.top b{font-size:20px}.top span{font-size:22px;cursor:pointer}
+.card{background:#5FAF2E;color:#fff;margin:14px;border-radius:18px;padding:18px}
+.card small{opacity:.95}.bal{font-size:28px;font-weight:800;margin:6px 0}
+.btns{display:flex;gap:10px;margin-top:12px}
+.btns button{flex:1;border:0;border-radius:999px;padding:11px;font-weight:700;cursor:pointer}
+.yellow{background:#FFD814}.white{background:#fff}
+select{background:#fff;border:0;border-radius:999px;padding:6px 10px;font-weight:700}
+.tx{background:#fff;margin:0 14px;border-radius:14px;padding:4px 14px}
+.txrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee}
+.txrow b{font-size:14px}.txrow small{color:#888}.ok{color:#1a9e4a;font-size:11px;font-weight:800;background:#e8f8ec;padding:3px 8px;border-radius:999px}
+.grid{display:flex;gap:10px;margin:14px}.grid button{flex:1;background:#fff;border:0;border-radius:14px;padding:14px 4px;cursor:pointer}
+.grid span{font-size:22px;display:block}.grid small{font-weight:700}
+.serv{display:flex;gap:10px;margin:0 14px}.serv button{flex:1;background:#fff;border:0;border-radius:14px;padding:14px 4px}
+.serv span{font-size:20px;display:block}.serv small{font-weight:700}
+h3{margin:18px 14px 8px;font-size:15px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+.paybtn{width:100%;background:#5FAF2E;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;align-items:flex-end}
+.modal>div{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px;max-height:85vh;overflow:auto}
+.opt{display:flex;justify-content:space-between;align-items:center;background:#f6f7f6;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer}
+#menu{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100}
+#menu>div{width:78%;max-width:300px;background:#fff;height:100%;padding:18px;overflow:auto}
+#menu a{display:block;padding:11px 8px;text-decoration:none;color:#333;border-radius:10px}
+#menu a.active{background:#eef7e6;color:#2a7a00;font-weight:700}
+#menu small{color:#888}
+.wa{position:fixed;right:14px;bottom:90px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:50;text-decoration:none}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;z-index:10}
+.nav button{border:0;background:none;font-size:12px;cursor:pointer}
+.wabtn{display:block;text-align:center;padding:13px;border-radius:12px;text-decoration:none;font-weight:800;margin:8px 0}
+.wa-cm{background:#e8f8ec;color:#0a6b2e}.wa-ng{background:#eaf2ff;color:#0a3d8a}
+</style></head>
+<body>
+<div class="top"><span onclick="openMenu()">☰</span><b>💚 CvaPay</b><span>🔔 👤</span></div>
 
-<div id="momoSection" class="momoBox">
-<b>📱 PAY WITH MoMo - Cameroon</b><br><span style="font-size:13px">Enter the MoMo number that will pay. You will get a prompt on that phone to enter your PIN.</span>
-<label>YOUR MoMo NUMBER (Sender)</label><input id="senderPhone" placeholder="e.g 237689352097">
-<label>YOUR NETWORK</label><select id="senderNetwork"><option value="MTN">MTN MoMo</option><option value="ORANGEMONEY">Orange Money</option></select>
-<div id="momoStatus" style="font-size:13px;margin-top:8px;font-weight:700"></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><small>Available Balance 👁️</small>
+<select id="wallet" onchange="changeWallet()" style="width:auto"><option value="XAF">🇨🇲 XAF</option><option value="NGN">🇳🇬 NGN</option></select></div>
+<div class="bal" id="balText">••••••</div>
+<div class="btns"><button class="yellow" onclick="openAdd()">+ Add money</button><button class="white" onclick="showHistory()">🕒 History</button></div></div>
+
+<div class="tx" id="historyBox">
+<div class="txrow"><div><b>NGN deposit</b><br><small>05:16 PM</small></div><div style="text-align:right"><b style="color:#1a9e4a">NGN +150.00</b><br><span class="ok">COMPLETED</span></div></div>
+<div class="txrow"><div><b>Withdrawal to Chibu...</b><br><small>04:55 PM</small></div><div style="text-align:right"><b>NGN -100.00</b><br><span class="ok">COMPLETED</span></div></div>
 </div>
 
-<label>RECEIVER BANK</label>
-<select id="recvBank">
-<option value="044">Access Bank</option><option value="063">Access Bank (Diamond)</option><option value="023">Citibank Nigeria</option><option value="050">Ecobank Nigeria</option><option value="070">Fidelity Bank</option><option value="011">First Bank of Nigeria</option><option value="214">First City Monument Bank (FCMB)</option><option value="00103">Globus Bank</option><option value="058">GTBank</option><option value="030">Heritage Bank</option><option value="301">Jaiz Bank</option><option value="082">Keystone Bank</option><option value="303">Lotus Bank</option><option value="104">Parallex Bank</option><option value="076">Polaris Bank</option><option value="105">PremiumTrust Bank</option><option value="101">Providus Bank</option><option value="221">Stanbic IBTC Bank</option><option value="068">Standard Chartered Bank</option><option value="232">Sterling Bank</option><option value="100">SunTrust Bank</option><option value="302">TAJ Bank</option><option value="102">Titan Trust Bank</option><option value="032">Union Bank</option><option value="033">UBA</option><option value="215">Unity Bank</option><option value="035">Wema Bank</option><option value="057">Zenith Bank</option><option value="107">Optimus Bank</option><option value="106">Signature Bank</option><option value="559">Coronation Merchant Bank</option><option value="501">FSDH Merchant Bank</option><option value="502">Rand Merchant Bank</option><option value="562">Greenwich Merchant Bank</option><option value="999992">OPay</option><option value="999991">PalmPay</option><option value="50515">Moniepoint MFB</option><option value="50211">Kuda Bank</option><option value="566">VFD Microfinance Bank</option><option value="565">Carbon</option><option value="100002">Paga</option><option value="125">Rubies MFB</option><option value="090110">VFD MFB - V Bank</option><option value="120001">9Payment Service Bank (9PSB)</option><option value="120003">MTN MoMo PSB</option><option value="120004">Airtel SmartCash PSB</option><option value="120002">Hope PSB</option><option value="090405">NomBank MFB</option><option value="50549">Links MFB</option><option value="090267">Kuda MFB - Alternative</option><option value="50126">Eyowo</option><option value="090175">Rubies - Highstreet MFB</option><option value="090489">SmartCash by Airtel - Alt</option>
-</select>
-<label>RECEIVER ACCOUNT NUMBER</label><input id="recvAccount" placeholder="e.g 8069825025" maxlength="10" inputmode="numeric" oninput="verifyAccount()"><div id="verifyMsg"></div>
-<label>RECEIVER NAME</label><input id="recvName" placeholder="Type receiver name">
-<button class="btn" onclick="pay()">Pay with MoMo →</button>
-<button class="btn btn2" onclick="loadTxns()">🔄 Refresh My Transactions</button>
-<h3 style="margin-top:20px">My Transactions - Auto Updated</h3>
-<div id="txnList"><p style="font-size:13px;color:#777">No transactions yet</p></div>
+<div class="grid">
+<button onclick="openSend()"><span>↗️</span><small>Send</small></button>
+<button onclick="openSend()"><span>🔁</span><small>Transfer</small></button>
+<button onclick="openConvert()"><span>⇄</span><small>Convert</small></button>
 </div>
+<h3>Services</h3><div class="serv">
+<button onclick="soon()"><span>📱</span><small>Airtime</small></button>
+<button onclick="soon()"><span>🌐</span><small>Data</small></button>
+<button onclick="soon()"><span>📺</span><small>TV Cable</small></button>
+<button onclick="soon()"><span>⚡</span><small>Utilities</small></button>
+</div>
+
+<!-- SEND / CONVERT MODAL -->
+<div class="modal" id="sendModal"><div>
+<h2 id="sendTitle">Send Money - XAF → NGN</h2>
+<label>You Send (XAF)</label><input id="amtXAF" type="number" placeholder="10000" oninput="calcRate()">
+<label>They Receive (NGN)</label><input id="amtNGN" readonly placeholder="0">
+<div id="rateText" style="font-size:13px;color:#555;margin:6px 0"></div>
+<label>Receiver Bank</label><select id="recvBank" onchange="verifyAccount()"><option value="044">Access Bank - 044</option><option value="058">GTBank - 058</option><option value="011">First Bank - 011</option><option value="033">UBA - 033</option><option value="032">Union Bank - 032</option><option value="221">Stanbic IBTC - 221</option><option value="035">Wema Bank - 035</option><option value="057">Zenith Bank - 057</option><option value="214">FCMB - 214</option><option value="999992">OPay - 999992</option><option value="100004">PalmPay - 100004</option><option value="100011">Moniepoint - 100011</option></select>
+<label>Account Number</label><input id="recvAccount" placeholder="10-digit account" maxlength="10" oninput="verifyAccount()">
+<div id="verifyMsg" style="font-size:13px"></div>
+<label>Receiver Name - Type Exactly As On Bank Account</label><input id="recvName" placeholder="e.g CHIBUODOGWU EKWUNIFE">
+<div style="font-size:12px;color:#666;margin-top:4px">⚠️ Double-check name + account number. CvaPay cannot reverse wrong transfer.</div>
+<label style="margin-top:10px"><input type="checkbox" id="confirmName" style="width:auto"> I confirm this name + account number are correct</label>
+<label>Your MoMo Number (Cameroon)</label><input id="payerPhone" placeholder="6XXXXXXXX">
+<label>Your Name</label><input id="payerName" placeholder="Your full name">
+<button class="paybtn" onclick="pay()">Pay Now - Send NGN</button>
+<button onclick="closeModal('sendModal')" style="width:100%;margin-top:8px;padding:10px;border:0;background:#eee;border-radius:10px">Close</button>
+<div style="text-align:center;font-size:12px;color:#666;margin-top:10px">Need help? <a href="#" onclick="openSupport();return false">Contact Support on WhatsApp</a></div>
+</div></div>
+
+<!-- ADD MONEY MODAL -->
+<div class="modal" id="addModal"><div><h2>Add money</h2><p style="color:#666;font-size:13px">Choose how you want to top up your <span id="addWallet">XAF</span> wallet</p>
+<div id="addXAF">
+<div class="opt" onclick="openSend()"><div><b>⚡ MoMo Instant Deposit</b><br><small>Pay with MTN or Orange Money</small></div><span>›</span></div>
+<div class="opt" onclick="openSupport()"><div><b>📱 MoMo Manual Deposit</b><br><small>Transfer to our number and upload proof</small></div><span>›</span></div>
+</div>
+<div id="addNGN" style="display:none">
+<div class="opt"><div><b>🏦 Add via transfer</b><br><small>Bank: Nombank MFB<br>Account: 4838000865<br>Name: FRESH/CHIBUODOGWU EKWUNIFE</small></div><span>↗️</span></div>
+</div>
+<div class="opt" onclick="openConvert()"><div><b>⇄ Add money via conversion</b><br><small>Convert from another wallet into <span id="addWallet2">XAF</span></small></div><span>›</span></div>
+<button onclick="closeModal('addModal')" style="width:100%;margin-top:8px;padding:10px;border:0;background:#eee;border-radius:10px">Close</button>
+</div></div>
+
+<!-- SUPPORT MODAL -->
+<div class="modal" id="supportModal"><div><h2>💬 Contact Support</h2><p style="color:#666;font-size:13px">Choose your country - We reply fast on WhatsApp</p>
+<a class="wabtn wa-cm" href="https://wa.me/237689352097?text=Hello%20CvaPay%2C%20I%20need%20help%20with%20my%20transfer" target="_blank">🇨🇲 Cameroon - +237 689 352 097<br><small style="font-weight:400">Chat on WhatsApp</small></a>
+<a class="wabtn wa-ng" href="https://wa.me/2348069825025?text=Hello%20CvaPay%2C%20I%20need%20help%20with%20my%20transfer" target="_blank">🇳🇬 Nigeria - +234 806 982 5025<br><small style="font-weight:400">Chat on WhatsApp</small></a>
+<button onclick="closeModal('supportModal')" style="width:100%;margin-top:8px;padding:10px;border:0;background:#eee;border-radius:10px">Close</button>
+</div></div>
+
+<!-- MENU -->
+<div id="menu" onclick="if(event.target==this)closeMenu()"><div>
+<b>💚 CvaPay</b><br><small>Fast XAF → NGN Exchange</small><br><br><small>MAIN</small>
+<a href="#" class="active" onclick="closeMenu()">🏠 Dashboard</a>
+<a href="#" onclick="closeMenu();openSend()">↗️ Send Money</a>
+<a href="#" onclick="closeMenu();openSend()">↗️ Withdraw</a>
+<a href="#" onclick="closeMenu();openConvert()">⇄ Convert</a>
+<a href="#" onclick="closeMenu();soon()">🧩 Services</a>
+<a href="#" onclick="closeMenu();showHistory()">🧾 Transactions</a>
+<br><small>OTHERS</small>
+<a href="#" onclick="closeMenu();openSupport()">👤 KYC</a>
+<a href="#" onclick="closeMenu();openSupport()">🎧 Contact Support</a>
+<a href="#" onclick="closeMenu();alert('Settings coming soon')">⚙️ Settings</a>
+<br><div style="background:#5FAF2E;color:#fff;padding:12px;border-radius:12px">📱 New Mobile App?<br><small>Faster payments on the go</small><br><b>Download App →</b></div>
+<br><div style="background:#f6f7f6;padding:12px;border-radius:12px;font-size:13px"><b>Need Help?</b><br>🇨🇲 +237 689 352 097<br>🇳🇬 +234 806 982 5025<br><a href="#" onclick="openSupport()">Chat on WhatsApp →</a></div>
+<br><a href="#" onclick="alert('Logged out')">↩️ Logout</a>
+</div></div>
+
+<a class="wa" href="#" onclick="openSupport();return false">💬</a>
+<div class="nav"><button onclick="window.scrollTo(0,0)">🏠<br>Home</button><button onclick="openSend()">↗️<br>Send</button><button onclick="openConvert()">⇄<br>Convert</button><button onclick="showHistory()">🧾<br>History</button><button onclick="openMenu()">☰<br>Menu</button></div>
+
 <script>
-let token = localStorage.getItem('cvapay_token') || '';
-let signupId = ''; let pollTimer = null;
-function showTab(t){ document.getElementById('loginBox').classList.toggle('hidden', t!=='login'); document.getElementById('signupBox').classList.toggle('hidden', t!=='signup'); document.getElementById('tabLogin').classList.toggle('activeTab', t==='login'); document.getElementById('tabSignup').classList.toggle('activeTab', t==='signup'); }
-function logout(){ localStorage.removeItem('cvapay_token'); location.reload(); }
-async function requestOTP(){ const name=document.getElementById('suName').value.trim(); const phone=document.getElementById('suPhone').value.trim(); const email=document.getElementById('suEmail').value.trim(); const password=document.getElementById('suPass').value; if(!name || !password) return alert('Fill name and password'); if(!phone && !email) return alert('Fill phone or email'); signupId = email || phone; const r=await fetch('/api/auth/signup-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email:email||null,password})}); const d=await r.json(); if(d.success){ document.getElementById('otpBox').classList.remove('hidden'); document.getElementById('otpShowBox').classList.remove('hidden'); document.getElementById('otpShowCode').innerText = d.code; document.getElementById('otpCode').value = d.code; alert('Your code is: ' + d.code); } else alert(d.error); }
-async function verifyOTP(){ const code=document.getElementById('otpCode').value.trim(); const r=await fetch('/api/auth/signup-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:signupId, code})}); const d=await r.json(); if(d.success){ localStorage.setItem('cvapay_token', d.token); showApp(d.user); } else alert(d.error); }
-async function doLogin(){ const identifier=document.getElementById('loginId').value.trim(); const password=document.getElementById('loginPass').value; const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier,password})}); const d=await r.json(); if(d.success){ localStorage.setItem('cvapay_token', d.token); showApp(d.user); } else alert(d.error); }
-function showApp(user){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('appCard').classList.remove('hidden'); document.getElementById('userName').innerText=user.name; loadTxns(); }
-async function getRate(){ const a=document.getElementById('sendAmount').value; if(!a) { document.getElementById('result').innerText='Enter amount'; return; } const f=document.getElementById('fromCurr').value; const t=document.getElementById('toCurr').value; document.getElementById('result').innerText='Loading...'; try{ const r=await fetch(`/api/rate?amount=${a}&from=${f}&to=${t}`); const d=await r.json(); if(d.youReceive){ document.getElementById('result').innerText=d.youReceive.toLocaleString()+' '+t; document.getElementById('rateInfo').innerText='1 '+f+' = '+Number(d.rate).toFixed(4)+' '+t; } else document.getElementById('result').innerText='Tap Refresh'; }catch(e){ document.getElementById('result').innerText='Tap Refresh'; } }
-function swapCheck(){ const f=document.getElementById('fromCurr').value; document.getElementById('toCurr').value=f==='XAF'?'NGN':'XAF'; document.getElementById('momoSection').style.display = f==='XAF' ? 'block' : 'none'; getRate(); }
-let vt; function verifyAccount(){ clearTimeout(vt); const num=document.getElementById('recvAccount').value; if(num.length!==10){ document.getElementById('verifyMsg').innerText=''; return; } document.getElementById('verifyMsg').innerText='Verifying...'; vt=setTimeout(async()=>{ try{ const r=await fetch('/api/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:num,account_bank:document.getElementById('recvBank').value})}); const d=await r.json(); if(d.account_name){ document.getElementById('recvName').value=d.account_name; document.getElementById('verifyMsg').innerText='✅ '+d.account_name; } else document.getElementById('verifyMsg').innerText='⚠️ Type receiver name manually'; }catch(e){ document.getElementById('verifyMsg').innerText='⚠️ Type receiver name manually'; } },800); }
-async function pay(){
-  const amount=Number(document.getElementById('sendAmount').value);
-  const recvAccount=document.getElementById('recvAccount').value.trim();
-  const recvName=document.getElementById('recvName').value.trim();
-  const from=document.getElementById('fromCurr').value;
-  if(!amount) return alert('Enter amount');
-  if(!recvAccount || recvAccount.length!==10) return alert('Receiver account must be 10 digits');
-  if(!recvName) return alert('Enter receiver name');
-  let body={amount,currency:from,to_currency:document.getElementById('toCurr').value,receiver_bank:document.getElementById('recvBank').value,receiver_account:recvAccount,receiver_name:recvName};
-  if(from==='XAF'){
-    const sender_phone=document.getElementById('senderPhone').value.trim();
-    const sender_network=document.getElementById('senderNetwork').value;
-    if(!sender_phone) return alert('Enter your MoMo number that will pay');
-    body.sender_phone=sender_phone; body.sender_network=sender_network;
-  }
-  document.getElementById('momoStatus').innerText='⏳ Sending MoMo prompt to your phone... Please check your phone.';
-  const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(d.link){ window.location.href=d.link; return; }
-  if(d.success && d.tx_ref){
-    document.getElementById('momoStatus').innerText='✅ Prompt sent! Check your phone, enter your MoMo PIN to approve. Waiting...';
-    alert('Check your phone now - approve the MoMo prompt with your PIN');
-    startPolling(d.tx_ref);
-  } else alert(JSON.stringify(d));
-}
-function startPolling(tx_ref){
-  clearInterval(pollTimer);
-  pollTimer=setInterval(async()=>{
-    const r=await fetch('/api/check-status/'+tx_ref,{headers:{'Authorization':'Bearer '+token}});
-    const t=await r.json();
-    if(t.status==='completed'){ clearInterval(pollTimer); document.getElementById('momoStatus').innerText='🎉 DONE! NGN sent to '+t.receiver_name; alert('DONE! NGN sent to '+t.receiver_name); loadTxns(); }
-    else if(t.status==='paid'){ document.getElementById('momoStatus').innerText='✅ MoMo paid! Sending NGN to bank...'; }
-    else if(t.status==='failed'){ clearInterval(pollTimer); document.getElementById('momoStatus').innerText='❌ MoMo payment failed / declined. Try again.'; loadTxns(); }
-  },10000);
-}
-async function loadTxns(){ const r=await fetch('/api/my-transactions',{headers:{'Authorization':'Bearer '+token}}); const list=await r.json(); if(!list.length){ document.getElementById('txnList').innerHTML='<p style="font-size:13px;color:#777">No transactions yet</p>'; return; } document.getElementById('txnList').innerHTML=list.map(t=>`<div class="txn"><b>${t.amount} ${t.currency} → ${t.youReceive||'?'} ${t.to_currency}</b><br>To: ${t.receiver_name} - ${t.receiver_account}<br>Status: <b>${t.status}</b> ${t.payout_status ? '• Payout: '+t.payout_status : ''}<br><span style="color:#999">${new Date(t.createdAt).toLocaleString()}</span></div>`).join(''); }
-if(token){ fetch('/api/auth/me',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json()).then(d=>{ if(d.user) showApp(d.user); }); }
-</script>
-</body></html>
+let RATE=0; async function loadRate(){ try{ const r=await fetch('/api/rate'); const d=await r.json(); RATE=d.rate; document.getElementById('rateText').innerText='Rate: 1 XAF = '+RATE+' NGN | Fee: '+d.fee+'%'; }catch(e){} }
+loadRate();
+function changeWallet(){ const w=document.getElementById('wallet').value; document.getElementById('addWallet').innerText=w; document.getElementById('addWallet2').innerText=w; document.getElementById('addXAF').style.display=w=='XAF'?'block':'none'; document.getElementById('addNGN').style.display=w=='NGN'?'block':'none'; }
+function openMenu(){ document.getElementById('menu').style.display='block'; } function closeMenu(){ document.getElementById('menu').style.display='none'; }
+function openSupport(){ closeMenu(); closeModal('addModal'); document.getElementById('supportModal').style.display='flex'; }
+function openAdd(){ document.getElementById('addModal').style.display='flex'; } function openSend(){ closeModal('addModal'); closeModal('supportModal'); document.getElementById('sendTitle').innerText='Send Money - XAF → NGN'; document.getElementById('sendModal').style.display='flex'; }
+function openConvert(){ closeModal('addModal'); document.getElementById('sendTitle').innerText='Convert - XAF ↔ NGN'; document.getElementById('sendModal').style.display='flex'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+function showHistory(){ alert('Transactions: NGN deposit +150 COMPLETED, Withdrawal -100 COMPLETED'); }
+function soon(){ alert('Airtime / Data / TV / Utilities - Coming Soon on CvaPay'); }
+function calcRate(){ const x=parseFloat(document.getElementById('amtXAF').value||0); if(RATE&&x) document.getElementById('amtNGN').value=Math.round(x*RATE); }
+let vt; function verifyAccount(){ clearTimeout(vt); const num=document.getElementById('recvAccount').value.trim(); if(num.length!==10){ document.getElementById('verifyMsg').innerText=''; return; } document.getElementById('verifyMsg').innerText='Verifying...'; vt=setTimeout(async()=>{ try{ const r=await fetch('/api/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:num,account_bank:document.getElementById('recvBank').value})}); const d=await r.json(); if(d.account_name){ document.getElementById('recvName').value=d.account_name; document.getElementById('verifyMsg').innerText='✅ '+d.account_name; } else document.getElementById('verifyMsg').innerText='⚠️ Type receiver name manually'; }catch(e){ document.getElementById('verifyMsg').innerText='⚠️ Type receiver name manually'; } },800); }
+async function pay(){ const xaf=parseFloat(document.getElementById('amtXAF').value); if(!xaf) return alert('Enter amount XAF'); const body={amountXAF:xaf,recvBank:document.getElementById('recvBank').value,recvAccount:document.getElementById('recvAccount').value,recvName:document.getElementById('recvName').value,payerPhone:document.getElementById('payerPhone').value,payerName:document.getElementById('payerName').value}; if(!body.recvName||!body.payerPhone) return alert('Fill receiver name + MoMo number'); if(!document.getElementById('confirmName').checked) return alert('Please tick - I confirm name + account are correct'); const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json(); if(d.payment_url) location.href=d.payment_url; else alert(d.error||'Payment failed'); }
+</script></body></html>
