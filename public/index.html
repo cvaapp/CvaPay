@@ -1,95 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CvaPay - XAF <> NGN</title>
-<style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px}h1{color:#22c55e;text-align:center}h2{color:#22c55e}.card{background:#1e293b;padding:16px;border-radius:12px;margin:12px auto;max-width:480px}input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;font-size:16px}input,select{background:#0f172a;color:#fff;border:1px solid #334155}button{background:#22c55e;color:#000;font-weight:bold;cursor:pointer}button.sec{background:#334155;color:#fff}.small{font-size:13px;color:#94a3b8;text-align:center}.txn{background:#0f172a;padding:10px;border-radius:8px;margin:6px 0;font-size:14px}.hide{display:none}
-</style>
-</head>
-<body>
-<h1>CvaPay</h1>
-<p class="small">XAF &lt;&gt; NGN - MTN MoMo Cameroon + Flutterwave Nigeria</p>
-
-<div class="card" id="authCard">
-<h2>Login / Signup</h2>
-<input id="name" placeholder="Full Name (for signup)">
-<input id="identifier" placeholder="Phone or Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="signup()">Signup - Get OTP</button>
-<input id="otp" placeholder="Enter OTP Code (shown after signup)">
-<button class="sec" onclick="verify()">Verify OTP & Create Account</button>
-<button class="sec" onclick="login()">Login</button>
-<p class="small" id="authMsg"></p>
-</div>
-
-<div class="card hide" id="mainCard">
-<p>Welcome <b id="userName"></b> <button class="sec" onclick="logout()">Logout</button></p>
-<h2>Send Money</h2>
-<label>From</label>
-<select id="from"><option value="XAF">XAF - Cameroon</option><option value="NGN">NGN - Nigeria</option></select>
-<label>To</label>
-<select id="to"><option value="NGN">NGN - Nigeria</option><option value="XAF">XAF - Cameroon</option></select>
-<input id="amount" type="number" placeholder="Amount e.g. 1000" oninput="getRate()">
-<p id="rateInfo" class="small">Rate will show here</p>
-<div id="ngnFields">
-<input id="receiver_account" placeholder="Receiver Nigeria Account Number - 10 digits">
-<select id="receiver_bank"><option value="">Select Bank</option><option value="044">Access Bank - 044</option><option value="058">GTBank - 058</option><option value="011">First Bank - 011</option><option value="033">UBA - 033</option><option value="057">Zenith - 057</option><option value="063">Diamond / Access - 063</option><option value="070">Fidelity - 070</option><option value="221">Stanbic IBTC - 221</option><option value="232">Sterling - 232</option><option value="035">Wema - 035</option><option value="50211">Kuda - 50211</option><option value="999992">OPay - 999992</option><option value="100004">PalmPay - 100004</option><option value="999991">Moniepoint - 999991</option></select>
-<input id="receiver_name" placeholder="Receiver Name (auto after verify)">
-<button class="sec" onclick="verifyAccount()">Verify Account Name</button>
-</div>
-<div id="xafFields" class="hide">
-<input id="mtn_phone" placeholder="Receiver MTN Cameroon Number e.g. 670000000">
-<input id="mtn_name" placeholder="Receiver Name">
-</div>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CvaPay - XAF to NGN</title>
+<style>body{font-family:sans-serif;background:#0a0f2e;color:white;margin:0;padding:20px} .card{background:#1a2150;padding:20px;border-radius:16px;max-width:480px;margin:auto} input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none} button{width:100%;padding:14px;background:#00d27a;border:none;border-radius:10px;font-weight:bold;font-size:16px} .rate{text-align:center;font-size:22px;margin:10px} small{color:#aaa}</style>
+</head><body>
+<div class="card">
+<h2 style="text-align:center">💱 CvaPay</h2>
+<p style="text-align:center">XAF → NGN • 0% Fee Promo</p>
+<div class="rate" id="rate">Loading rate...</div>
+<input id="senderName" placeholder="Your Name">
+<input id="senderPhone" placeholder="Your MTN Number e.g 670000000">
+<input id="amountXAF" type="number" placeholder="Amount XAF e.g 50000">
+<div id="calc" style="text-align:center;margin:10px"></div>
+<input id="receiverName" placeholder="Receiver Name in Nigeria">
+<input id="receiverAccount" placeholder="Receiver Account Number">
+<select id="receiverBankCode">
+<option value="044">Access Bank - 044</option><option value="058">GTBank - 058</option><option value="011">First Bank - 011</option><option value="033">UBA - 033</option><option value="032">Union Bank - 032</option><option value="057">Zenith - 057</option><option value="070">Fidelity - 070</option><option value="221">Stanbic IBTC - 221</option><option value="901">OPay - 901</option><option value="999">Palmpay - 999</option><option value="101">Providus - 101</option><option value="100">Moniepoint - 100</option>
+</select>
 <button onclick="createOrder()">Create Order</button>
-<p class="small" id="orderMsg"></p>
-<div id="payBox" class="hide">
-<p id="payInfo"></p>
-<button onclick="payOrder()">PAY NOW - MTN / Flutterwave</button>
-<p class="small" id="payStatus"></p>
+<div id="result" style="margin-top:15px;white-space:pre-wrap"></div>
+<hr><h3>Admin Confirm</h3>
+<input id="adminKey" placeholder="Admin Key" value="cvapay123">
+<input id="confirmId" placeholder="Order ID e.g CVA...">
+<button style="background:#ffaa00" onclick="confirmOrder()">Confirm & Pay NGN</button>
 </div>
-<h2>My Transactions</h2>
-<button class="sec" onclick="loadTxns()">Refresh Transactions</button>
-<div id="txns"></div>
-</div>
-
-<script src="https://checkout.flutterwave.com/v3.js"></script>
 <script>
-let token = localStorage.getItem('token')||'';
-let lastTxRef=''; let lastAmount=0; let lastFrom='XAF'; let lastYouReceive=0; let FLW_PUBLIC='';
-async function init(){ const r=await fetch('/api/public-key'); const d=await r.json(); FLW_PUBLIC=d.public_key||''; if(token){ const me=await fetch('/api/auth/me',{headers:{Authorization:'Bearer '+token}}); if(me.ok){ const md=await me.json(); showMain(md.user.name); } } }
-function showMain(name){ document.getElementById('authCard').classList.add('hide'); document.getElementById('mainCard').classList.remove('hide'); document.getElementById('userName').innerText=name||''; loadTxns(); }
-async function signup(){ const name=document.getElementById('name').value; const id=document.getElementById('identifier').value; const password=document.getElementById('password').value; const isEmail=id.includes('@'); const body=isEmail?{name,email:id,password}:{name,phone:id,password}; const r=await fetch('/api/auth/signup-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json(); document.getElementById('authMsg').innerText=d.success?('OTP Code: '+d.code+' - Enter it below'):(d.error||'Failed'); if(d.code) document.getElementById('otp').value=d.code; }
-async function verify(){ const id=document.getElementById('identifier').value; const code=document.getElementById('otp').value; const r=await fetch('/api/auth/signup-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:id,code})}); const d=await r.json(); if(d.success){ token=d.token; localStorage.setItem('token',token); showMain(d.user.name); } else document.getElementById('authMsg').innerText=d.error; }
-async function login(){ const id=document.getElementById('identifier').value; const password=document.getElementById('password').value; const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:id,password})}); const d=await r.json(); if(d.success){ token=d.token; localStorage.setItem('token',token); showMain(d.user.name); } else document.getElementById('authMsg').innerText=d.error; }
-function logout(){ localStorage.removeItem('token'); location.reload(); }
-document.getElementById('from').addEventListener('change',e=>{ const f=e.target.value; document.getElementById('to').value=f==='XAF'?'NGN':'XAF'; document.getElementById('ngnFields').classList.toggle('hide',f!=='XAF'); document.getElementById('xafFields').classList.toggle('hide',f!=='NGN'); getRate(); });
-async function getRate(){ const amount=Number(document.getElementById('amount').value||0); const from=document.getElementById('from').value; const to=document.getElementById('to').value; if(!amount) return; const r=await fetch('/api/rate?amount='+amount+'&from='+from+'&to='+to); const d=await r.json(); document.getElementById('rateInfo').innerText='Rate: 1 '+from+' = '+d.rate.toFixed(4)+' '+to+' | You Receive: '+d.youReceive+' '+to; }
-async function verifyAccount(){ const account_number=document.getElementById('receiver_account').value; const account_bank=document.getElementById('receiver_bank').value; const r=await fetch('/api/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number,account_bank})}); const d=await r.json(); if(d.account_name){ document.getElementById('receiver_name').value=d.account_name; } else alert('Could not verify - Enter name manually'); }
-async function createOrder(){ const amount=Number(document.getElementById('amount').value); const from=document.getElementById('from').value; const to=document.getElementById('to').value; let body={amount,currency:from,to_currency:to}; if(from==='XAF'){ body.receiver_account=document.getElementById('receiver_account').value; body.receiver_bank=document.getElementById('receiver_bank').value; body.receiver_name=document.getElementById('receiver_name').value; if(!body.receiver_account){ alert('Enter receiver account'); return; } } else { body.receiver_account=document.getElementById('mtn_phone').value; body.receiver_name=document.getElementById('mtn_name').value; if(!body.receiver_account){ alert('Enter MTN number'); return; } } const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)}); const d=await r.json(); if(!d.success){ alert(d.error||'Failed'); return; } lastTxRef=d.tx_ref; lastAmount=amount; lastFrom=from; lastYouReceive=d.youReceive; localStorage.setItem('last_tx_ref',d.tx_ref); document.getElementById('orderMsg').innerText='Order Created: '+d.tx_ref+' - You Receive: '+d.youReceive+' '+to; document.getElementById('payBox').classList.remove('hide'); document.getElementById('payInfo').innerText='Pay '+amount+' '+from+' for '+d.tx_ref; }
-async function payOrder(){
-  if(!lastTxRef){ alert('Create order first'); return; }
-  if(lastFrom==='XAF'){
-    let phone = document.getElementById('mtn_phone')?.value || prompt('Enter YOUR MTN Cameroon number to pay from (e.g. 670000000):');
-    // For XAF->NGN, payer is sender - ask for payer phone if different
-    let payerPhone = prompt('Enter MTN number that will PAY (your MTN number):', phone);
-    if(!payerPhone) return;
-    document.getElementById('payStatus').innerText='Sending MTN prompt... Check your MTN phone and Approve';
-    const r=await fetch('/api/mtn-collect',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({amount:lastAmount,phone:payerPhone,tx_ref:lastTxRef})});
-    const d=await r.json();
-    if(!d.success){ alert('MTN failed: '+(d.error||'Try again')); document.getElementById('payStatus').innerText='MTN failed'; return; }
-    document.getElementById('payStatus').innerText='MTN prompt sent! Approve on your phone... Waiting...';
-    for(let i=0;i<12;i++){ await new Promise(x=>setTimeout(x,5000)); const s=await fetch('/api/mtn-status/'+d.refId,{headers:{Authorization:'Bearer '+token}}); const sd=await s.json(); document.getElementById('payStatus').innerText='Status: '+sd.status+' - Waiting...'; if(sd.status==='SUCCESSFUL'){ alert('Payment SUCCESSFUL! NGN payout will be sent'); loadTxns(); return; } if(sd.status==='FAILED'){ alert('Payment FAILED'); return; } }
-    alert('Still PENDING - Check MTN SMS, then Refresh Transactions');
-  } else {
-    // NGN -> XAF - Flutterwave collects NGN, then backend pays XAF via MTN payout
-    FlutterwaveCheckout({public_key:FLW_PUBLIC,tx_ref:lastTxRef,amount:lastAmount,currency:'NGN',payment_options:'card,banktransfer,ussd',customer:{email:'user@cvapay.online'},callback:function(){ alert('NGN Paid - XAF payout sending via MTN'); loadTxns(); }});
-  }
+let RATE=2.5;
+fetch('/rate').then(r=>r.json()).then(d=>{RATE=d.rate;document.getElementById('rate').innerText=`1 XAF = ${RATE} NGN`;});
+document.getElementById('amountXAF').oninput=e=>{document.getElementById('calc').innerText=e.target.value?`= ${Math.floor(e.target.value*RATE)} NGN`:""};
+async function createOrder(){
+ const body={senderName:val('senderName'),senderPhone:val('senderPhone'),receiverName:val('receiverName'),receiverAccount:val('receiverAccount'),receiverBankCode:val('receiverBankCode'),amountXAF:Number(val('amountXAF'))};
+ const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();
+ if(!d.success){document.getElementById('result').innerText=JSON.stringify(d);return;}
+ document.getElementById('result').innerText=`✅ Order ${d.order.id}\nSend ${d.order.amountXAF} FCFA to MTN ${d.payInstructions.mtnNumber} (${d.payInstructions.mtnName})\nRef: ${d.order.id}\nYou will receive ${d.order.amountNGN} NGN\n\nAfter sending, tell Admin to confirm.`;
+ document.getElementById('confirmId').value=d.order.id;
 }
-async function loadTxns(){ const r=await fetch('/api/my-transactions',{headers:{Authorization:'Bearer '+token}}); const d=await r.json(); const box=document.getElementById('txns'); if(!Array.isArray(d)){ box.innerHTML='No transactions'; return; } box.innerHTML=d.map(t=>'<div class="txn"><b>'+t.tx_ref+'</b><br>'+t.amount+' '+t.currency+' -> '+t.youReceive+' '+t.to_currency+'<br>Status: '+t.status+' | Payout: '+(t.payout_status||'')+'<br>'+(t.receiver_account||'')+'</div>').join('')||'No transactions yet'; }
-init();
-</script>
-</body>
-</html>
+function val(id){return document.getElementById(id).value}
+async function confirmOrder(){
+ const r=await fetch('/admin-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:val('confirmId'),adminKey:val('adminKey')})});
+ const d=await r.json(); document.getElementById('result').innerText=JSON.stringify(d,null,2);
+}
+</script></body></html>
