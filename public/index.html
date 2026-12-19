@@ -4,100 +4,130 @@
 <style>
 *{box-sizing:border-box;font-family:Inter,sans-serif}body{margin:0;background:#F6F7F9;color:#111827}
 .top{background:#fff;border-bottom:1px solid #E5E7EB;position:sticky;top:0;z-index:20}
-.top-in{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;cursor:pointer}
-.logo-mark{width:38px;height:38px;background:#0B2A5B;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;position:relative}
-.logo-mark:after{content:"↗";position:absolute;right:5px;top:2px;font-size:11px;color:#4ADE80}
-.brand-name{font-weight:800;font-size:21px;letter-spacing:-.5px;line-height:1}.brand-name small{display:block;font-size:10px;letter-spacing:1.5px;color:#6B7280;font-weight:700}
-.nav{display:flex;gap:18px;font-size:14px;align-items:center}.nav a{color:#374151;text-decoration:none;cursor:pointer}.nav a:hover{color:#0B5CFF}
+.top-in{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
+.brand{display:flex;align-items:center;gap:10px}.logo-mark{width:38px;height:38px;background:#0B2A5B;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.brand-name{font-weight:800;font-size:21px;line-height:1}.brand-name small{display:block;font-size:10px;letter-spacing:1.5px;color:#6B7280}
+.nav{display:flex;gap:16px;font-size:14px;align-items:center}.nav a{color:#374151;text-decoration:none;cursor:pointer}
 .btn-nav{background:#0B2A5B;color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;cursor:pointer;border:none}
-@media(max-width:640px){.nav a.hide-m{display:none}.brand-name{font-size:19px}}
+.user-chip{display:none;align-items:center;gap:8px;background:#EFF6FF;border:1px solid #DBEAFE;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.avatar{width:26px;height:26px;background:#0B2A5B;color:#fff;border-radius:999px;display:grid;place-items:center;font-size:12px}
 .hero{max-width:1100px;margin:auto;padding:26px 20px;display:grid;grid-template-columns:1.05fr .95fr;gap:26px}
-@media(max-width:860px){.hero{grid-template-columns:1fr}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.nav a.hide-m{display:none}}
 h1{font-size:40px;line-height:1.05;letter-spacing:-1px;margin:10px 0}.sub{color:#4B5563;font-size:16px;line-height:1.6}
-.trust-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pill{background:#fff;border:1px solid #E5E7EB;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:600}
+.trust-row{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#fff;border:1px solid #E5E7EB;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:600}
 .card{background:#fff;border:1px solid #E5E7EB;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
 .tabs{display:flex;background:#F3F4F6;border-radius:12px;padding:4px;margin-bottom:16px}.tab{flex:1;text-align:center;padding:10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}.tab.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #D1D5DB;border-radius:12px;font-size:15px}input:focus{border-color:#0B5CFF;outline:none}
 .rate-box{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.btn{width:100%;padding:15px;background:#0B2A5B;color:#fff;border:none;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}.btn:disabled{opacity:.6}
+.btn{width:100%;padding:15px;background:#0B2A5B;color:#fff;border:none;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}
 .small{font-size:12px;color:#6B7280;text-align:center;margin-top:10px;line-height:1.5}
 .steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:18px 0}@media(max-width:860px){.steps{grid-template-columns:1fr}}
 .step{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px}.step p{font-size:13px;color:#4B5563;line-height:1.5}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;place-items:center;padding:20px}.modal.open{display:grid}.modal-box{background:#fff;border-radius:20px;max-width:500px;width:100%;padding:22px}.modal-box h3{margin-top:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;place-items:center;padding:20px}.modal.open{display:grid}.modal-box{background:#fff;border-radius:20px;max-width:500px;width:100%;padding:22px}
 .success{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:14px;font-size:14px;line-height:1.6;display:none}
-.footer{border-top:1px solid #E5E7EB;background:#fff}.footer-in{max-width:1100px;margin:auto;padding:18px 20px;font-size:12px;color:#6B7280;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.footer{border-top:1px solid #E5E7EB;background:#fff}.footer-in{max-width:1100px;margin:auto;padding:18px 20px;font-size:12px;color:#6B7280;display:flex;justify-content:space-between;flex-wrap:wrap}
+.welcome{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:12px 14px;font-size:14px;display:none;margin-bottom:14px}
 </style></head><body>
 <div class="top"><div class="top-in">
-<div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="logo-mark">C</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
-<div class="nav"><a class="hide-m" onclick="openHelp()">Help Centre</a><a class="hide-m" onclick="openRates()">Rates</a><a onclick="showTab('auth')">Sign In</a><button class="btn-nav" onclick="showTab('auth')">Create Account</button></div>
-</div></div>
+<div class="brand"><div class="logo-mark">C</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
+<div class="nav">
+<a class="hide-m" onclick="openHelp()">Help Centre</a><a class="hide-m" onclick="openRates()">Rates</a>
+<span id="navLoggedOut"><a onclick="showTab('auth')">Sign In</a><button class="btn-nav" onclick="showTab('auth')">Create Account</button></span>
+<span id="navLoggedIn" class="user-chip"><span class="avatar" id="avatarLetter">U</span><span id="navUserName">User</span><a onclick="doLogout()" style="color:#DC2626;cursor:pointer">Logout</a></span>
+</div></div></div>
 
 <div class="hero"><div>
-<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🔒 Bank-grade Encryption</span><span class="pill">⚡ Avg. payout 3–5 mins after confirmation</span></div>
+<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🔒 Bank-grade Encryption</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
 <h1>Send XAF to NGN.<br><span style="color:#0B5CFF">Fast. Fair. Transparent.</span></h1>
-<p class="sub">Send Central African Francs to any Nigerian bank account. See the exact rate before you pay. No hidden charges, receipt for every transfer.</p>
-<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details. Get your order reference.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Transfer XAF using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN</b><p>We verify and pay NGN. You get confirmation.</p></div></div>
-<p style="font-size:13px;color:#4B5563">Support: +237 670 000 000 • support@cvapay.online • Mon–Sat 8am–8pm WAT</p>
+<p class="sub">Send Central African Francs to any Nigerian bank account. See exact rate before you pay. No hidden charges.</p>
+<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Transfer XAF using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN</b><p>We verify and pay NGN.</p></div></div>
+<p style="font-size:13px;color:#4B5563">Support: +237 670 000 000 • support@cvapay.online • Mon–Sat 8am–8pm</p>
 </div>
 
 <div class="card">
+<div class="welcome" id="welcomeBox">👋 Welcome back, <b id="welcomeName"></b> — you are signed in.</div>
 <div class="tabs"><div class="tab active" id="tabSend" onclick="showTab('send')">Send Money</div><div class="tab" id="tabAuth" onclick="showTab('auth')">Sign In / Signup</div></div>
-
 <div id="panel-send">
 <label>You send (XAF)</label><input id="amountXAF" type="number" value="100000">
 <div class="rate-box"><div><div style="font-size:12px;color:#4B5563">Live Rate</div><b id="rateText" style="font-size:19px">1 XAF = 2.50 NGN</b></div><span style="font-size:12px;background:#ECFDF5;color:#065F46;padding:5px 9px;border-radius:999px;font-weight:700">0% Fee Promo</span></div>
 <label>Receiver gets (NGN)</label><input id="amountNGN" readonly style="background:#F9FAFB;font-weight:700">
-<label>Receiver Full Name</label><input id="receiverName" placeholder="As on bank account">
+<label>Receiver Full Name</label><input id="receiverName" placeholder="As on bank account" autocomplete="off">
 <label>Receiver Bank</label><select id="receiverBankCode"><option value="044">Access Bank</option><option value="058">GTBank</option><option value="011">First Bank</option><option value="033">UBA</option><option value="057">Zenith</option><option value="070">Fidelity</option><option value="221">Stanbic IBTC</option><option value="901">OPay</option><option value="999">PalmPay</option><option value="100">Moniepoint</option></select>
-<label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10">
-<label>Your Name</label><input id="senderName" placeholder="Your full name">
-<label>Your Phone</label><input id="senderPhone" placeholder="e.g. 670000000">
-<button class="btn" id="createBtn" onclick="createOrder()">Continue → Create Order</button>
-<div class="small">By continuing you agree to CvaPay Terms & Privacy. Verified before payout.</div>
+<label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10" autocomplete="off">
+<label>Your Name</label><input id="senderName" placeholder="Your full name" autocomplete="off">
+<label>Your Phone</label><input id="senderPhone" placeholder="e.g. 670000000" autocomplete="off">
+<button class="btn" onclick="createOrder()">Continue → Create Order</button>
+<div class="small">By continuing you agree to CvaPay Terms & Privacy.</div>
 <div class="success" id="orderSuccess"></div><div id="payBox" style="display:none;margin-top:14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:14px;font-size:14px;line-height:1.6"></div>
 </div>
-
 <div id="panel-auth" style="display:none">
-<label>Full Name</label><input id="fullName" placeholder="Full name">
-<label>Phone or Email</label><input id="phoneEmail" placeholder="Phone or email">
-<label>Password</label><input id="password" type="password" placeholder="Password">
-<button class="btn" id="signupBtn" onclick="doSignup()">Create Account</button>
-<div style="height:10px"></div>
-<label>Verification Code</label><input id="otp" placeholder="Enter code">
-<button class="btn" style="background:#111827" onclick="doVerify()">Verify Account</button>
-<div style="height:10px"></div>
+<label>Full Name</label><input id="fullName" placeholder="Full name" autocomplete="off">
+<label>Phone or Email</label><input id="phoneEmail" placeholder="Type your phone or email" autocomplete="off">
+<label>Password</label><input id="password" type="password" placeholder="Password" autocomplete="new-password">
+<button class="btn" onclick="doSignup()">Create Account</button><div style="height:10px"></div>
+<label>Verification Code</label><input id="otp" placeholder="Code will auto-fill" autocomplete="one-time-code" inputmode="numeric">
+<button class="btn" style="background:#111827" onclick="doVerify()">Verify Account</button><div style="height:10px"></div>
 <button class="btn" style="background:#fff;color:#111;border:1px solid #D1D5DB" onclick="doLogin()">Already have account? Sign In</button>
 <div id="authMsg" class="small"></div>
 </div>
 </div></div>
 
 <div class="footer"><div class="footer-in"><span>© 2026 CvaPay • Buea, Cameroon</span><span>Terms • Privacy • Refund Policy</span></div></div>
-
-<!-- HELP MODAL -->
-<div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7;color:#374151"><b>How long?</b> 3–5 mins after we confirm your XAF.<br><b>What if I send wrong amount?</b> Contact support with your Order ID.<br><b>Is my money safe?</b> We verify before payout, every order has a receipt.<br><b>Support:</b> WhatsApp +237 670 000 000 • support@cvapay.online</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
-<!-- RATES MODAL -->
-<div class="modal" id="ratesModal"><div class="modal-box"><h3>Live Rates</h3><p style="font-size:14px;line-height:1.7"><b id="ratesText">1 XAF = 2.50 NGN</b><br>Fee: 0% promo<br>Example: 100,000 XAF = <span id="ratesExample"></span> NGN<br><small>Rate updates from CvaPay admin. No hidden spread.</small></p><button class="btn" onclick="closeModal('ratesModal')">Close</button></div></div>
+<div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7">How long? 3–5 mins after confirmation.<br>Support: WhatsApp +237 670 000 000 • support@cvapay.online</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
+<div class="modal" id="ratesModal"><div class="modal-box"><h3>Live Rates</h3><p><b id="ratesText">1 XAF = 2.50 NGN</b><br>Fee: 0% promo<br>100,000 XAF = <span id="ratesExample"></span> NGN</p><button class="btn" onclick="closeModal('ratesModal')">Close</button></div></div>
 
 <script>
-let RATE=2.5;
+let RATE=2.5; let currentUser=null;
 fetch('/rate').then(r=>r.json()).then(d=>{RATE=d.rate;document.getElementById('rateText').innerText=`1 XAF = ${RATE} NGN`;document.getElementById('ratesText').innerText=`1 XAF = ${RATE} NGN`;document.getElementById('ratesExample').innerText=Math.floor(100000*RATE).toLocaleString();calc();});
 function calc(){let v=Number(document.getElementById('amountXAF').value||0);document.getElementById('amountNGN').value=v?Math.floor(v*RATE).toLocaleString():"";}
 document.getElementById('amountXAF').oninput=calc;
-function val(id){return document.getElementById(id).value}
+function val(id){return document.getElementById(id).value.trim()}
 function showTab(t){document.getElementById('panel-send').style.display=t==='send'?'block':'none';document.getElementById('panel-auth').style.display=t==='auth'?'block':'none';document.getElementById('tabSend').className='tab'+(t==='send'?' active':'');document.getElementById('tabAuth').className='tab'+(t==='auth'?' active':'');}
 function openHelp(){document.getElementById('helpModal').classList.add('open')} function openRates(){document.getElementById('ratesModal').classList.add('open')} function closeModal(id){document.getElementById(id).classList.remove('open')}
+function setLoggedIn(user){
+ currentUser=user; localStorage.setItem('cvapay_user', JSON.stringify(user));
+ document.getElementById('navLoggedOut').style.display='none';
+ document.getElementById('navLoggedIn').style.display='flex';
+ document.getElementById('navUserName').innerText=user.name;
+ document.getElementById('avatarLetter').innerText=user.name.charAt(0).toUpperCase();
+ document.getElementById('welcomeBox').style.display='block';
+ document.getElementById('welcomeName').innerText=user.name;
+ document.getElementById('senderName').value=user.name;
+ document.getElementById('senderPhone').value=user.phoneEmail.includes('@')?'':user.phoneEmail;
+ document.getElementById('tabAuth').style.display='none';
+ showTab('send');
+}
+function doLogout(){
+ localStorage.removeItem('cvapay_user'); currentUser=null;
+ document.getElementById('navLoggedOut').style.display='block';
+ document.getElementById('navLoggedIn').style.display='none';
+ document.getElementById('welcomeBox').style.display='none';
+ document.getElementById('tabAuth').style.display='block';
+ showTab('auth');
+}
+try{ const saved=JSON.parse(localStorage.getItem('cvapay_user')||"null"); if(saved) setLoggedIn(saved); }catch(e){}
 async function doSignup(){
- const r=await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:val('fullName'),phoneEmail:val('phoneEmail'),password:val('password')})});
- const d=await r.json(); document.getElementById('authMsg').innerText=d.error||`✅ Code sent to ${val('phoneEmail')}. For testing, your code is: ${d.debugCode}`; if(d.success) document.getElementById('otp').value=d.debugCode;
+ document.getElementById('authMsg').innerText="Sending code...";
+ const r=await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:val('fullName'),phoneEmail:val('phoneEmail'),password:document.getElementById('password').value})});
+ const d=await r.json();
+ if(d.error){ document.getElementById('authMsg').innerText=d.error; return; }
+ // AUTO-FILL - code goes into OTP box silently, never shown as popup/text
+ document.getElementById('otp').value = d.autoFillCode || "";
+ document.getElementById('authMsg').innerText=`✅ Code sent to ${d.phoneEmail} — Auto-filled. Tap Verify Account.`;
 }
 async function doVerify(){
  const r=await fetch('/auth/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail:val('phoneEmail'),code:val('otp')})});
- const d=await r.json(); document.getElementById('authMsg').innerText=d.error||`✅ Welcome ${d.user.name}! Account verified. You can now send money.`; if(d.success) showTab('send');
+ const d=await r.json();
+ if(d.error){document.getElementById('authMsg').innerText=d.error;return;}
+ document.getElementById('authMsg').innerText=`✅ Welcome ${d.user.name}! Account verified.`;
+ setLoggedIn(d.user);
 }
 async function doLogin(){
- const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail:val('phoneEmail'),password:val('password')})});
- const d=await r.json(); document.getElementById('authMsg').innerText=d.error||`✅ Logged in as ${d.user.name}`; if(d.success) showTab('send');
+ const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail:val('phoneEmail'),password:document.getElementById('password').value})});
+ const d=await r.json();
+ if(d.error){document.getElementById('authMsg').innerText=d.error;return;}
+ document.getElementById('authMsg').innerText=`✅ Logged in as ${d.user.name}`;
+ setLoggedIn(d.user);
 }
 async function createOrder(){
  const body={senderName:val('senderName'),senderPhone:val('senderPhone'),receiverName:val('receiverName'),receiverAccount:val('receiverAccount'),receiverBankCode:val('receiverBankCode'),amountXAF:Number(val('amountXAF'))};
@@ -106,7 +136,7 @@ async function createOrder(){
  document.getElementById('orderSuccess').style.display='block';
  document.getElementById('orderSuccess').innerHTML=`<b>✅ Order ${d.order.id} created</b><br>You send <b>${d.order.amountXAF.toLocaleString()} XAF</b> • Receiver gets <b>${d.order.amountNGN.toLocaleString()} NGN</b>`;
  document.getElementById('payBox').style.display='block';
- document.getElementById('payBox').innerHTML=`<b>Step 2 — Send XAF</b><br>Send <b>${d.order.amountXAF.toLocaleString()} FCFA</b> to CvaPay — <b>${d.payInstructions.mtnNumber}</b><br>Reference: <b>${d.order.id}</b><br><small>After sending, we verify in 3–5 mins and pay NGN.</small>`;
+ document.getElementById('payBox').innerHTML=`<b>Step 2 — Send XAF</b><br>Send <b>${d.order.amountXAF.toLocaleString()} FCFA</b> to CvaPay — <b>${d.payInstructions.mtnNumber}</b><br>Reference: <b>${d.order.id}</b>`;
 }
 calc();
 </script></body></html>
