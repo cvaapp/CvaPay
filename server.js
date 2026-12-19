@@ -16,32 +16,33 @@ let orders = []; let users = []; let otps = {};
 app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:RATE_XAF_TO_NGN,fee_percent:0}));
 
-// --- REAL AUTH ---
 app.post('/auth/signup', (req,res)=>{
-  const {name, phoneEmail, password} = req.body;
+  const name = (req.body.name||"").trim();
+  const phoneEmail = (req.body.phoneEmail||"").trim().toLowerCase();
+  const password = req.body.password||"";
   if(!name||!phoneEmail||!password) return res.status(400).json({error:"Fill all fields"});
-  if(users.find(u=>u.phoneEmail===phoneEmail)) return res.status(400).json({error:"Account already exists. Please Sign In."});
+  if(users.find(u=>u.phoneEmail===phoneEmail)) return res.status(400).json({error:"Account already exists with this phone/email. Please Sign In."});
   const code = String(Math.floor(100000+Math.random()*900000));
   otps[phoneEmail]={code, name, password, time:Date.now()};
-  console.log("OTP for",phoneEmail,code);
-  // For now code is shown in app for testing - later we send via SMS/WhatsApp
-  res.json({success:true, message:"Code sent", debugCode:code});
+  console.log(`[OTP] ${phoneEmail} code=${code}`);
+  res.json({success:true, phoneEmail, message:"Code sent", autoFillCode: code});
 });
 app.post('/auth/verify', (req,res)=>{
-  const {phoneEmail, code} = req.body;
-  const o = otps[phoneEmail];
-  if(!o || o.code!==String(code)) return res.status(400).json({error:"Wrong code. Try again."});
-  users.push({name:o.name, phoneEmail, password:o.password, createdAt:new Date().toISOString()});
+  const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
+  const code=String(req.body.code||"").trim();
+  const o=otps[phoneEmail];
+  if(!o || o.code!==code) return res.status(400).json({error:"Wrong code for "+phoneEmail+". Try again."});
+  users.push({name:o.name, phoneEmail, password:o.password});
   delete otps[phoneEmail];
   res.json({success:true, user:{name:o.name, phoneEmail}});
 });
 app.post('/auth/login', (req,res)=>{
-  const {phoneEmail, password} = req.body;
-  const u = users.find(x=>x.phoneEmail===phoneEmail && x.password===password);
-  if(!u) return res.status(400).json({error:"Wrong phone/email or password. If you have no account, create one first."});
+  const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
+  const password=req.body.password||"";
+  const u=users.find(x=>x.phoneEmail===phoneEmail && x.password===password);
+  if(!u) return res.status(400).json({error:"Wrong phone/email or password for "+phoneEmail});
   res.json({success:true, user:{name:u.name, phoneEmail:u.phoneEmail}});
 });
-
 app.post('/create-order', (req,res)=>{
   const {senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF}=req.body;
   if(!amountXAF||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
