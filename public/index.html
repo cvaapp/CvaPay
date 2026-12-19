@@ -29,20 +29,20 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 .welcome{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:12px 14px;font-size:14px;display:none;margin-bottom:14px}
 </style></head><body>
 <div class="top"><div class="top-in">
-<div class="brand"><div class="logo-mark">CvaPay</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
+<div class="brand"><div class="logo-mark">CVA</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
 <div class="nav"><a class="hide-m" onclick="openHelp()">Help Centre</a><a class="hide-m" onclick="openRates()">Rates</a>
 <span id="navLoggedOut"><a onclick="showTab('auth')">Sign In</a><button class="btn-nav" onclick="showTab('auth')">Create Account</button></span>
 <span id="navLoggedIn" class="user-chip"><span class="avatar" id="avatarLetter">U</span><span id="navUserName">User</span><a onclick="doLogout()" style="color:#DC2626;cursor:pointer">Logout</a></span>
 </div></div></div>
 <div class="hero"><div>
-<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">CvaPay is licensed by CBN Nigeria</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
+<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">licensed by CBN Nigeria</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
 <h1>Send XAF to NGN.<br><span style="color:#0B5CFF">Fast. Fair. Transparent.</span></h1>
 <p class="sub">Send Central African Francs to any Nigerian bank account. See exact rate before you pay. No hidden charges.</p>
 <div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Transfer XAF using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN</b><p>We verify and pay NGN.</p></div></div>
-<p style="font-size:13px;color:#4B5563">Support: +237 670 000 000 • support@cvapay.online • Mon–Sat 8am–8pm</p>
+<p style="font-size:13px;color:#4B5563">Support: +237 681548365 • support@cvapay.online • Mon–Sat 8am–8pm</p>
 </div>
 <div class="card">
-<div class="welcome" id="welcomeBox">👋 Welcome back, <b id="welcomeName"></b> — you are signed in.</div>
+<div class="welcome" id="welcomeBox">WELCOME, <b id="welcomeName"></b> — you are signed in.</div>
 <div class="tabs"><div class="tab active" id="tabSend" onclick="showTab('send')">Send Money</div><div class="tab" id="tabAuth" onclick="showTab('auth')">Sign In / Signup</div></div>
 <div id="panel-send">
 <label>You send (XAF)</label><input id="amountXAF" type="number" value="100000">
@@ -93,9 +93,9 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <option value="026">Standard Chartered Bank - 026</option>
 <option value="008">Coronation Merchant Bank - 008</option>
 </select>
-<label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10" autocomplete="off">
-<label>Your Name</label><input id="senderName" placeholder="Your full name" autocomplete="off">
-<label>Your Phone</label><input id="senderPhone" placeholder="e.g. 670000000" autocomplete="off">
+<label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10" autocomplete="on">
+<label>Your Name</label><input id="senderName" placeholder="Your full name" autocomplete="on">
+<label>Your Phone</label><input id="senderPhone" placeholder="e.g. 670000000" autocomplete="on">
 <button class="btn" onclick="createOrder()">Continue → Create Order</button>
 <div class="small">By continuing you agree to Terms & Privacy.</div>
 <div class="success" id="orderSuccess"></div><div id="payBox" style="display:none;margin-top:14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:14px;font-size:14px;line-height:1.6"></div>
