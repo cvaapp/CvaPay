@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay Admin</title>
+<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}</style></head><body>
+<h1>CvaPay Admin Dashboard</h1><p>Live orders - auto-refreshes every 10 seconds</p>
+<label>Admin Key</label><input id="key" value="cvapay123" type="password"><button class="btn" onclick="load()">Load Orders</button>
+<div id="list">Enter key and tap Load</div>
+<script>
+async function load(){
+ const key=document.getElementById('key').value;
+ const r=await fetch('/orders?adminKey='+key); const orders=await r.json();
+ if(orders.error){ document.getElementById('list').innerText=orders.error; return; }
+ if(!orders.length){ document.getElementById('list').innerHTML='<p>No orders yet</p>'; return; }
+ document.getElementById('list').innerHTML = orders.map(o=>`
+  <div class="card">
+   <b>${o.id}</b> <span class="badge ${o.status==='waiting_payment'?'waiting':o.status==='user_claims_sent'?'sent':'paid'}">${o.status.toUpperCase()}</span><br>
+   <b>From:</b> ${o.senderName} (${o.senderPhone})<br>
+   <b>Sends:</b> ${o.amountXAF.toLocaleString()} XAF via ${o.payMethod||'-'}<br>
+   <b>To:</b> ${o.receiverName} - ${o.receiverAccount} (Bank ${o.receiverBankCode}) gets <b>${o.amountNGN.toLocaleString()} NGN</b><br>
+   <small>${new Date(o.createdAt).toLocaleString()} ${o.sentAt? '• Claims sent: '+new Date(o.sentAt).toLocaleString():''}</small><br><br>
+   <button class="btn" onclick="confirmPay('${o.id}')">✅ Confirm & Pay NGN via Flutterwave</button>
+  </div>`).join('');
+}
+async function confirmPay(id){
+ const key=document.getElementById('key').value;
+ if(!confirm('Did you receive '+id+' XAF on MoMo/Orange? Confirm payout?')) return;
+ const r=await fetch('/admin-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key})});
+ const d=await r.json(); alert(d.success? '✅ Payout sent!' : '❌ '+(d.error||JSON.stringify(d))); load();
+}
+load(); setInterval(load,10000);
+</script></body></html>
