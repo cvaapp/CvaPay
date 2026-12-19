@@ -8,20 +8,19 @@ app.use(cors()); app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
-const CVAPAY_MTN_NUMBER = process.env.CVAPAY_MTN_NUMBER || "670000000";
 const RATE_XAF_TO_NGN = parseFloat(process.env.RATE_XAF_TO_NGN || "2.50");
 const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
 let orders = []; let users = []; let otps = {};
 
 app.get('/health', (req,res)=>res.json({ok:true}));
-app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:RATE_XAF_TO_NGN,fee_percent:0}));
+app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:RATE_XAF_TO_NGN}));
 
 app.post('/auth/signup', (req,res)=>{
   const name = (req.body.name||"").trim();
   const phoneEmail = (req.body.phoneEmail||"").trim().toLowerCase();
   const password = req.body.password||"";
   if(!name||!phoneEmail||!password) return res.status(400).json({error:"Fill all fields"});
-  if(users.find(u=>u.phoneEmail===phoneEmail)) return res.status(400).json({error:"Account already exists with this phone/email. Please Sign In."});
+  if(users.find(u=>u.phoneEmail===phoneEmail)) return res.status(400).json({error:"Account already exists. Please Sign In."});
   const code = String(Math.floor(100000+Math.random()*900000));
   otps[phoneEmail]={code, name, password, time:Date.now()};
   console.log(`[OTP] ${phoneEmail} code=${code}`);
@@ -31,7 +30,7 @@ app.post('/auth/verify', (req,res)=>{
   const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
   const code=String(req.body.code||"").trim();
   const o=otps[phoneEmail];
-  if(!o || o.code!==code) return res.status(400).json({error:"Wrong code for "+phoneEmail+". Try again."});
+  if(!o || o.code!==code) return res.status(400).json({error:"Wrong code for "+phoneEmail});
   users.push({name:o.name, phoneEmail, password:o.password});
   delete otps[phoneEmail];
   res.json({success:true, user:{name:o.name, phoneEmail}});
@@ -40,7 +39,7 @@ app.post('/auth/login', (req,res)=>{
   const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
   const password=req.body.password||"";
   const u=users.find(x=>x.phoneEmail===phoneEmail && x.password===password);
-  if(!u) return res.status(400).json({error:"Wrong phone/email or password for "+phoneEmail});
+  if(!u) return res.status(400).json({error:"Wrong phone/email or password"});
   res.json({success:true, user:{name:u.name, phoneEmail:u.phoneEmail}});
 });
 app.post('/create-order', (req,res)=>{
@@ -49,7 +48,11 @@ app.post('/create-order', (req,res)=>{
   const amountNGN=Math.floor(amountXAF*RATE_XAF_TO_NGN);
   const order={id:"CVA"+Date.now(),senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF:Number(amountXAF),amountNGN,rate:RATE_XAF_TO_NGN,fee:0,status:"waiting_payment",createdAt:new Date().toISOString()};
   orders.push(order);
-  res.json({success:true,order,payInstructions:{mtnNumber:CVAPAY_MTN_NUMBER,amount:amountXAF,reference:order.id}});
+  res.json({success:true,order,payInstructions:{
+    mtnNumber:"681548365", mtnName:"Na Eteh",
+    orangeNumber:"689352097", orangeName:"Solomon Ekene",
+    amount:amountXAF, reference:order.id
+  }});
 });
 app.post('/admin-confirm', async (req,res)=>{
   if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
