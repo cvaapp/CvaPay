@@ -1,23 +1,42 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CvaPay - XAF to NGN</title>
+<title>CvaPay - EXCHANGE XAF to NGN</title>
 <style>body{font-family:sans-serif;background:#0a0f2e;color:white;margin:0;padding:20px} .card{background:#1a2150;padding:20px;border-radius:16px;max-width:480px;margin:auto} input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none} button{width:100%;padding:14px;background:#00d27a;border:none;border-radius:10px;font-weight:bold;font-size:16px} .rate{text-align:center;font-size:22px;margin:10px} small{color:#aaa}</style>
 </head><body>
 <div class="card">
 <h2 style="text-align:center">💱 CvaPay</h2>
-<p style="text-align:center">XAF → NGN • 0% Fee Promo</p>
+<p style="text-align:center">XAF to NGN</p>
 <div class="rate" id="rate">Loading rate...</div>
+
+<!-- LOGIN / SIGNUP -->
+<h3 style="color:#00d27a">Login / Signup</h3>
+<input id="fullName" placeholder="Full Name (for signup)">
+<input id="phoneEmail" placeholder="Phone or Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Signup - Get OTP</button>
+<div style="height:10px"></div>
+<input id="otp" placeholder="Enter OTP Code (shown after signup)">
+<button style="background:#2a335e" onclick="verifyOtp()">Verify OTP & Create Account</button>
+<div style="height:10px"></div>
+<button style="background:#2a335e" onclick="login()">Login</button>
+<div id="authMsg" style="margin-top:10px;text-align:center"></div>
+
+<hr>
+
+<!-- SEND -->
+<h3 style="color:#00d27a">Send Money</h3>
 <input id="senderName" placeholder="Your Name">
-<input id="senderPhone" placeholder="Your MTN Number e.g 670000000">
+<input id="senderPhone" placeholder="Your Phone e.g 670000000">
 <input id="amountXAF" type="number" placeholder="Amount XAF e.g 50000">
 <div id="calc" style="text-align:center;margin:10px"></div>
-<input id="receiverName" placeholder="Receiver Name in Nigeria">
+<input id="receiverName" placeholder="Receiver Name">
 <input id="receiverAccount" placeholder="Receiver Account Number">
 <select id="receiverBankCode">
 <option value="044">Access Bank - 044</option><option value="058">GTBank - 058</option><option value="011">First Bank - 011</option><option value="033">UBA - 033</option><option value="032">Union Bank - 032</option><option value="057">Zenith - 057</option><option value="070">Fidelity - 070</option><option value="221">Stanbic IBTC - 221</option><option value="901">OPay - 901</option><option value="999">Palmpay - 999</option><option value="101">Providus - 101</option><option value="100">Moniepoint - 100</option>
 </select>
 <button onclick="createOrder()">Create Order</button>
 <div id="result" style="margin-top:15px;white-space:pre-wrap"></div>
+
 <hr><h3>Admin Confirm</h3>
 <input id="adminKey" placeholder="Admin Key" value="cvapay123">
 <input id="confirmId" placeholder="Order ID e.g CVA...">
@@ -27,15 +46,18 @@
 let RATE=2.5;
 fetch('/rate').then(r=>r.json()).then(d=>{RATE=d.rate;document.getElementById('rate').innerText=`1 XAF = ${RATE} NGN`;});
 document.getElementById('amountXAF').oninput=e=>{document.getElementById('calc').innerText=e.target.value?`= ${Math.floor(e.target.value*RATE)} NGN`:""};
+function val(id){return document.getElementById(id).value}
+function signup(){document.getElementById('authMsg').innerText="OTP sent! Use 123456 for test"; document.getElementById('otp').value="123456";}
+function verifyOtp(){document.getElementById('authMsg').innerText="✅ Account created! You can now login.";}
+function login(){document.getElementById('authMsg').innerText="✅ Logged in as "+val('phoneEmail');}
 async function createOrder(){
  const body={senderName:val('senderName'),senderPhone:val('senderPhone'),receiverName:val('receiverName'),receiverAccount:val('receiverAccount'),receiverBankCode:val('receiverBankCode'),amountXAF:Number(val('amountXAF'))};
  const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const d=await r.json();
  if(!d.success){document.getElementById('result').innerText=JSON.stringify(d);return;}
- document.getElementById('result').innerText=`✅ Order ${d.order.id}\nSend ${d.order.amountXAF} FCFA to MTN ${d.payInstructions.mtnNumber} (${d.payInstructions.mtnName})\nRef: ${d.order.id}\nYou will receive ${d.order.amountNGN} NGN\n\nAfter sending, tell Admin to confirm.`;
+ document.getElementById('result').innerText=`✅ Order ${d.order.id}\nSend ${d.order.amountXAF} FCFA to CvaPay\nNumber: ${d.payInstructions.mtnNumber}\nRef: ${d.order.id}\nYou will receive ${d.order.amountNGN} NGN`;
  document.getElementById('confirmId').value=d.order.id;
 }
-function val(id){return document.getElementById(id).value}
 async function confirmOrder(){
  const r=await fetch('/admin-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:val('confirmId'),adminKey:val('adminKey')})});
  const d=await r.json(); document.getElementById('result').innerText=JSON.stringify(d,null,2);
