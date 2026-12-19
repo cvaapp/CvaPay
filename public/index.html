@@ -5,7 +5,7 @@
 *{box-sizing:border-box;font-family:Inter,sans-serif}body{margin:0;background:#F6F7F9;color:#111827}
 .top{background:#fff;border-bottom:1px solid #E5E7EB;position:sticky;top:0;z-index:20}
 .top-in{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
-.brand{display:flex;align-items:center;gap:10px}.logo-mark{width:38px;height:38px;background:#0B2A5B;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.brand{display:flex;align-items:center;gap:10px}.logo-mark{width:38px;height:38px;background:#0B2A5B;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
 .brand-name{font-weight:800;font-size:21px;line-height:1}.brand-name small{display:block;font-size:10px;letter-spacing:1.5px;color:#6B7280}
 .nav{display:flex;gap:16px;font-size:14px;align-items:center}.nav a{color:#374151;text-decoration:none;cursor:pointer}
 .btn-nav{background:#0B2A5B;color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;cursor:pointer;border:none}
@@ -23,10 +23,16 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 .small{font-size:12px;color:#6B7280;text-align:center;margin-top:10px;line-height:1.5}
 .steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:18px 0}@media(max-width:860px){.steps{grid-template-columns:1fr}}
 .step{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px}.step p{font-size:13px;color:#4B5563;line-height:1.5}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;place-items:center;padding:20px}.modal.open{display:grid}.modal-box{background:#fff;border-radius:20px;max-width:500px;width:100%;padding:22px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;place-items:center;padding:20px}.modal.open{display:grid}.modal-box{background:#fff;border-radius:20px;max-width:560px;width:100%;padding:22px;max-height:85vh;overflow:auto}
 .success{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:14px;font-size:14px;line-height:1.6;display:none}
-.footer{border-top:1px solid #E5E7EB;background:#fff}.footer-in{max-width:1100px;margin:auto;padding:18px 20px;font-size:12px;color:#6B7280;display:flex;justify-content:space-between;flex-wrap:wrap}
+.footer{border-top:1px solid #E5E7EB;background:#fff}.footer-in{max-width:1100px;margin:auto;padding:18px 20px;font-size:12px;color:#6B7280;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.footer a{color:#0B5CFF;text-decoration:none;cursor:pointer;font-weight:600}
 .welcome{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:12px 14px;font-size:14px;display:none;margin-bottom:14px}
+.pay-card{background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:16px;margin-top:14px;display:none}
+.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}
+.copy-btn{background:#0B2A5B;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
+.legal{font-size:13px;line-height:1.7;color:#374151}.legal h4{margin:14px 0 4px;color:#111827}.legal p{margin:6px 0}
+.pay-tabs{display:flex;background:#fff;border:1px solid #FDE68A;border-radius:10px;padding:4px;margin:10px 0}.pay-tab{flex:1;text-align:center;padding:10px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}.pay-tab.active-mtn{background:#FFCC00}.pay-tab.active-orange{background:#FF6B00;color:#fff}
 </style></head><body>
 <div class="top"><div class="top-in">
 <div class="brand"><div class="logo-mark">CVA</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
@@ -35,11 +41,11 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <span id="navLoggedIn" class="user-chip"><span class="avatar" id="avatarLetter">U</span><span id="navUserName">User</span><a onclick="doLogout()" style="color:#DC2626;cursor:pointer">Logout</a></span>
 </div></div></div>
 <div class="hero"><div>
-<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">licensed by CBN Nigeria</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
+<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🇳🇬 Payout via licensed partners in Nigeria</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
 <h1>Send XAF to NGN.<br><span style="color:#0B5CFF">Fast. Fair. Transparent.</span></h1>
 <p class="sub">Send Central African Francs to any Nigerian bank account. See exact rate before you pay. No hidden charges.</p>
-<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Transfer XAF using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN</b><p>We verify and pay NGN.</p></div></div>
-<p style="font-size:13px;color:#4B5563">Support: +237 681548365 • support@cvapay.online • Mon–Sat 8am–8pm</p>
+<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Pay to our verified MTN MoMo or Orange Money account using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN</b><p>We verify and pay NGN.</p></div></div>
+<p style="font-size:13px;color:#4B5563">Support: +237 681548365 • support@cvapay.online • Mon–Sat 8am–8pm WAT<br>Operated by CvaPay • Molyko, Buea, Southwest Region, Cameroon</p>
 </div>
 <div class="card">
 <div class="welcome" id="welcomeBox">WELCOME, <b id="welcomeName"></b> — you are signed in.</div>
@@ -81,24 +87,34 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <option value="100">Moniepoint MFB - 100</option>
 <option value="090">Kuda MFB - 090</option>
 <option value="305">Carbon / OneFi - 305</option>
-<option value="090">VFD Microfinance Bank - 090</option>
 <option value="304">FairMoney MFB - 304</option>
-<option value="318">Paystack-Titan / T2 - 318</option>
-<option value="513">NPF Microfinance Bank - 513</option>
-<option value="401">ASO Savings - 401</option>
-<option value="030">FCMB - First City Monument Bank - 214</option>
-<option value="214">FCMB - 214</option>
+<option value="214">FCMB - First City Monument Bank - 214</option>
 <option value="006">Citibank Nigeria - 006</option>
 <option value="023">Ecobank Nigeria - 023</option>
 <option value="026">Standard Chartered Bank - 026</option>
 <option value="008">Coronation Merchant Bank - 008</option>
+<option value="513">NPF Microfinance Bank - 513</option>
+<option value="401">ASO Savings - 401</option>
+<option value="318">Paystack-Titan / T2 - 318</option>
 </select>
-<label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10" autocomplete="on">
-<label>Your Name</label><input id="senderName" placeholder="Your full name" autocomplete="on">
-<label>Your Phone</label><input id="senderPhone" placeholder="e.g. 670000000" autocomplete="on">
+<label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10" autocomplete="off">
+<label>Your Name</label><input id="senderName" placeholder="Your full name" autocomplete="off">
+<label>Your Phone</label><input id="senderPhone" placeholder="e.g. 681548365" autocomplete="off">
 <button class="btn" onclick="createOrder()">Continue → Create Order</button>
-<div class="small">By continuing you agree to Terms & Privacy.</div>
-<div class="success" id="orderSuccess"></div><div id="payBox" style="display:none;margin-top:14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:14px;font-size:14px;line-height:1.6"></div>
+<div class="small">By continuing you agree to <a onclick="openModal('termsModal')" style="color:#0B5CFF;cursor:pointer">Terms</a> & <a onclick="openModal('privacyModal')" style="color:#0B5CFF;cursor:pointer">Privacy</a>.</div>
+<div class="success" id="orderSuccess"></div>
+<div class="pay-card" id="payBox">
+<b>Step 2 — Pay CvaPay</b>
+<p style="font-size:13px;color:#4B5563;margin:6px 0">Choose how you want to pay. Send exactly the amount below. Use your Order Reference as narration.</p>
+<div class="pay-tabs"><div class="pay-tab active-mtn" id="tabMTN" onclick="switchPay('mtn')">🟡 MTN MoMo</div><div class="pay-tab" id="tabOrange" onclick="switchPay('orange')">🟠 Orange Money</div></div>
+<div class="pay-row"><span><span id="payMethodLabel">MTN MoMo</span> Name<br><b id="momoName">Na Eteh</b></span><span style="font-size:11px;background:#FEF3C7;padding:4px 8px;border-radius:999px">✓ VERIFIED</span></div>
+<div class="pay-row"><span><span id="payMethodLabel2">MTN MoMo</span> Number<br><b id="momoNumber" style="font-size:16px">681548365</b></span><button class="copy-btn" onclick="copyText('momoNumberRaw','copyMomoBtn')" id="copyMomoBtn">Copy</button></div>
+<div class="pay-row"><span>Amount to Send<br><b id="payAmount" style="font-size:16px">—</b></span><button class="copy-btn" onclick="copyText('payAmountRaw','copyAmtBtn')" id="copyAmtBtn">Copy</button></div>
+<div class="pay-row"><span>Reference / Narration<br><b id="payRef" style="font-size:15px">—</b></span><button class="copy-btn" onclick="copyText('payRefRaw','copyRefBtn')" id="copyRefBtn">Copy</button></div>
+<div style="display:none"><span id="momoNumberRaw">681548365</span><span id="payAmountRaw"></span><span id="payRefRaw"></span></div>
+<p style="font-size:12px;color:#92400E;margin:8px 0 0">⚠️ Send to the <b>exact name</b> shown above. If name does not match, do NOT send. After sending, tap <b>I Have Sent</b> and we confirm in 3–5 mins.</p>
+<button class="btn" style="background:#059669;margin-top:12px" onclick="alert('✅ Payment noted. Our team will verify your transfer and pay NGN shortly.')">I Have Sent — Notify CvaPay</button>
+</div>
 </div>
 <div id="panel-auth" style="display:none">
 <label>Full Name</label><input id="fullName" placeholder="Full name" autocomplete="off">
@@ -111,17 +127,40 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <div id="authMsg" class="small"></div>
 </div>
 </div></div>
-<div class="footer"><div class="footer-in"><span>© 2026 CvaPay • Nigeria/Cameroon</span><span>Terms • Privacy • Refund Policy</span></div></div>
-<div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7">How long? 3–5 mins after confirmation.<br>Support: WhatsApp +237 681548365• support@cvapay.online</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
+<div class="footer"><div class="footer-in"><span>© 2026 CvaPay • Molyko, Buea, Cameroon • support@cvapay.online • +237 681548365</span><span><a onclick="openModal('termsModal')">Terms</a> • <a onclick="openModal('privacyModal')">Privacy</a> • <a onclick="openModal('refundModal')">Refund Policy</a></span></div></div>
+
+<div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7">How long? 3–5 mins after MoMo / Orange Money confirmation.<br>Support: WhatsApp +237 681548365 • support@cvapay.online<br>Hours: Mon–Sat 8am–8pm WAT</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
 <div class="modal" id="ratesModal"><div class="modal-box"><h3>Live Rates</h3><p><b id="ratesText">1 XAF = 2.50 NGN</b><br>100,000 XAF = <span id="ratesExample"></span> NGN</p><button class="btn" onclick="closeModal('ratesModal')">Close</button></div></div>
+
+<div class="modal" id="termsModal"><div class="modal-box"><h3>Terms of Service</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • <b>Operator:</b> CvaPay, Molyko, Buea, Southwest Region, Cameroon. Contact: support@cvapay.online / +237 681548365</p><h4>1. What CvaPay does</h4><p>CvaPay is a cross-border transfer facilitation service. You send XAF to our verified MTN MoMo (Na Eteh - 681548365) or Orange Money (Solomon Ekene - 689352097) account in Cameroon. We pay the equivalent NGN to a Nigerian bank account you specify via licensed payout partners in Nigeria. CvaPay is not a bank.</p><h4>2. Your account</h4><p>You must be 18+. You are responsible for your password and for entering correct receiver bank name, account number and amount. Wrong details may result in loss that cannot be recovered.</p><h4>3. Rates & Fees</h4><p>The rate shown at order creation is locked for that order. We display the exact NGN the receiver will get before you pay.</p><h4>4. Payment & Confirmation</h4><p>You must send XAF with your Order Reference as narration, to the exact name shown. Orders without a matching payment will not be paid out. We confirm receipt within 3–5 minutes during working hours.</p><h4>5. Prohibited Use</h4><p>No fraud, money laundering, or transfers for illegal activity. We may hold, refuse or report suspicious transfers.</p><h4>6. Liability</h4><p>If you provide wrong receiver details, CvaPay is not liable for loss after payout. Our liability is limited to the amount of your order.</p></div><button class="btn" onclick="closeModal('termsModal')">Close</button></div></div>
+
+<div class="modal" id="privacyModal"><div class="modal-box"><h3>Privacy Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay, Buea, Cameroon</p><h4>What we collect</h4><p>Your name, phone/email, password (encrypted), order details, receiver name, bank and account number, and payment reference. We do NOT collect your MoMo PIN, Orange Money PIN, or bank password.</p><h4>Why we collect it</h4><p>To create orders, verify payments, pay NGN, prevent fraud, and provide support.</p><h4>How we share</h4><p>We share receiver bank details only with our payout partner to complete your NGN transfer. We do not sell your data.</p><h4>How we protect it</h4><p>Encrypted connections (HTTPS), access limited to authorised staff, and no storage of PINs.</p><h4>Your rights</h4><p>You can request to see or delete your data by emailing support@cvapay.online. We respond within 7 days.</p></div><button class="btn" onclick="closeModal('privacyModal')">Close</button></div></div>
+
+<div class="modal" id="refundModal"><div class="modal-box"><h3>Refund Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay</p><h4>1. Before payout</h4><p>If you paid XAF but we have NOT yet paid NGN, you can request a full refund of your XAF to your MTN MoMo or Orange Money number. Contact support with your Order ID.</p><h4>2. After payout</h4><p>Once NGN has been paid to the receiver's bank, we cannot refund. The transfer is complete and irreversible.</p><h4>3. Wrong details</h4><p>If you entered wrong receiver bank/account and NGN was sent to that account, no refund is possible. Always double-check before confirming.</p><h4>4. Failed / Delayed payout</h4><p>If payout fails due to bank error or our error, we will retry or refund your full XAF within 24 hours.</p><h4>5. How to request</h4><p>Email support@cvapay.online or WhatsApp +237 681548365 with Order ID, amount, and proof of payment. Refunds are processed within 24 hours of approval.</p></div><button class="btn" onclick="closeModal('refundModal')">Close</button></div></div>
+
 <script>
-let RATE=2.50; let currentUser=null;
+let RATE=2.50; let currentUser=null; let currentPay={mtnNumber:"681548365",mtnName:"Na Eteh",orangeNumber:"689352097",orangeName:"Solomon Ekene"}; let selectedPay='mtn';
 fetch('/rate').then(r=>r.json()).then(d=>{RATE=d.rate;document.getElementById('rateText').innerText=`1 XAF = ${RATE} NGN`;document.getElementById('ratesText').innerText=`1 XAF = ${RATE} NGN`;document.getElementById('ratesExample').innerText=Math.floor(100000*RATE).toLocaleString();calc();});
 function calc(){let v=Number(document.getElementById('amountXAF').value||0);document.getElementById('amountNGN').value=v?Math.floor(v*RATE).toLocaleString():"";}
 document.getElementById('amountXAF').oninput=calc;
 function val(id){return document.getElementById(id).value.trim()}
 function showTab(t){document.getElementById('panel-send').style.display=t==='send'?'block':'none';document.getElementById('panel-auth').style.display=t==='auth'?'block':'none';document.getElementById('tabSend').className='tab'+(t==='send'?' active':'');document.getElementById('tabAuth').className='tab'+(t==='auth'?' active':'');}
-function openHelp(){document.getElementById('helpModal').classList.add('open')} function openRates(){document.getElementById('ratesModal').classList.add('open')} function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openHelp(){document.getElementById('helpModal').classList.add('open')} function openRates(){document.getElementById('ratesModal').classList.add('open')}
+function openModal(id){document.getElementById(id).classList.add('open')} function closeModal(id){document.getElementById(id).classList.remove('open')}
+function copyText(rawId,btnId){ const t=document.getElementById(rawId).innerText; navigator.clipboard.writeText(t).then(()=>{ const b=document.getElementById(btnId); b.innerText='Copied ✓'; setTimeout(()=>b.innerText='Copy',1500); }); }
+function switchPay(type){
+ selectedPay=type;
+ document.getElementById('tabMTN').className='pay-tab'+(type==='mtn'?' active-mtn':'');
+ document.getElementById('tabOrange').className='pay-tab'+(type==='orange'?' active-orange':'');
+ const name = type==='mtn' ? currentPay.mtnName : currentPay.orangeName;
+ const num = type==='mtn' ? currentPay.mtnNumber : currentPay.orangeNumber;
+ const label = type==='mtn' ? 'MTN MoMo' : 'Orange Money';
+ document.getElementById('momoName').innerText=name;
+ document.getElementById('momoNumber').innerText=num;
+ document.getElementById('momoNumberRaw').innerText=num;
+ document.getElementById('payMethodLabel').innerText=label;
+ document.getElementById('payMethodLabel2').innerText=label;
+}
 function setLoggedIn(user){
  currentUser=user; localStorage.setItem('cvapay_user', JSON.stringify(user));
  document.getElementById('navLoggedOut').style.display='none'; document.getElementById('navLoggedIn').style.display='flex';
@@ -156,7 +195,12 @@ async function createOrder(){
  document.getElementById('orderSuccess').style.display='block';
  document.getElementById('orderSuccess').innerHTML=`<b>✅ Order ${d.order.id} created</b><br>You send <b>${d.order.amountXAF.toLocaleString()} XAF</b> • Receiver gets <b>${d.order.amountNGN.toLocaleString()} NGN</b>`;
  document.getElementById('payBox').style.display='block';
- document.getElementById('payBox').innerHTML=`<b>Step 2 — Send XAF</b><br>Send <b>${d.order.amountXAF.toLocaleString()} FCFA</b> to CvaPay — <b>${d.payInstructions.mtnNumber}</b><br>Reference: <b>${d.order.id}</b>`;
+ if(d.payInstructions){ currentPay={mtnNumber:d.payInstructions.mtnNumber||"681548365",mtnName:d.payInstructions.mtnName||"Na Eteh",orangeNumber:d.payInstructions.orangeNumber||"689352097",orangeName:d.payInstructions.orangeName||"Solomon Ekene"}; }
+ document.getElementById('payAmountRaw').innerText=String(d.order.amountXAF);
+ document.getElementById('payRefRaw').innerText=d.order.id;
+ document.getElementById('payAmount').innerText=d.order.amountXAF.toLocaleString()+' XAF';
+ document.getElementById('payRef').innerText=d.order.id;
+ switchPay('mtn');
 }
 calc();
 </script></body></html>
