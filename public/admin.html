@@ -1,14 +1,24 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay Admin</title>
-<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}</style></head><body>
-<h1>CvaPay Admin Dashboard</h1><p>Live orders - auto-refreshes every 10 seconds</p>
+<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}.alert-box{display:none;background:#DC2626;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-align:center;margin:12px 0;animation:blink 1s infinite}@keyframes blink{50%{opacity:.6}}</style></head><body>
+<h1>CvaPay Admin Dashboard</h1><p>Keep this page open - it will BEEP when a user taps "I Have Sent"</p>
+<div class="alert-box" id="urgentBox">⚠️ NEW PAYMENT CLAIMED - CHECK MoMo NOW!</div>
 <label>Admin Key</label><input id="key" value="cvapay123" type="password"><button class="btn" onclick="load()">Load Orders</button>
-<div id="list">Enter key and tap Load</div>
+<button class="btn" style="background:#059669" onclick="enableSound()">🔔 Enable Sound Alerts</button>
+<div id="list">Tap Enable Sound, then Load</div>
 <script>
+let lastCount=0; let soundOn=false; let lastIds="";
+function enableSound(){ soundOn=true; alert('🔔 Sound ON - Keep this page open. It will beep on new order.'); }
+function beep(){ if(!soundOn) return; try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); o.connect(ctx.destination); o.frequency.value=880; o.start(); setTimeout(()=>o.stop(),600); }catch(e){} if(navigator.vibrate) navigator.vibrate([300,100,300]); }
 async function load(){
  const key=document.getElementById('key').value;
  const r=await fetch('/orders?adminKey='+key); const orders=await r.json();
  if(orders.error){ document.getElementById('list').innerText=orders.error; return; }
  if(!orders.length){ document.getElementById('list').innerHTML='<p>No orders yet</p>'; return; }
+ const ids = orders.map(o=>o.id+o.status).join(',');
+ const hasUrgent = orders.some(o=>o.status==='user_claims_sent');
+ document.getElementById('urgentBox').style.display = hasUrgent ? 'block':'none';
+ if(lastIds && ids!==lastIds){ beep(); }
+ lastIds=ids;
  document.getElementById('list').innerHTML = orders.map(o=>`
   <div class="card">
    <b>${o.id}</b> <span class="badge ${o.status==='waiting_payment'?'waiting':o.status==='user_claims_sent'?'sent':'paid'}">${o.status.toUpperCase()}</span><br>
