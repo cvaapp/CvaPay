@@ -3,6 +3,7 @@ const cors = require('cors');
 const axios = require('axios');
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 app.use(cors());
@@ -17,11 +18,37 @@ const FLW = axios.create({
   headers: { Authorization: 'Bearer ' + FLW_SECRET, 'Content-Type': 'application/json' }
 });
 
-// ===== IN MEMORY DB =====
+// ===== FILE DB - Saves to disk, survives restart =====
+const DB_FILE = path.join(__dirname, 'db.json');
+
 let users = [];
 let otps = {};
 let tokens = {};
 let txns = [];
+
+function loadDB() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      users = data.users || [];
+      tokens = data.tokens || {};
+      txns = data.txns || [];
+      console.log('DB loaded:', users.length, 'users,', txns.length, 'txns');
+    }
+  } catch (e) {
+    console.log('DB load failed, starting fresh:', e.message);
+  }
+}
+
+function saveDB() {
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify({ users, tokens, txns }, null, 2));
+  } catch (e) {
+    console.log('DB save failed:', e.message);
+  }
+}
+
+loadDB();
 globalThis._cvapayTxns = txns;
 
 function auth(req, res, next) {
@@ -59,6 +86,7 @@ app.post('/api/auth/signup-verify', (req, res) => {
   delete otps[id];
   const token = crypto.randomBytes(24).toString('hex');
   tokens[token] = user;
+  saveDB();
   return res.json({ success: true, token, user: { name: user.name, phone: user.phone, email: user.email } });
 });
 
@@ -69,6 +97,7 @@ app.post('/api/auth/login', (req, res) => {
   if (!u || u.password !== password) return res.json({ success: false, error: 'Wrong login or password' });
   const token = crypto.randomBytes(24).toString('hex');
   tokens[token] = u;
+  saveDB();
   return res.json({ success: true, token, user: { name: u.name, phone: u.phone, email: u.email } });
 });
 
@@ -149,6 +178,7 @@ app.post('/api/create-payment', auth, async (req, res) => {
       createdAt: new Date().toISOString()
     };
     txns.push(txn);
+    saveDB();
     console.log('Order created:', tx_ref);
     return res.json({ success: true, tx_ref, youReceive, rate });
   } catch (e) {
@@ -209,9 +239,11 @@ async function autoPayoutNGN(t) {
     t.payout_status = p.data?.status || 'initiated';
     if (p.data?.status === 'success') t.status = 'completed';
     else t.payout_status = 'initiated - check Flutterwave dashboard';
+    saveDB();
   } catch (pe) {
     console.log('Auto NGN payout failed:', pe.response?.data || pe.message);
     t.payout_status = 'manual - pay from Flutterwave dashboard: ' + (pe.response?.data?.message || pe.message);
+    saveDB();
   }
 }
 
@@ -239,7 +271,7 @@ app.post('/api/mtn-collect', auth, async (req, res) => {
       }
     });
     const t = txns.find(x => x.tx_ref === tx_ref);
-    if (t) { t.mtn_ref = refId; t.status = 'awaiting_momo'; }
+    if (t) { t.mtn_ref = refId; t.status = 'awaiting_momo'; saveDB(); }
     return res.json({ success: true, refId });
   } catch (e) {
     console.log('MTN Collect FAILED:', e.response?.data || e.message);
@@ -262,9 +294,10 @@ app.get('/api/mtn-status/:refId', auth, async (req, res) => {
     const t = txns.find(x => x.mtn_ref === req.params.refId);
     if (t && s === 'SUCCESSFUL') {
       t.status = 'paid';
+      saveDB();
       await autoPayoutNGN(t);
     }
-    if (t && s === 'FAILED') t.status = 'failed';
+    if (t && s === 'FAILED') { t.status = 'failed'; saveDB(); }
     return res.json({ status: s, payout_status: t?.payout_status || '' });
   } catch (e) {
     return res.json({ status: 'PENDING' });
@@ -313,6 +346,7 @@ app.get('/api/check-status/:tx_ref', auth, async (req, res) => {
       if (d && d.status === 'successful' && Number(d.amount) >= Number(t.amount)) {
         t.status = 'paid';
         console.log('Paid:', t.tx_ref);
+        saveDB();
         if (t.to_currency === 'NGN') {
           await autoPayoutNGN(t);
         } else if (t.to_currency === 'XAF') {
@@ -337,8 +371,10 @@ app.get('/api/check-status/:tx_ref', auth, async (req, res) => {
             });
             t.payout_status = 'mtn_payout_sent';
             t.status = 'completed';
+            saveDB();
           } catch (pe) {
             t.payout_status = 'manual XAF payout';
+            saveDB();
           }
         }
       }
@@ -359,6 +395,7 @@ app.post('/api/webhook', async (req, res) => {
     const t = txns.find(x => x.tx_ref === tx_ref);
     if (t && req.body?.data?.status === 'successful') {
       t.status = 'paid';
+      saveDB();
       if (t.to_currency === 'NGN') await autoPayoutNGN(t);
     }
     return res.json({ ok: true });
