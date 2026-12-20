@@ -10,11 +10,16 @@ const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
 const RATE_XAF_TO_NGN = parseFloat(process.env.RATE_XAF_TO_NGN || "2.50");
 const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
+const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
+const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
+async function sendWhatsApp(msg){
+  if(!CALLMEBOT_APIKEY) return;
+  try{ await axios.get(`https://api.callmebot.com/whatsapp.php?phone=${ADMIN_WHATSAPP}&text=${encodeURIComponent(msg)}&apikey=${CALLMEBOT_APIKEY}`); console.log('[WHATSAPP SENT ✅]'); }catch(e){ console.log('[WHATSAPP FAILED]', e.message); }
+}
 app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:RATE_XAF_TO_NGN}));
-
 app.post('/auth/signup', (req,res)=>{
   const name = (req.body.name||"").trim();
   const phoneEmail = (req.body.phoneEmail||"").trim().toLowerCase();
@@ -30,10 +35,11 @@ app.post('/auth/verify', (req,res)=>{
   const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
   const code=String(req.body.code||"").trim();
   const o=otps[phoneEmail];
-  if(!o || o.code!==code){ console.log(`[VERIFY FAILED] ${phoneEmail} code=${code}`); return res.status(400).json({error:"Wrong code for "+phoneEmail}); }
+  if(!o || o.code!==code){ console.log(`[VERIFY FAILED] ${phoneEmail}`); return res.status(400).json({error:"Wrong code for "+phoneEmail}); }
   users.push({name:o.name, phoneEmail, password:o.password});
   delete otps[phoneEmail];
   console.log(`[VERIFIED ✅] ${o.name} | ${phoneEmail}`);
+  sendWhatsApp(`🆕 New CvaPay User Verified: ${o.name} (${phoneEmail})`);
   res.json({success:true, user:{name:o.name, phoneEmail}});
 });
 app.post('/auth/login', (req,res)=>{
@@ -48,31 +54,49 @@ app.post('/create-order', (req,res)=>{
   const {senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF}=req.body;
   if(!amountXAF||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
   const amountNGN=Math.floor(amountXAF*RATE_XAF_TO_NGN);
-  const order={id:"CVA"+Date.now(),senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF:Number(amountXAF),amountNGN,rate:RATE_XAF_TO_NGN,fee:0,status:"waiting_payment",createdAt:new Date().toISOString()};
+  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF:Number(amountXAF),amountNGN,rate:RATE_XAF_TO_NGN,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null};
   orders.push(order);
-  console.log(`[NEW ORDER 🆕] ${order.id} | ${senderName} (${senderPhone}) sends ${amountXAF} XAF -> ${receiverName} ${receiverAccount} gets ${amountNGN} NGN | Status: waiting_payment`);
-  res.json({success:true,order,payInstructions:{
-    mtnNumber:"681548365", mtnName:"Na Eteh",
-    orangeNumber:"689352097", orangeName:"Solomon Ekene",
-    amount:amountXAF, reference:order.id
-  }});
+  console.log(`[NEW ORDER 🆕] ${order.id} | ${senderName} (${senderPhone}) sends ${amountXAF} XAF -> ${receiverName} ${receiverAccount} gets ${amountNGN} NGN`);
+  sendWhatsApp(`🆕 New CvaPay Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountXAF} XAF\nReceiver: ${receiverName} - ${receiverAccount} gets ${amountNGN} NGN\nWaiting for payment. Admin: cvapay.online/admin.html`);
+  res.json({success:true,order,payInstructions:{mtnNumber:"681548365", mtnName:"Na Eteh",orangeNumber:"689352097", orangeName:"Solomon Ekene",amount:amountXAF, reference:order.id}});
 });
-// NEW: User clicks "I Have Sent" - now REALLY notifies you
 app.post('/notify-sent', (req,res)=>{
   const {orderId, payMethod} = req.body;
   const order = orders.find(o=>o.id===orderId);
   if(!order) return res.status(404).json({error:"Order not found"});
+  if(order.status==="payout_sent") return res.status(400).json({error:"Already paid"});
   order.status = "user_claims_sent";
   order.payMethod = payMethod || "MTN MoMo";
   order.sentAt = new Date().toISOString();
-  console.log(`[⚠️ I HAVE SENT] ${order.id} | ${order.senderName} says they sent ${order.amountXAF} XAF via ${order.payMethod} | CHECK YOUR MoMo NOW | Receiver: ${order.receiverName} ${order.amountNGN} NGN`);
+  order.declineReason = "";
+  console.log(`[⚠️ I HAVE SENT] ${order.id} | ${order.senderName} says they sent ${order.amountXAF} XAF via ${order.payMethod} | VERIFY NOW`);
+  sendWhatsApp(`⚠️ URGENT - Verify Payment!\nOrder: ${order.id}\n${order.senderName} (${order.senderPhone}) says they sent ${order.amountXAF} XAF via ${order.payMethod}\nCHECK MoMo / Orange NOW!\nPay: ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}\nAdmin: cvapay.online/admin.html`);
+  res.json({success:true, order});
+});
+app.post('/admin-decline', (req,res)=>{
+  if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
+  const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
+  order.status="payment_not_received";
+  order.declineReason=req.body.reason||"Payment not received on MoMo / Orange Money. Please check and send again with correct Reference.";
+  console.log(`[DECLINED ❌] ${order.id} | Admin: Payment NOT received`);
   res.json({success:true, order});
 });
 app.post('/admin-confirm', async (req,res)=>{
   if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
   const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
-  try{ const r=await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}}); order.status="payout_sent"; console.log(`[PAYOUT SENT ✅] ${order.id} ${order.amountNGN} NGN to ${order.receiverAccount}`); res.json({success:true,order}); }catch(e){res.status(500).json({error:"Payout failed",details:e.response?.data||e.message});}
+  if(order.status!=="user_claims_sent" && order.status!=="waiting_payment") return res.status(400).json({error:"Order already processed: "+order.status});
+  try{
+    const r=await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
+    order.status="payout_sent"; order.paidAt=new Date().toISOString();
+    console.log(`[PAYOUT SENT ✅] ${order.id} ${order.amountNGN} NGN to ${order.receiverAccount} Receipt: ${order.receiptId}`);
+    res.json({success:true,order});
+  }catch(e){res.status(500).json({error:"Payout failed",details:e.response?.data||e.message});}
 });
 app.get('/orders',(req,res)=>{ if(req.query.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong"}); res.json(orders.reverse()); });
+app.get('/order/:id', (req,res)=>{
+  const o = orders.find(x=>x.id===req.params.id);
+  if(!o) return res.status(404).json({error:"Order not found"});
+  res.json({id:o.id, receiptId:o.receiptId||"", status:o.status, declineReason:o.declineReason||"", amountXAF:o.amountXAF, amountNGN:o.amountNGN, rate:o.rate, receiverName:o.receiverName, receiverAccount:o.receiverAccount, receiverBankCode:o.receiverBankCode, senderName:o.senderName, senderPhone:o.senderPhone, payMethod:o.payMethod||'', createdAt:o.createdAt, sentAt:o.sentAt||null, paidAt:o.paidAt||null});
+});
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`));
