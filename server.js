@@ -23,7 +23,7 @@ let lastFetchAttempt = 0;
 
 async function fetchLiveRate(){
   const now = Date.now();
-  if(now - lastFetchAttempt < 3600000 && liveRateUpdatedAt) return liveRate;
+  if(now - lastFetchAttempt < 300000 && liveRateUpdatedAt) return liveRate;
   lastFetchAttempt = now;
   try{
     const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
@@ -57,7 +57,6 @@ app.get('/rate', async (req,res)=>{
 });
 
 // ===== FIX FOR GOOGLE: Serve sitemap.xml + robots.txt =====
-// Works whether files are in root OR in public/ folder
 app.get('/sitemap.xml', (req,res)=>{
   res.type('application/xml');
   const rootFile = path.join(__dirname, 'sitemap.xml');
@@ -65,7 +64,6 @@ app.get('/sitemap.xml', (req,res)=>{
   const fs = require('fs');
   if(fs.existsSync(publicFile)) return res.sendFile(publicFile);
   if(fs.existsSync(rootFile)) return res.sendFile(rootFile);
-  // Fallback: generate live sitemap if file missing
   return res.send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://cvapay.online/</loc><lastmod>2026-12-20</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>`);
 });
 app.get('/robots.txt', (req,res)=>{
