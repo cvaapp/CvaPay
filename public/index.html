@@ -33,6 +33,11 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 .copy-btn{background:#0B2A5B;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
 .legal{font-size:13px;line-height:1.7;color:#374151}.legal h4{margin:14px 0 4px;color:#111827}.legal p{margin:6px 0}
 .pay-tabs{display:flex;background:#fff;border:1px solid #FDE68A;border-radius:10px;padding:4px;margin:10px 0}.pay-tab{flex:1;text-align:center;padding:10px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}.pay-tab.active-mtn{background:#FFCC00}.pay-tab.active-orange{background:#FF6B00;color:#fff}
+.track{margin-top:14px;background:#fff;border:1px solid #DBEAFE;border-radius:14px;padding:16px;display:none}
+.decline-box{display:none;margin-top:10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}
+.receipt-box{margin-top:14px;background:#ECFDF5;border:2px solid #059669;border-radius:14px;padding:16px;display:none}
+.receipt-head{display:flex;justify-content:space-between;align-items:center}.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #A7F3D0;font-size:14px}
+@media print{body *{visibility:hidden}#receiptPrint, #receiptPrint *{visibility:visible}#receiptPrint{position:fixed;inset:0;background:#fff;padding:30px}}
 </style></head><body>
 <div class="top"><div class="top-in">
 <div class="brand"><div class="logo-mark">CVA</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
@@ -41,10 +46,10 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <span id="navLoggedIn" class="user-chip"><span class="avatar" id="avatarLetter">U</span><span id="navUserName">User</span><a onclick="doLogout()" style="color:#DC2626;cursor:pointer">Logout</a></span>
 </div></div></div>
 <div class="hero"><div>
-<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🇳🇬 Payout via licensed partners in Nigeria</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
+<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🇳🇬 Payout via licensed partners in Nigeria</span><span class="pill">🧾 Instant Receipt</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
 <h1>Send XAF to NGN.<br><span style="color:#0B5CFF">Fast. Fair. Transparent.</span></h1>
-<p class="sub">Send Central African Francs to any Nigerian bank account. See exact rate before you pay. No hidden charges.</p>
-<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Pay to our verified MTN MoMo or Orange Money account using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN</b><p>We verify and pay NGN.</p></div></div>
+<p class="sub">Send Central African Francs to any Nigerian bank account. See exact rate before you pay. Get instant receipt as proof.</p>
+<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Pay to our verified MTN MoMo or Orange Money account using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN + Receipt</b><p>We verify, pay NGN, and you get a receipt as proof.</p></div></div>
 <p style="font-size:13px;color:#4B5563">Support: +237 681548365 • support@cvapay.online • Mon–Sat 8am–8pm WAT<br>Operated by CvaPay • Molyko, Buea, Southwest Region, Cameroon</p>
 </div>
 <div class="card">
@@ -74,9 +79,39 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <div class="pay-row"><span>Amount to Send<br><b id="payAmount" style="font-size:16px">—</b></span><button class="copy-btn" onclick="copyText('payAmountRaw','copyAmtBtn')" id="copyAmtBtn">Copy</button></div>
 <div class="pay-row"><span>Reference / Narration<br><b id="payRef" style="font-size:15px">—</b></span><button class="copy-btn" onclick="copyText('payRefRaw','copyRefBtn')" id="copyRefBtn">Copy</button></div>
 <div style="display:none"><span id="momoNumberRaw">681548365</span><span id="payAmountRaw"></span><span id="payRefRaw"></span></div>
-<p style="font-size:12px;color:#92400E;margin:8px 0 0">⚠️ Send to the <b>exact name</b> shown above. If name does not match, do NOT send. After sending, tap <b>I Have Sent</b> and we confirm in 3–5 mins.</p>
+<p style="font-size:12px;color:#92400E;margin:8px 0 0">⚠️ Send to the <b>exact name</b> shown above. If name does not match, do NOT send. After sending, tap <b>I Have Sent</b> and we will verify before paying NGN.</p>
 <button class="btn" style="background:#059669;margin-top:12px" id="btnSent" onclick="notifySent()">I Have Sent — Notify CvaPay</button>
-<div id="sentMsg" style="display:none;margin-top:10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px;font-size:13px">✅ Notified! Our team has received your alert and will verify your payment now. Please keep your phone nearby.</div>
+<div id="sentMsg" style="display:none;margin-top:10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px;font-size:13px">✅ Notified! Our team is verifying your payment now. Please keep this page open.</div>
+</div>
+<div class="track" id="trackBox">
+<b>📦 Track Your Transfer - <span id="trackId"></span></b>
+<div id="trackSteps" style="margin-top:12px;font-size:14px;line-height:2"></div>
+<div class="decline-box" id="declineBox"></div>
+<div style="font-size:12px;color:#6B7280;margin-top:8px">Auto-updates every 10 seconds. Keep this page open.</div>
+<button class="btn" style="background:#fff;color:#111;border:1px solid #D1D5DB;margin-top:10px" onclick="checkOrderNow()">🔄 Refresh Status Now</button>
+</div>
+<div class="receipt-box" id="receiptBox">
+<div id="receiptPrint">
+<div class="receipt-head"><div><b style="font-size:20px">CvaPay</b><div style="font-size:11px;color:#6B7280">Molyko, Buea, Cameroon • support@cvapay.online • +237 681548365</div></div><span style="background:#059669;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700">✅ PAID</span></div>
+<h3 style="text-align:center;margin:14px 0 4px">🧾 PAYMENT RECEIPT</h3>
+<p style="text-align:center;font-size:12px;color:#6B7280;margin:0">Official proof that NGN has been delivered</p>
+<div style="margin-top:12px">
+<div class="receipt-row"><span>Receipt ID</span><b id="rcReceiptId">—</b></div>
+<div class="receipt-row"><span>Order ID</span><b id="rcOrderId">—</b></div>
+<div class="receipt-row"><span>Date Paid</span><b id="rcDate">—</b></div>
+<div class="receipt-row"><span>Sender</span><b id="rcSender">—</b></div>
+<div class="receipt-row"><span>Paid Via</span><b id="rcPayMethod">—</b></div>
+<div class="receipt-row"><span>Amount Sent</span><b id="rcSent">—</b></div>
+<div class="receipt-row"><span>Exchange Rate</span><b id="rcRate">—</b></div>
+<div class="receipt-row"><span>Receiver</span><b id="rcReceiver">—</b></div>
+<div class="receipt-row"><span>Receiver Account</span><b id="rcAccount">—</b></div>
+<div class="receipt-row"><span>Amount Delivered</span><b id="rcDelivered" style="color:#059669;font-size:16px">—</b></div>
+<div class="receipt-row"><span>Status</span><b style="color:#059669">✅ COMPLETED - NGN DELIVERED</b></div>
+</div>
+<p style="font-size:11px;color:#6B7280;text-align:center;margin-top:12px">This receipt confirms CvaPay has paid the above NGN amount to the receiver's bank account. Verify with Receipt ID at support@cvapay.online<br>© 2026 CvaPay • Thank you for using CvaPay</p>
+</div>
+<button class="btn" style="margin-top:12px" onclick="window.print()">🖨️ Print / Save as PDF</button>
+<button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #D1D5DB" onclick="shareReceipt()">📤 Share Receipt on WhatsApp</button>
 </div>
 </div>
 <div id="panel-auth" style="display:none">
@@ -91,13 +126,13 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 </div>
 </div></div>
 <div class="footer"><div class="footer-in"><span>© 2026 CvaPay • Molyko, Buea, Cameroon • support@cvapay.online • +237 681548365</span><span><a onclick="openModal('termsModal')">Terms</a> • <a onclick="openModal('privacyModal')">Privacy</a> • <a onclick="openModal('refundModal')">Refund Policy</a></span></div></div>
-<div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7">How long? 3–5 mins after MoMo / Orange Money confirmation.<br>Support: WhatsApp +237 681548365 • support@cvapay.online<br>Hours: Mon–Sat 8am–8pm WAT</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
+<div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7">How long? 3–5 mins after payment verification.<br>Support: WhatsApp +237 681548365 • support@cvapay.online<br>Hours: Mon–Sat 8am–8pm WAT</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
 <div class="modal" id="ratesModal"><div class="modal-box"><h3>Live Rates</h3><p><b id="ratesText">1 XAF = 2.50 NGN</b><br>100,000 XAF = <span id="ratesExample"></span> NGN</p><button class="btn" onclick="closeModal('ratesModal')">Close</button></div></div>
-<div class="modal" id="termsModal"><div class="modal-box"><h3>Terms of Service</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • <b>Operator:</b> CvaPay, Molyko, Buea, Southwest Region, Cameroon. Contact: support@cvapay.online / +237 681548365</p><h4>1. What CvaPay does</h4><p>CvaPay is a cross-border transfer facilitation service. You send XAF to our verified MTN MoMo (Na Eteh - 681548365) or Orange Money (Solomon Ekene - 689352097) account in Cameroon. We pay the equivalent NGN to a Nigerian bank account you specify via licensed payout partners in Nigeria. CvaPay is not a bank.</p><h4>2. Your account</h4><p>You must be 18+. You are responsible for your password and for entering correct receiver bank name, account number and amount.</p><h4>3. Rates & Fees</h4><p>The rate shown at order creation is locked for that order.</p><h4>4. Payment & Confirmation</h4><p>You must send XAF with your Order Reference as narration, to the exact name shown.</p><h4>5. Prohibited Use</h4><p>No fraud, money laundering, or transfers for illegal activity.</p><h4>6. Liability</h4><p>If you provide wrong receiver details, CvaPay is not liable for loss after payout.</p></div><button class="btn" onclick="closeModal('termsModal')">Close</button></div></div>
-<div class="modal" id="privacyModal"><div class="modal-box"><h3>Privacy Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay, Buea, Cameroon</p><h4>What we collect</h4><p>Your name, phone/email, password (encrypted), order details, receiver name, bank and account number, and payment reference. We do NOT collect your MoMo PIN, Orange Money PIN, or bank password.</p><h4>Why we collect it</h4><p>To create orders, verify payments, pay NGN, prevent fraud, and provide support.</p><h4>How we share</h4><p>We share receiver bank details only with our payout partner to complete your NGN transfer. We do not sell your data.</p></div><button class="btn" onclick="closeModal('privacyModal')">Close</button></div></div>
-<div class="modal" id="refundModal"><div class="modal-box"><h3>Refund Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay</p><h4>1. Before payout</h4><p>If you paid XAF but we have NOT yet paid NGN, you can request a full refund of your XAF to your MTN MoMo or Orange Money number.</p><h4>2. After payout</h4><p>Once NGN has been paid to the receiver's bank, we cannot refund.</p><h4>3. Wrong details</h4><p>If you entered wrong receiver bank/account and NGN was sent to that account, no refund is possible.</p><h4>4. Failed / Delayed payout</h4><p>If payout fails due to bank error or our error, we will retry or refund your full XAF within 24 hours.</p><h4>5. How to request</h4><p>Email support@cvapay.online or WhatsApp +237 681548365 with Order ID, amount, and proof of payment.</p></div><button class="btn" onclick="closeModal('refundModal')">Close</button></div></div>
+<div class="modal" id="termsModal"><div class="modal-box"><h3>Terms of Service</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • <b>Operator:</b> CvaPay, Molyko, Buea, Southwest Region, Cameroon. Contact: support@cvapay.online / +237 681548365</p><h4>1. What CvaPay does</h4><p>CvaPay is a cross-border transfer facilitation service. You send XAF to our verified MTN MoMo (Na Eteh - 681548365) or Orange Money (Solomon Ekene - 689352097) account in Cameroon. We pay the equivalent NGN to a Nigerian bank account you specify via licensed payout partners in Nigeria. CvaPay is not a bank.</p><h4>2. Verification</h4><p>Every payment is verified by CvaPay before NGN payout. Tapping "I Have Sent" without actually sending does NOT trigger payout. False claims may lead to account suspension.</p><h4>3. Receipt</h4><p>After successful NGN payout, you receive an official receipt with Receipt ID. Keep it as proof. Receipt can be verified with CvaPay support.</p><h4>4. Rates</h4><p>The rate shown at order creation is locked for that order.</p><h4>5. Liability</h4><p>If you provide wrong receiver details, CvaPay is not liable for loss after payout.</p></div><button class="btn" onclick="closeModal('termsModal')">Close</button></div></div>
+<div class="modal" id="privacyModal"><div class="modal-box"><h3>Privacy Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay, Buea, Cameroon</p><p>We collect your name, phone/email, order details, receiver bank details. We do NOT collect your MoMo PIN, Orange Money PIN, or bank password. We share receiver details only with payout partner. We do not sell data.</p></div><button class="btn" onclick="closeModal('privacyModal')">Close</button></div></div>
+<div class="modal" id="refundModal"><div class="modal-box"><h3>Refund Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay</p><p><b>Before payout:</b> If you paid XAF but we have NOT yet paid NGN, you can request full refund to your MoMo/Orange number.<br><b>After payout:</b> Once NGN is paid and receipt issued, no refund possible.<br><b>Declined payment:</b> If we decline because payment was not received, no money was taken - just send again correctly.<br><b>Failed payout:</b> Retry or full refund within 24h.<br>Request via support@cvapay.online or WhatsApp +237 681548365 with Order ID / Receipt ID.</p></div><button class="btn" onclick="closeModal('refundModal')">Close</button></div></div>
 <script>
-let RATE=2.50; let currentUser=null; let currentPay={mtnNumber:"681548365",mtnName:"Na Eteh",orangeNumber:"689352097",orangeName:"Solomon Ekene"}; let selectedPay='mtn'; let currentOrderId=null;
+let RATE=2.50; let currentUser=null; let currentPay={mtnNumber:"681548365",mtnName:"Na Eteh",orangeNumber:"689352097",orangeName:"Solomon Ekene"}; let selectedPay='mtn'; let currentOrderId=null; let trackTimer=null; let lastReceipt=null;
 fetch('/rate').then(r=>r.json()).then(d=>{RATE=d.rate;document.getElementById('rateText').innerText=`1 XAF = ${RATE} NGN`;document.getElementById('ratesText').innerText=`1 XAF = ${RATE} NGN`;document.getElementById('ratesExample').innerText=Math.floor(100000*RATE).toLocaleString();calc();});
 function calc(){let v=Number(document.getElementById('amountXAF').value||0);document.getElementById('amountNGN').value=v?Math.floor(v*RATE).toLocaleString():"";}
 document.getElementById('amountXAF').oninput=calc;
@@ -121,8 +156,56 @@ async function notifySent(){
  const btn=document.getElementById('btnSent'); btn.innerText='Sending...'; btn.disabled=true;
  const r=await fetch('/notify-sent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrderId, payMethod: selectedPay==='mtn'?'MTN MoMo - Na Eteh':'Orange Money - Solomon Ekene'})});
  const d=await r.json();
- if(d.success){ document.getElementById('sentMsg').style.display='block'; btn.innerText='✅ Notified — We Are Verifying'; }
+ if(d.success){ document.getElementById('sentMsg').style.display='block'; btn.innerText='✅ Notified — Waiting for Verification'; }
  else { alert(d.error||'Failed'); btn.innerText='I Have Sent — Notify CvaPay'; btn.disabled=false; }
+}
+function startTracking(orderId){
+ document.getElementById('trackBox').style.display='block';
+ document.getElementById('trackId').innerText=orderId;
+ checkOrderNow();
+ if(trackTimer) clearInterval(trackTimer);
+ trackTimer=setInterval(checkOrderNow, 10000);
+}
+function showReceipt(o){
+ lastReceipt=o;
+ document.getElementById('receiptBox').style.display='block';
+ document.getElementById('rcReceiptId').innerText=o.receiptId||'—';
+ document.getElementById('rcOrderId').innerText=o.id;
+ document.getElementById('rcDate').innerText=o.paidAt? new Date(o.paidAt).toLocaleString() : new Date().toLocaleString();
+ document.getElementById('rcSender').innerText=(o.senderName||'')+' ('+(o.senderPhone||'')+')';
+ document.getElementById('rcPayMethod').innerText=o.payMethod||'—';
+ document.getElementById('rcSent').innerText=o.amountXAF.toLocaleString()+' XAF';
+ document.getElementById('rcRate').innerText='1 XAF = '+o.rate+' NGN';
+ document.getElementById('rcReceiver').innerText=o.receiverName||'—';
+ document.getElementById('rcAccount').innerText=(o.receiverAccount||'')+' (Bank '+ (o.receiverBankCode||'') +')';
+ document.getElementById('rcDelivered').innerText=o.amountNGN.toLocaleString()+' NGN';
+ document.getElementById('receiptBox').scrollIntoView({behavior:'smooth'});
+}
+function shareReceipt(){
+ if(!lastReceipt){ alert('No receipt yet'); return; }
+ const o=lastReceipt;
+ const text=`🧾 CvaPay RECEIPT - ${o.receiptId}\n✅ NGN DELIVERED\n\nOrder: ${o.id}\nSender: ${o.senderName}\nSent: ${o.amountXAF.toLocaleString()} XAF\nReceiver: ${o.receiverName}\nAccount: ${o.receiverAccount}\nDelivered: ${o.amountNGN.toLocaleString()} NGN\nRate: 1 XAF = ${o.rate} NGN\nDate: ${o.paidAt? new Date(o.paidAt).toLocaleString():''}\n\nVerify: support@cvapay.online`;
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+async function checkOrderNow(){
+ if(!currentOrderId) return;
+ const r=await fetch('/order/'+currentOrderId); const o=await r.json();
+ if(o.error) return;
+ const s=o.status;
+ let html='';
+ if(s==='waiting_payment') html='✅ Order Created<br>⏳ Waiting for your MoMo / Orange payment...<br>⏳ Waiting for NGN payout...';
+ else if(s==='user_claims_sent') html='✅ Order Created<br>✅ Payment Claimed - Waiting for CvaPay Verification<br>⏳ Waiting for NGN payout...';
+ else if(s==='payment_not_received') html='✅ Order Created<br>❌ <b style="color:#DC2626">Payment NOT Received</b> - Admin checked MoMo/Orange and did not find your payment.<br>⏳ Please send again correctly and tap I Have Sent again.';
+ else if(s==='payout_sent') html='✅ Order Created<br>✅ Payment Verified<br>✅ <b style="color:#059669">NGN PAID! Receiver should check bank now 🎉</b>';
+ document.getElementById('trackSteps').innerHTML=html;
+ const db=document.getElementById('declineBox');
+ if(s==='payment_not_received'){
+   db.style.display='block';
+   db.innerHTML='<b>❌ Declined by CvaPay</b><br>'+(o.declineReason||'Payment not received.')+'<br><br><b>What to do:</b> Send the exact amount to the exact name/number with your Reference, then tap I Have Sent again.';
+   const btn=document.getElementById('btnSent'); btn.disabled=false; btn.innerText='I Have Sent — Try Again';
+   document.getElementById('sentMsg').style.display='none';
+ } else { db.style.display='none'; }
+ if(s==='payout_sent'){ clearInterval(trackTimer); showReceipt(o); }
 }
 function setLoggedIn(user){
  currentUser=user; localStorage.setItem('cvapay_user', JSON.stringify(user));
@@ -156,6 +239,7 @@ async function createOrder(){
  const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json();
  if(!d.success){alert(d.error);return;}
  currentOrderId=d.order.id;
+ document.getElementById('receiptBox').style.display='none';
  document.getElementById('orderSuccess').style.display='block';
  document.getElementById('orderSuccess').innerHTML=`<b>✅ Order ${d.order.id} created</b><br>You send <b>${d.order.amountXAF.toLocaleString()} XAF</b> • Receiver gets <b>${d.order.amountNGN.toLocaleString()} NGN</b>`;
  document.getElementById('payBox').style.display='block';
@@ -167,6 +251,7 @@ async function createOrder(){
  document.getElementById('payAmount').innerText=d.order.amountXAF.toLocaleString()+' XAF';
  document.getElementById('payRef').innerText=d.order.id;
  switchPay('mtn');
+ startTracking(d.order.id);
 }
 calc();
 </script></body></html>
