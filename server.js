@@ -56,6 +56,28 @@ app.get('/rate', async (req,res)=>{
   res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel-official-x1.053"});
 });
 
+// ===== FIX FOR GOOGLE: Serve sitemap.xml + robots.txt =====
+// Works whether files are in root OR in public/ folder
+app.get('/sitemap.xml', (req,res)=>{
+  res.type('application/xml');
+  const rootFile = path.join(__dirname, 'sitemap.xml');
+  const publicFile = path.join(__dirname, 'public', 'sitemap.xml');
+  const fs = require('fs');
+  if(fs.existsSync(publicFile)) return res.sendFile(publicFile);
+  if(fs.existsSync(rootFile)) return res.sendFile(rootFile);
+  // Fallback: generate live sitemap if file missing
+  return res.send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://cvapay.online/</loc><lastmod>2026-12-20</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>`);
+});
+app.get('/robots.txt', (req,res)=>{
+  res.type('text/plain');
+  const fs = require('fs');
+  const publicFile = path.join(__dirname, 'public', 'robots.txt');
+  const rootFile = path.join(__dirname, 'robots.txt');
+  if(fs.existsSync(publicFile)) return res.sendFile(publicFile);
+  if(fs.existsSync(rootFile)) return res.sendFile(rootFile);
+  return res.send(`User-agent: *\nAllow: /\n\nSitemap: https://cvapay.online/sitemap.xml`);
+});
+
 app.post('/auth/signup', (req,res)=>{
   const name = (req.body.name||"").trim();
   const phoneEmail = (req.body.phoneEmail||"").trim().toLowerCase();
