@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay Admin</title>
-<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.declined{background:#FECACA;color:#991B1B}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px;margin-top:6px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}.alert-box{display:none;background:#DC2626;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-align:center;margin:12px 0;animation:blink 1s infinite}@keyframes blink{50%{opacity:.6}}.warn{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;font-size:13px;margin:8px 0}</style></head><body>
-<h1>CvaPay Admin - SAFE MODE</h1><p><b>RULE: NEVER pay without 2 checks:</b><br>1. Check MoMo/Orange balance for XAF<br>2. Tap Verify Account - Bank must show same name as customer typed</p>
+<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.declined{background:#FECACA;color:#991B1B}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px;margin-top:6px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}.alert-box{display:none;background:#DC2626;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-align:center;margin:12px 0;animation:blink 1s infinite}@keyframes blink{50%{opacity:.6}}</style></head><body>
+<h1>CvaPay Admin Dashboard</h1><p>Verify on MoMo/Orange BEFORE paying. Decline if money not received. Receipt auto-generated on payout.</p>
 <div class="alert-box" id="urgentBox">⚠️ NEW PAYMENT CLAIMED - CHECK MoMo NOW!</div>
 <label>Admin Key</label><input id="key" value="cvapay123" type="password"><button class="btn" onclick="load()">Load Orders</button>
 <button class="btn" style="background:#059669" onclick="enableSound()">🔔 Enable Sound Alerts</button>
@@ -25,35 +25,44 @@ async function load(){
    <b>Receipt:</b> ${o.receiptId||'-'}<br>
    <b>From:</b> ${o.senderName} (${o.senderPhone})<br>
    <b>Sends:</b> ${o.amountXAF.toLocaleString()} XAF via ${o.payMethod||'-'}<br>
-   <b>To:</b> ${o.receiverName} - ${o.receiverAccount} [${o.receiverBankName||''} ${o.receiverBankCode}] gets <b>${o.amountNGN.toLocaleString()} NGN</b><br>
-   ${o.verified? '<div style="background:#ECFDF5;padding:8px;border-radius:8px;margin:8px 0;font-size:13px">✅ Bank Verified Name: <b>'+o.verifiedName+'</b> | Customer typed: '+o.receiverName+'</div>' : '<div class="warn">⚠️ NOT YET VERIFIED - Tap Verify Account before paying!</div>'}
-   ${o.declineReason? '<div style="background:#FEF2F2;padding:8px;border-radius:8px;margin:8px 0;font-size:13px">Decline: '+o.declineReason+'</div>':''}
+   <b>To:</b> ${o.receiverName} - ${o.receiverAccount} (Bank ${o.receiverBankCode}) gets <b>${o.amountNGN.toLocaleString()} NGN</b><br>
+   ${o.declineReason? '<div style="background:#FEF2F2;padding:8px;border-radius:8px;margin:8px 0;font-size:13px">Decline reason: '+o.declineReason+'</div>':''}
    <small>${new Date(o.createdAt).toLocaleString()} ${o.sentAt? '• Claims sent: '+new Date(o.sentAt).toLocaleString():''} ${o.paidAt? '• Paid: '+new Date(o.paidAt).toLocaleString():''}</small><br><br>
-   <button class="btn" style="background:#0B5CFF" onclick="verifyAccount('${o.id}')">🔍 Verify Account Name (Flutterwave)</button><br>
+   <button class="btn" style="background:#0B5CFF" onclick="verifyAccount('${o.id}','${o.receiverAccount}','${o.receiverBankCode}')">🔍 Verify Account Name (Flutterwave)</button>
+   <button class="btn" style="background:#F59E0B" onclick="manualVerify('${o.id}')">✋ I Verified Manually in Bank App</button>
    <button class="btn" style="background:#059669" onclick="confirmPay('${o.id}')">✅ Confirm & Pay NGN + Issue Receipt</button>
    <button class="btn" style="background:#DC2626" onclick="declinePay('${o.id}')">❌ Decline - Not Received</button>
+   <div id="verify-${o.id}" style="font-size:13px;margin-top:6px;color:#059669;font-weight:700">${o.verifiedManually? '✅ Manually Verified: '+o.verifiedName : o.verifiedViaFlutterwave? '✅ Verified via Flutterwave: '+o.verifiedName : ''}</div>
   </div>`).join('');
 }
-async function verifyAccount(id){
+async function verifyAccount(id, account, bankCode){
  const key=document.getElementById('key').value;
- const r=await fetch('/admin-verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key})});
+ const r=await fetch('/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, account_number:account, account_bank:bankCode, adminKey:key})});
  const d=await r.json();
- if(d.success){ alert('Bank says account name is:\n\n'+d.verifiedName+'\n\nCustomer typed: '+d.customerName+'\n\n'+(d.match?'✅ MATCH - Safe to pay after checking MoMo':'⚠️ NAME DOES NOT MATCH - DO NOT PAY! Ask customer to correct name.')); }
- else { alert('❌ '+(d.error||'')+'\n'+JSON.stringify(d.details||'')); }
+ if(d.success){ document.getElementById('verify-'+id).innerText='✅ Verified: '+d.account_name; alert('✅ Verified: '+d.account_name); }
+ else { alert('❌ Verify failed: '+JSON.stringify(d)+'\n\nIf key is invalid, use Manual Verify button instead.'); }
  load();
+}
+async function manualVerify(id){
+ const key=document.getElementById('key').value;
+ const name = prompt('What name did you see in OPay / Bank App for this account? Type it exactly:');
+ if(!name) return;
+ if(!confirm('Did you CHECK this name in bank app / OPay yourself? You are responsible if wrong.')) return;
+ const r=await fetch('/admin-manual-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key, verifiedName:name})});
+ const d=await r.json(); alert(d.success? '✅ Manual Verify saved: '+name : '❌ '+(d.error||'')); load();
 }
 async function confirmPay(id){
  const key=document.getElementById('key').value;
- if(!confirm('DID YOU CHECK BOTH?\n1. MoMo/Orange received XAF?\n2. Verify Account shows matching name?\n\nIf YES, confirm payout.')) return;
+ if(!confirm('Did you RECEIVE '+id+' XAF on MoMo/Orange? Check balance first! Confirm payout + Receipt?')) return;
  const r=await fetch('/admin-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key})});
- const d=await r.json(); alert(d.success? '✅ Payout sent! Receipt '+d.order.receiptId+' issued.' : '❌ BLOCKED: '+(d.error||JSON.stringify(d))); load();
+ const d=await r.json(); alert(d.success? '✅ Payout sent! Receipt '+d.order.receiptId+' issued to customer.' : '❌ '+(d.error||JSON.stringify(d))); load();
 }
 async function declinePay(id){
  const key=document.getElementById('key').value;
  const reason = prompt('Why decline? Customer will see this:', 'Payment not received on MoMo / Orange Money. Please check and send again with correct Reference.');
  if(reason===null) return;
  const r=await fetch('/admin-decline',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key, reason})});
- const d=await r.json(); alert(d.success? '❌ Declined - Customer notified' : '❌ '+(d.error||'')); load();
+ const d=await r.json(); alert(d.success? '❌ Declined - Customer notified on their page' : '❌ '+(d.error||'')); load();
 }
 load(); setInterval(load,10000);
 </script></body></html>
