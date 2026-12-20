@@ -1,13 +1,13 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CvaPay Admin</title>
-<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}.alert-box{display:none;background:#DC2626;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-align:center;margin:12px 0;animation:blink 1s infinite}@keyframes blink{50%{opacity:.6}}</style></head><body>
-<h1>CvaPay Admin Dashboard</h1><p>Keep this page open - it will BEEP when a user taps "I Have Sent"</p>
+<style>*{box-sizing:border-box;font-family:Inter,Arial}body{margin:0;background:#F6F7F9;padding:20px}h1{font-size:22px}.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;margin:12px 0}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.waiting{background:#FEF3C7}.sent{background:#FDE68A;color:#92400E}.paid{background:#D1FAE5}.declined{background:#FECACA;color:#991B1B}.btn{padding:10px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;background:#0B2A5B;color:#fff;margin-right:8px;margin-top:6px}input{padding:12px;border:1px solid #D1D5DB;border-radius:10px;width:100%;margin:8px 0}.alert-box{display:none;background:#DC2626;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-align:center;margin:12px 0;animation:blink 1s infinite}@keyframes blink{50%{opacity:.6}}</style></head><body>
+<h1>CvaPay Admin Dashboard</h1><p>Verify on MoMo/Orange BEFORE paying. Decline if money not received. Receipt auto-generated on payout.</p>
 <div class="alert-box" id="urgentBox">⚠️ NEW PAYMENT CLAIMED - CHECK MoMo NOW!</div>
 <label>Admin Key</label><input id="key" value="cvapay123" type="password"><button class="btn" onclick="load()">Load Orders</button>
 <button class="btn" style="background:#059669" onclick="enableSound()">🔔 Enable Sound Alerts</button>
 <div id="list">Tap Enable Sound, then Load</div>
 <script>
-let lastCount=0; let soundOn=false; let lastIds="";
-function enableSound(){ soundOn=true; alert('🔔 Sound ON - Keep this page open. It will beep on new order.'); }
+let soundOn=false; let lastIds="";
+function enableSound(){ soundOn=true; alert('🔔 Sound ON - Keep this page open.'); }
 function beep(){ if(!soundOn) return; try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); o.connect(ctx.destination); o.frequency.value=880; o.start(); setTimeout(()=>o.stop(),600); }catch(e){} if(navigator.vibrate) navigator.vibrate([300,100,300]); }
 async function load(){
  const key=document.getElementById('key').value;
@@ -21,19 +21,29 @@ async function load(){
  lastIds=ids;
  document.getElementById('list').innerHTML = orders.map(o=>`
   <div class="card">
-   <b>${o.id}</b> <span class="badge ${o.status==='waiting_payment'?'waiting':o.status==='user_claims_sent'?'sent':'paid'}">${o.status.toUpperCase()}</span><br>
+   <b>${o.id}</b> <span class="badge ${o.status==='waiting_payment'?'waiting':o.status==='user_claims_sent'?'sent':o.status==='payment_not_received'?'declined':'paid'}">${o.status.toUpperCase()}</span><br>
+   <b>Receipt:</b> ${o.receiptId||'-'}<br>
    <b>From:</b> ${o.senderName} (${o.senderPhone})<br>
    <b>Sends:</b> ${o.amountXAF.toLocaleString()} XAF via ${o.payMethod||'-'}<br>
    <b>To:</b> ${o.receiverName} - ${o.receiverAccount} (Bank ${o.receiverBankCode}) gets <b>${o.amountNGN.toLocaleString()} NGN</b><br>
-   <small>${new Date(o.createdAt).toLocaleString()} ${o.sentAt? '• Claims sent: '+new Date(o.sentAt).toLocaleString():''}</small><br><br>
-   <button class="btn" onclick="confirmPay('${o.id}')">✅ Confirm & Pay NGN via Flutterwave</button>
+   ${o.declineReason? '<div style="background:#FEF2F2;padding:8px;border-radius:8px;margin:8px 0;font-size:13px">Decline reason: '+o.declineReason+'</div>':''}
+   <small>${new Date(o.createdAt).toLocaleString()} ${o.sentAt? '• Claims sent: '+new Date(o.sentAt).toLocaleString():''} ${o.paidAt? '• Paid: '+new Date(o.paidAt).toLocaleString():''}</small><br><br>
+   <button class="btn" style="background:#059669" onclick="confirmPay('${o.id}')">✅ Confirm & Pay NGN + Issue Receipt</button>
+   <button class="btn" style="background:#DC2626" onclick="declinePay('${o.id}')">❌ Decline - Not Received</button>
   </div>`).join('');
 }
 async function confirmPay(id){
  const key=document.getElementById('key').value;
- if(!confirm('Did you receive '+id+' XAF on MoMo/Orange? Confirm payout?')) return;
+ if(!confirm('Did you RECEIVE '+id+' XAF on MoMo/Orange? Check balance first! Confirm payout + Receipt?')) return;
  const r=await fetch('/admin-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key})});
- const d=await r.json(); alert(d.success? '✅ Payout sent!' : '❌ '+(d.error||JSON.stringify(d))); load();
+ const d=await r.json(); alert(d.success? '✅ Payout sent! Receipt '+d.order.receiptId+' issued to customer.' : '❌ '+(d.error||JSON.stringify(d))); load();
+}
+async function declinePay(id){
+ const key=document.getElementById('key').value;
+ const reason = prompt('Why decline? Customer will see this:', 'Payment not received on MoMo / Orange Money. Please check and send again with correct Reference.');
+ if(reason===null) return;
+ const r=await fetch('/admin-decline',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key, reason})});
+ const d=await r.json(); alert(d.success? '❌ Declined - Customer notified on their page' : '❌ '+(d.error||'')); load();
 }
 load(); setInterval(load,10000);
 </script></body></html>
