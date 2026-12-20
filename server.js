@@ -15,9 +15,7 @@ const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== LIVE RATE - PARALLEL MARKET via CoinGecko (NOT Binance) =====
-// Binance delisted NGN in 2024, so Binance gives wrong official rate.
-// CoinGecko USDT/NGN = real P2P parallel rate ~1498, same as Grey uses.
+// ===== LIVE RATE - PARALLEL MARKET via CoinGecko =====
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let lastFetchAttempt = 0;
@@ -27,17 +25,12 @@ async function fetchLiveRate(){
   if(now - lastFetchAttempt < 3600000 && liveRateUpdatedAt) return liveRate;
   lastFetchAttempt = now;
   try{
-    // 1. XAF -> USD (XAF is pegged, stable)
     const xafRes = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
     const xafToUsd = xafRes.data?.rates?.USD;
-
-    // 2. USDT -> NGN PARALLEL via CoinGecko (free, no key)
     const cgRes = await axios.get('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=ngn', {timeout: 8000});
     const usdtToNgn = cgRes.data?.tether?.ngn;
-
     if(xafToUsd && usdtToNgn){
       const marketRate = xafToUsd * usdtToNgn;
-      // CoinGecko is slightly high vs Grey cash rate, 0.92 correction matches Grey
       const corrected = marketRate * 0.92;
       liveRate = parseFloat((corrected - MARGIN_NGN).toFixed(4));
       liveRateUpdatedAt = new Date().toISOString();
@@ -48,7 +41,6 @@ async function fetchLiveRate(){
     try{
       const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
       const official = r.data?.rates?.NGN;
-      // Official + 7.8% P2P premium = approx parallel
       if(official) liveRate = parseFloat((official * 1.078 - MARGIN_NGN).toFixed(4));
     }catch(e2){}
   }
@@ -134,7 +126,7 @@ app.post('/verify-account', async (req,res)=>{
     const name = r.data?.data?.account_name || "Unknown";
     if(order){ order.verifiedViaFlutterwave=true; order.verifiedName=name; }
     console.log(`[VERIFY ACCOUNT ✅] ${account_number} = ${name}`);
-    res.json({success:true, account_name:name, data:[STRIPPED]
+    res.json({success:true, account_name:name, data:r.data.data});
   }catch(e){
     console.log(`[VERIFY ACCOUNT FAILED]`, e.response?.data||e.message);
     res.status(500).json({success:false, error:"Verify failed", details:e.response?.data||e.message});
