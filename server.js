@@ -8,15 +8,15 @@ app.use(cors()); app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
-const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.50");
+const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.26");
 const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0");
 const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== LIVE RATE - Official x 1.053 P2P Premium = Grey Rate =====
-// Official: 2.2084, Grey: 2.325, 2.325 / 2.2084 = 1.053
+// ===== LIVE RATE - CBN OFFICIAL RATE ONLY =====
+// No premium, no Grey. 1 XAF = Official CBN rate directly.
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let lastFetchAttempt = 0;
@@ -29,10 +29,9 @@ async function fetchLiveRate(){
     const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
     const official = r.data?.rates?.NGN;
     if(official && official > 0){
-      const parallel = official * 1.053;
-      liveRate = parseFloat((parallel - MARGIN_NGN).toFixed(4));
+      liveRate = parseFloat((official - MARGIN_NGN).toFixed(4));
       liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅] Official: ${official} | x1.053 Parallel: ${parallel} | Customer: ${liveRate}`);
+      console.log(`[LIVE RATE ✅ CBN OFFICIAL] Official: ${official} | Customer: ${liveRate}`);
     }
   }catch(e){
     console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
@@ -53,10 +52,9 @@ app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
 app.get('/rate', async (req,res)=>{
   const rate = await getCurrentRate();
-  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel-official-x1.053"});
+  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official"});
 });
 
-// ===== FIX FOR GOOGLE: Serve sitemap.xml + robots.txt =====
 app.get('/sitemap.xml', (req,res)=>{
   res.type('application/xml');
   const rootFile = path.join(__dirname, 'sitemap.xml');
@@ -139,7 +137,7 @@ app.post('/verify-account', async (req,res)=>{
     const name = r.data?.data?.account_name || "Unknown";
     if(order){ order.verifiedViaFlutterwave=true; order.verifiedName=name; }
     console.log(`[VERIFY ACCOUNT ✅] ${account_number} = ${name}`);
-    res.json({success:true, account_name:name, data:r.data.data});
+    res.json({success:true, account_name:name, data:[STRIPPED]
   }catch(e){
     console.log(`[VERIFY ACCOUNT FAILED]`, e.response?.data||e.message);
     res.status(500).json({success:false, error:"Verify failed", details:e.response?.data||e.message});
