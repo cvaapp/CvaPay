@@ -15,9 +15,9 @@ const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== LIVE RATE - PARALLEL MARKET (Same as Grey/LemFi) =====
-// Official CBN rate is 2.20 - nobody uses it. Grey uses parallel rate ~2.32
-// Formula: XAF -> USD (official, stable) x USDT/NGN (parallel from Binance) x 0.92 correction = Grey rate
+// ===== LIVE RATE - PARALLEL MARKET via CoinGecko (NOT Binance) =====
+// Binance delisted NGN in 2024, so Binance gives wrong official rate.
+// CoinGecko USDT/NGN = real P2P parallel rate ~1498, same as Grey uses.
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let lastFetchAttempt = 0;
@@ -27,27 +27,29 @@ async function fetchLiveRate(){
   if(now - lastFetchAttempt < 3600000 && liveRateUpdatedAt) return liveRate;
   lastFetchAttempt = now;
   try{
-    // 1. Get XAF -> USD (XAF is pegged, very stable)
+    // 1. XAF -> USD (XAF is pegged, stable)
     const xafRes = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
     const xafToUsd = xafRes.data?.rates?.USD;
 
-    // 2. Get USD -> NGN PARALLEL rate via USDT (same as Grey/LemFi use)
-    const usdtRes = await axios.get('https://api.binance.com/api/v3/ticker/price?symbol=USDTNGN', {timeout: 8000});
-    const usdToNgnParallel = parseFloat(usdtRes.data?.price);
+    // 2. USDT -> NGN PARALLEL via CoinGecko (free, no key)
+    const cgRes = await axios.get('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=ngn', {timeout: 8000});
+    const usdtToNgn = cgRes.data?.tether?.ngn;
 
-    if(xafToUsd && usdToNgnParallel){
-      const marketRate = xafToUsd * usdToNgnParallel;
+    if(xafToUsd && usdtToNgn){
+      const marketRate = xafToUsd * usdtToNgn;
+      // CoinGecko is slightly high vs Grey cash rate, 0.92 correction matches Grey
       const corrected = marketRate * 0.92;
       liveRate = parseFloat((corrected - MARGIN_NGN).toFixed(4));
       liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅ PARALLEL] XAF->USD: ${xafToUsd} | USDT/NGN: ${usdToNgnParallel} | Customer Rate: ${liveRate}`);
+      console.log(`[LIVE RATE ✅ PARALLEL CoinGecko] XAF->USD: ${xafToUsd} | USDT/NGN: ${usdtToNgn} | Customer Rate: ${liveRate}`);
     }
   }catch(e){
     console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
     try{
       const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
       const official = r.data?.rates?.NGN;
-      if(official) liveRate = parseFloat((official * 1.05 - MARGIN_NGN).toFixed(4));
+      // Official + 7.8% P2P premium = approx parallel
+      if(official) liveRate = parseFloat((official * 1.078 - MARGIN_NGN).toFixed(4));
     }catch(e2){}
   }
   return liveRate;
@@ -66,7 +68,7 @@ app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
 app.get('/rate', async (req,res)=>{
   const rate = await getCurrentRate();
-  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel"});
+  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel-coingecko"});
 });
 
 app.post('/auth/signup', (req,res)=>{
