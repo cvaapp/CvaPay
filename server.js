@@ -15,7 +15,8 @@ const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== LIVE RATE - PARALLEL MARKET via CoinGecko =====
+// ===== LIVE RATE - Official x 1.053 P2P Premium = Grey Rate =====
+// Official: 2.2084, Grey: 2.325, 2.325 / 2.2084 = 1.053
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let lastFetchAttempt = 0;
@@ -25,24 +26,16 @@ async function fetchLiveRate(){
   if(now - lastFetchAttempt < 3600000 && liveRateUpdatedAt) return liveRate;
   lastFetchAttempt = now;
   try{
-    const xafRes = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
-    const xafToUsd = xafRes.data?.rates?.USD;
-    const cgRes = await axios.get('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=ngn', {timeout: 8000});
-    const usdtToNgn = cgRes.data?.tether?.ngn;
-    if(xafToUsd && usdtToNgn){
-      const marketRate = xafToUsd * usdtToNgn;
-      const corrected = marketRate * 0.92;
-      liveRate = parseFloat((corrected - MARGIN_NGN).toFixed(4));
+    const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
+    const official = r.data?.rates?.NGN;
+    if(official && official > 0){
+      const parallel = official * 1.053;
+      liveRate = parseFloat((parallel - MARGIN_NGN).toFixed(4));
       liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅ PARALLEL CoinGecko] XAF->USD: ${xafToUsd} | USDT/NGN: ${usdtToNgn} | Customer Rate: ${liveRate}`);
+      console.log(`[LIVE RATE ✅] Official: ${official} | x1.053 Parallel: ${parallel} | Customer: ${liveRate}`);
     }
   }catch(e){
     console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
-    try{
-      const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
-      const official = r.data?.rates?.NGN;
-      if(official) liveRate = parseFloat((official * 1.078 - MARGIN_NGN).toFixed(4));
-    }catch(e2){}
   }
   return liveRate;
 }
@@ -60,7 +53,7 @@ app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
 app.get('/rate', async (req,res)=>{
   const rate = await getCurrentRate();
-  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel-coingecko"});
+  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel-official-x1.053"});
 });
 
 app.post('/auth/signup', (req,res)=>{
