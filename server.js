@@ -178,4 +178,4 @@ app.get('/order/:id', (req,res)=>{
   res.json({id:o.id, receiptId:o.receiptId||"", status:o.status, declineReason:o.declineReason||"", amountXAF:o.amountXAF, amountNGN:o.amountNGN, rate:o.rate, receiverName:o.receiverName, receiverAccount:o.receiverAccount, receiverBankCode:o.receiverBankCode, senderName:o.senderName, senderPhone:o.senderPhone, payMethod:o.payMethod||'', createdAt:o.createdAt, sentAt:o.sentAt||null, paidAt:o.paidAt||null});
 });
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`));
+app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`)); 
