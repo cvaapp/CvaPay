@@ -1,5 +1,20 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CvaPay — Send XAF to NGN</title>
+<title>CvaPay — Send XAF to NGN in 3-5 Mins | Cameroon to Nigeria</title>
+<meta name="description" content="Send XAF to NGN in 3-5 minutes with CvaPay. Send Central African Francs from Cameroon to any Nigerian bank account. Live rate, instant receipt. Fast. Fair. Transparent.">
+<meta name="keywords" content="CvaPay, send XAF to NGN, Cameroon to Nigeria money transfer, XAF to Naira, send money Cameroon to Nigeria, cvapay.online">
+<meta name="author" content="CvaPay">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://cvapay.online/">
+<meta property="og:title" content="CvaPay — Send XAF to NGN in 3-5 Mins">
+<meta property="og:description" content="Send XAF to NGN in 3-5 minutes. Live rate, instant receipt. Fast. Fair. Transparent.">
+<meta property="og:url" content="https://cvapay.online/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CvaPay — Send XAF to NGN">
+<meta name="twitter:description" content="Send XAF to NGN in 3-5 minutes. Live rate, instant receipt.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FinancialService","name":"CvaPay","url":"https://cvapay.online/","description":"Send XAF to NGN in 3-5 minutes. Send Central African Francs from Cameroon to any Nigerian bank account.","telephone":"+237681548365","email":"support@cvapay.online","address":{"@type":"PostalAddress","addressLocality":"Buea","addressRegion":"Southwest Region","addressCountry":"CM"},"openingHours":"Mo-Sa 08:00-20:00","priceRange":"$$"}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:Inter,sans-serif}body{margin:0;background:#F6F7F9;color:#111827}
@@ -60,9 +75,9 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <div class="tabs"><div class="tab active" id="tabSend" onclick="showTab('send')">Send Money</div><div class="tab" id="tabAuth" onclick="showTab('auth')">Sign In / Signup</div></div>
 <div id="panel-send">
 <label>You send (XAF)</label><input id="amountXAF" type="number" value="100000">
-<div class="rate-box"><div><div style="font-size:12px;color:#4B5563"> Live Rate • <span id="rateUpdated">Loading...</span></div><b id="rateText" style="font-size:19px">Loading live rate...</b></div><span style="font-size:11px;background:#059669;color:#fff;padding:4px 8px;border-radius:999px;font-weight:700">LIVE</span></div>
+<div class="rate-box"><div><div style="font-size:12px;color:#4B5563">🟢 Live Rate • <span id="rateUpdated">Loading...</span></div><b id="rateText" style="font-size:19px">Loading live rate...</b></div><span style="font-size:11px;background:#059669;color:#fff;padding:4px 8px;border-radius:999px;font-weight:700">LIVE</span></div>
 <label>Receiver gets (NGN)</label><input id="amountNGN" readonly style="background:#F9FAFB;font-weight:700">
-<label>Receiver Full Name</label><input id="receiverName" placeholder="As on bank account" autocomplete="on">
+<label>Receiver Full Name</label><input id="receiverName" placeholder="As on bank account" autocomplete="off">
 <label>Receiver Bank</label><select id="receiverBankCode">
 <option value="">-- Select Receiver Bank --</option>
 <option value="044">Access Bank - 044</option>
@@ -182,7 +197,7 @@ async function loadLiveRate(){
       document.getElementById('ratesExample').innerText=Math.floor(100000*RATE).toLocaleString();
       const t = d.updatedAt ? new Date(d.updatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'just now';
       document.getElementById('rateUpdated').innerText='Updated ' + t;
-      document.getElementById('ratesUpdated').innerText='Updated ' + t + ' • Live market rate, 0 fees for now';
+      document.getElementById('ratesUpdated').innerText='Updated ' + t + ' • Live market rate';
       calc();
     }
   }catch(e){ document.getElementById('rateText').innerText='Rate loading... retrying'; }
