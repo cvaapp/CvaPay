@@ -46,10 +46,10 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <span id="navLoggedIn" class="user-chip"><span class="avatar" id="avatarLetter">U</span><span id="navUserName">User</span><a onclick="doLogout()" style="color:#DC2626;cursor:pointer">Logout</a></span>
 </div></div></div>
 <div class="hero"><div>
-<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🇳🇬 Payout via licensed partners in Nigeria</span><span class="pill">🧾 Instant Receipt</span><span class="pill">⚡ Avg. payout 3–5 mins</span></div>
+<div class="trust-row"><span class="pill">🏛️ Registered in Cameroon</span><span class="pill">🇳🇬 Payout via licensed partners in Nigeria</span><span class="pill">🧾 Instant Receipt</span><span class="pill">🛡️ Account Verified Before Payout</span></div>
 <h1>Send XAF to NGN.<br><span style="color:#0B5CFF">Fast. Fair. Transparent.</span></h1>
-<p class="sub">Send Central African Francs to any Nigerian bank account. See exact rate before you pay. Get instant receipt as proof.</p>
-<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Pay to our verified MTN MoMo or Orange Money account using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN + Receipt</b><p>We verify, pay NGN, and you get a receipt as proof.</p></div></div>
+<p class="sub">Send Central African Francs to any Nigerian bank account. We verify the receiver's account name before paying. Get instant receipt as proof.</p>
+<div class="steps"><div class="step"><b>1. Create order</b><p>Enter amount and receiver bank details.</p></div><div class="step"><b>2. Send XAF to CvaPay</b><p>Pay to our verified MTN MoMo or Orange Money account using your order reference.</p></div><div class="step"><b>3. Receiver gets NGN + Receipt</b><p>We verify both sides, pay NGN, and you get a receipt as proof.</p></div></div>
 <p style="font-size:13px;color:#4B5563">Support: +237 681548365 • support@cvapay.online • Mon–Sat 8am–8pm WAT<br>Operated by CvaPay • Molyko, Buea, Southwest Region, Cameroon</p>
 </div>
 <div class="card">
@@ -60,15 +60,70 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <div class="rate-box"><div><div style="font-size:12px;color:#4B5563">CvaPay Rate • Updated today</div><b id="rateText" style="font-size:19px">1 XAF = 2.50 NGN</b></div></div>
 <label>Receiver gets (NGN)</label><input id="amountNGN" readonly style="background:#F9FAFB;font-weight:700">
 <label>Receiver Full Name</label><input id="receiverName" placeholder="As on bank account" autocomplete="off">
-<label>Receiver Bank</label><select id="receiverBankCode">
+<label>Receiver Bank — 50 Banks (CBN / NIBSS Verified)</label><select id="receiverBankCode">
 <option value="">-- Select Receiver Bank --</option>
-<option value="044">Access Bank - 044</option><option value="058">GTBank - GTCO - 058</option><option value="011">First Bank of Nigeria - 011</option><option value="033">UBA - United Bank for Africa - 033</option><option value="057">Zenith Bank - 057</option><option value="070">Fidelity Bank - 070</option><option value="032">Union Bank - 032</option><option value="221">Stanbic IBTC Bank - 221</option><option value="232">Sterling Bank - 232</option><option value="035">Wema Bank - 035</option><option value="076">Polaris Bank - 076</option><option value="082">Keystone Bank - 082</option><option value="215">Unity Bank - 215</option><option value="030">Heritage Bank - 030</option><option value="301">Jaiz Bank - 301</option><option value="001">Globus Bank - 001</option><option value="101">Providus Bank - 101</option><option value="068">SunTrust Bank - 068</option><option value="025">Titan Trust Bank - 025</option><option value="502">Parallex Bank - 502</option><option value="222">PremiumTrust Bank - 222</option><option value="019">Signature Bank - 019</option><option value="403">Optimus Bank - 403</option><option value="505">Taj Bank - 505</option><option value="110">Lotus Bank - 110</option><option value="901">OPay - 901</option><option value="999">PalmPay - 999</option><option value="100">Moniepoint MFB - 100</option><option value="090">Kuda MFB - 090</option><option value="305">Carbon / OneFi - 305</option><option value="304">FairMoney MFB - 304</option><option value="214">FCMB - First City Monument Bank - 214</option><option value="006">Citibank Nigeria - 006</option><option value="023">Ecobank Nigeria - 023</option><option value="026">Standard Chartered Bank - 026</option><option value="008">Coronation Merchant Bank - 008</option><option value="513">NPF Microfinance Bank - 513</option><option value="401">ASO Savings - 401</option><option value="318">Paystack-Titan / T2 - 318</option>
+<optgroup label="COMMERCIAL BANKS - 3-digit CBN Code">
+<option value="044">Access Bank - 044</option>
+<option value="023">Citibank Nigeria - 023</option>
+<option value="050">Ecobank Nigeria - 050</option>
+<option value="070">Fidelity Bank - 070</option>
+<option value="011">First Bank of Nigeria - 011</option>
+<option value="214">First City Monument Bank (FCMB) - 214</option>
+<option value="058">GTBank - GTCO - 058</option>
+<option value="103">Globus Bank - 103</option>
+<option value="301">Jaiz Bank - 301</option>
+<option value="082">Keystone Bank - 082</option>
+<option value="303">Lotus Bank - 303</option>
+<option value="107">Optimus Bank - 107</option>
+<option value="104">Parallex Bank - 104</option>
+<option value="076">Polaris Bank - 076</option>
+<option value="105">PremiumTrust Bank - 105</option>
+<option value="101">Providus Bank - 101</option>
+<option value="061">Signature Bank - 061</option>
+<option value="068">Standard Chartered Bank - 068</option>
+<option value="221">Stanbic IBTC Bank - 221</option>
+<option value="232">Sterling Bank - 232</option>
+<option value="100">SunTrust Bank - 100</option>
+<option value="302">Taj Bank - 302</option>
+<option value="102">Titan Trust Bank - 102</option>
+<option value="032">Union Bank - 032</option>
+<option value="033">UBA - United Bank for Africa - 033</option>
+<option value="215">Unity Bank - 215</option>
+<option value="035">Wema Bank - 035</option>
+<option value="057">Zenith Bank - 057</option>
+</optgroup>
+<optgroup label="MERCHANT & MORTGAGE BANKS">
+<option value="559">Coronation Merchant Bank - 559</option>
+<option value="501">FSDH Merchant Bank - 501</option>
+<option value="502">Rand Merchant Bank - 502</option>
+<option value="401">ASO Savings - 401</option>
+<option value="812">Gateway Mortgage Bank - 812</option>
+<option value="801">Abbey Mortgage Bank - 801</option>
+</optgroup>
+<optgroup label="DIGITAL BANKS / FINTECHS / MFBs - NIP Code (Flutterwave / Paystack)">
+<option value="999992">OPay - 999992</option>
+<option value="999991">PalmPay - 999991</option>
+<option value="50515">Moniepoint MFB - 50515</option>
+<option value="50211">Kuda MFB - 50211</option>
+<option value="565">Carbon - 565</option>
+<option value="566">VFD Microfinance Bank - 566</option>
+<option value="100002">Paga - 100002</option>
+<option value="50126">Eyowo - 50126</option>
+<option value="100022">GoMoney - 100022</option>
+<option value="125">Rubies Bank - 125</option>
+<option value="513">NPF Microfinance Bank - 513</option>
+<option value="304">FairMoney MFB - 304</option>
+<option value="311">Parkway - ReadyCash - 311</option>
+<option value="120001">9mobile 9Payment Service Bank - 120001</option>
+<option value="120002">Hope PSB - 120002</option>
+<option value="120004">Airtel SmartCash PSB - 120004</option>
+</optgroup>
 </select>
 <label>Account Number</label><input id="receiverAccount" placeholder="10-digit account number" maxlength="10" autocomplete="off">
 <label>Your Name</label><input id="senderName" placeholder="Your full name" autocomplete="off">
 <label>Your Phone</label><input id="senderPhone" placeholder="e.g. 681548365" autocomplete="off">
 <button class="btn" onclick="createOrder()">Continue → Create Order</button>
-<div class="small">By continuing you agree to <a onclick="openModal('termsModal')" style="color:#0B5CFF;cursor:pointer">Terms</a> & <a onclick="openModal('privacyModal')" style="color:#0B5CFF;cursor:pointer">Privacy</a>.</div>
+<div class="small">By continuing you agree to <a onclick="openModal('termsModal')" style="color:#0B5CFF;cursor:pointer">Terms</a> & <a onclick="openModal('privacyModal')" style="color:#0B5CFF;cursor:pointer">Privacy</a>. Account name will be verified before payout.</div>
 <div class="success" id="orderSuccess"></div>
 <div class="pay-card" id="payBox">
 <b>Step 2 — Pay CvaPay</b>
@@ -104,6 +159,7 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <div class="receipt-row"><span>Amount Sent</span><b id="rcSent">—</b></div>
 <div class="receipt-row"><span>Exchange Rate</span><b id="rcRate">—</b></div>
 <div class="receipt-row"><span>Receiver</span><b id="rcReceiver">—</b></div>
+<div class="receipt-row"><span>Receiver Bank</span><b id="rcBank">—</b></div>
 <div class="receipt-row"><span>Receiver Account</span><b id="rcAccount">—</b></div>
 <div class="receipt-row"><span>Amount Delivered</span><b id="rcDelivered" style="color:#059669;font-size:16px">—</b></div>
 <div class="receipt-row"><span>Status</span><b style="color:#059669">✅ COMPLETED - NGN DELIVERED</b></div>
@@ -128,7 +184,7 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 <div class="footer"><div class="footer-in"><span>© 2026 CvaPay • Molyko, Buea, Cameroon • support@cvapay.online • +237 681548365</span><span><a onclick="openModal('termsModal')">Terms</a> • <a onclick="openModal('privacyModal')">Privacy</a> • <a onclick="openModal('refundModal')">Refund Policy</a></span></div></div>
 <div class="modal" id="helpModal"><div class="modal-box"><h3>Help Centre</h3><p style="font-size:14px;line-height:1.7">How long? 3–5 mins after payment verification.<br>Support: WhatsApp +237 681548365 • support@cvapay.online<br>Hours: Mon–Sat 8am–8pm WAT</p><button class="btn" onclick="closeModal('helpModal')">Close</button></div></div>
 <div class="modal" id="ratesModal"><div class="modal-box"><h3>Live Rates</h3><p><b id="ratesText">1 XAF = 2.50 NGN</b><br>100,000 XAF = <span id="ratesExample"></span> NGN</p><button class="btn" onclick="closeModal('ratesModal')">Close</button></div></div>
-<div class="modal" id="termsModal"><div class="modal-box"><h3>Terms of Service</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • <b>Operator:</b> CvaPay, Molyko, Buea, Southwest Region, Cameroon. Contact: support@cvapay.online / +237 681548365</p><h4>1. What CvaPay does</h4><p>CvaPay is a cross-border transfer facilitation service. You send XAF to our verified MTN MoMo (Na Eteh - 681548365) or Orange Money (Solomon Ekene - 689352097) account in Cameroon. We pay the equivalent NGN to a Nigerian bank account you specify via licensed payout partners in Nigeria. CvaPay is not a bank.</p><h4>2. Verification</h4><p>Every payment is verified by CvaPay before NGN payout. Tapping "I Have Sent" without actually sending does NOT trigger payout. False claims may lead to account suspension.</p><h4>3. Receipt</h4><p>After successful NGN payout, you receive an official receipt with Receipt ID. Keep it as proof. Receipt can be verified with CvaPay support.</p><h4>4. Rates</h4><p>The rate shown at order creation is locked for that order.</p><h4>5. Liability</h4><p>If you provide wrong receiver details, CvaPay is not liable for loss after payout.</p></div><button class="btn" onclick="closeModal('termsModal')">Close</button></div></div>
+<div class="modal" id="termsModal"><div class="modal-box"><h3>Terms of Service</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • <b>Operator:</b> CvaPay, Molyko, Buea, Southwest Region, Cameroon. Contact: support@cvapay.online / +237 681548365</p><h4>1. What CvaPay does</h4><p>CvaPay is a cross-border transfer facilitation service. You send XAF to our verified MTN MoMo (Na Eteh - 681548365) or Orange Money (Solomon Ekene - 689352097) account in Cameroon. We pay the equivalent NGN to a Nigerian bank account you specify via licensed payout partners in Nigeria. CvaPay is not a bank.</p><h4>2. Verification</h4><p>Every payment is verified by CvaPay before NGN payout. We verify your MoMo/Orange payment AND we verify the receiver's account name with the bank before payout. Tapping "I Have Sent" without actually sending does NOT trigger payout. False claims may lead to account suspension.</p><h4>3. Receipt</h4><p>After successful NGN payout, you receive an official receipt with Receipt ID. Keep it as proof.</p><h4>4. Rates</h4><p>The rate shown at order creation is locked for that order.</p><h4>5. Liability</h4><p>If you provide wrong receiver details, CvaPay is not liable for loss after payout. Always double-check account number and bank.</p></div><button class="btn" onclick="closeModal('termsModal')">Close</button></div></div>
 <div class="modal" id="privacyModal"><div class="modal-box"><h3>Privacy Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay, Buea, Cameroon</p><p>We collect your name, phone/email, order details, receiver bank details. We do NOT collect your MoMo PIN, Orange Money PIN, or bank password. We share receiver details only with payout partner. We do not sell data.</p></div><button class="btn" onclick="closeModal('privacyModal')">Close</button></div></div>
 <div class="modal" id="refundModal"><div class="modal-box"><h3>Refund Policy</h3><div class="legal"><p><b>Last updated:</b> 19 December 2026 • CvaPay</p><p><b>Before payout:</b> If you paid XAF but we have NOT yet paid NGN, you can request full refund to your MoMo/Orange number.<br><b>After payout:</b> Once NGN is paid and receipt issued, no refund possible.<br><b>Declined payment:</b> If we decline because payment was not received, no money was taken - just send again correctly.<br><b>Failed payout:</b> Retry or full refund within 24h.<br>Request via support@cvapay.online or WhatsApp +237 681548365 with Order ID / Receipt ID.</p></div><button class="btn" onclick="closeModal('refundModal')">Close</button></div></div>
 <script>
@@ -177,14 +233,15 @@ function showReceipt(o){
  document.getElementById('rcSent').innerText=o.amountXAF.toLocaleString()+' XAF';
  document.getElementById('rcRate').innerText='1 XAF = '+o.rate+' NGN';
  document.getElementById('rcReceiver').innerText=o.receiverName||'—';
- document.getElementById('rcAccount').innerText=(o.receiverAccount||'')+' (Bank '+ (o.receiverBankCode||'') +')';
+ document.getElementById('rcBank').innerText=(o.receiverBankName||'')+' ('+(o.receiverBankCode||'')+')';
+ document.getElementById('rcAccount').innerText=o.receiverAccount||'';
  document.getElementById('rcDelivered').innerText=o.amountNGN.toLocaleString()+' NGN';
  document.getElementById('receiptBox').scrollIntoView({behavior:'smooth'});
 }
 function shareReceipt(){
  if(!lastReceipt){ alert('No receipt yet'); return; }
  const o=lastReceipt;
- const text=`🧾 CvaPay RECEIPT - ${o.receiptId}\n✅ NGN DELIVERED\n\nOrder: ${o.id}\nSender: ${o.senderName}\nSent: ${o.amountXAF.toLocaleString()} XAF\nReceiver: ${o.receiverName}\nAccount: ${o.receiverAccount}\nDelivered: ${o.amountNGN.toLocaleString()} NGN\nRate: 1 XAF = ${o.rate} NGN\nDate: ${o.paidAt? new Date(o.paidAt).toLocaleString():''}\n\nVerify: support@cvapay.online`;
+ const text=`🧾 CvaPay RECEIPT - ${o.receiptId}\n✅ NGN DELIVERED\n\nOrder: ${o.id}\nSender: ${o.senderName}\nSent: ${o.amountXAF.toLocaleString()} XAF\nReceiver: ${o.receiverName}\nBank: ${o.receiverBankName||''} ${o.receiverBankCode||''}\nAccount: ${o.receiverAccount}\nDelivered: ${o.amountNGN.toLocaleString()} NGN\nRate: 1 XAF = ${o.rate} NGN\nDate: ${o.paidAt? new Date(o.paidAt).toLocaleString():''}\n\nVerify: support@cvapay.online`;
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
 }
 async function checkOrderNow(){
@@ -235,13 +292,15 @@ async function doLogin(){
  document.getElementById('authMsg').innerText=`✅ Logged in as ${d.user.name}`; setLoggedIn(d.user);
 }
 async function createOrder(){
- const body={senderName:val('senderName'),senderPhone:val('senderPhone'),receiverName:val('receiverName'),receiverAccount:val('receiverAccount'),receiverBankCode:val('receiverBankCode'),amountXAF:Number(val('amountXAF'))};
+ const sel=document.getElementById('receiverBankCode');
+ const bankName = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+ const body={senderName:val('senderName'),senderPhone:val('senderPhone'),receiverName:val('receiverName'),receiverAccount:val('receiverAccount'),receiverBankCode:val('receiverBankCode'),receiverBankName:bankName,amountXAF:Number(val('amountXAF'))};
  const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await r.json();
  if(!d.success){alert(d.error);return;}
  currentOrderId=d.order.id;
  document.getElementById('receiptBox').style.display='none';
  document.getElementById('orderSuccess').style.display='block';
- document.getElementById('orderSuccess').innerHTML=`<b>✅ Order ${d.order.id} created</b><br>You send <b>${d.order.amountXAF.toLocaleString()} XAF</b> • Receiver gets <b>${d.order.amountNGN.toLocaleString()} NGN</b>`;
+ document.getElementById('orderSuccess').innerHTML=`<b>✅ Order ${d.order.id} created</b><br>You send <b>${d.order.amountXAF.toLocaleString()} XAF</b> • Receiver gets <b>${d.order.amountNGN.toLocaleString()} NGN</b> • Bank: <b>${bankName}</b>`;
  document.getElementById('payBox').style.display='block';
  document.getElementById('sentMsg').style.display='none';
  document.getElementById('btnSent').innerText='I Have Sent — Notify CvaPay'; document.getElementById('btnSent').disabled=false;
