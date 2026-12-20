@@ -38,7 +38,10 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 .receipt-box{margin-top:14px;background:#ECFDF5;border:2px solid #059669;border-radius:14px;padding:16px;display:none}
 .receipt-head{display:flex;justify-content:space-between;align-items:center}.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #A7F3D0;font-size:14px}
 @media print{body *{visibility:hidden}#receiptPrint, #receiptPrint *{visibility:visible}#receiptPrint{position:fixed;inset:0;background:#fff;padding:30px}}
-</style></head><body>
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head><body>
 <div class="top"><div class="top-in">
 <div class="brand"><div class="logo-mark">CVA</div><div class="brand-name">CvaPay<small>CAMEROON • NIGERIA</small></div></div>
 <div class="nav"><a class="hide-m" onclick="openHelp()">Help Centre</a><a class="hide-m" onclick="openRates()">Rates</a>
@@ -146,8 +149,9 @@ label{font-size:12px;font-weight:600;color:#374151}input,select{width:100%;paddi
 </div>
 <p style="font-size:11px;color:#6B7280;text-align:center;margin-top:12px">This receipt confirms CvaPay has paid the above NGN amount to the receiver's bank account. Verify with Receipt ID at support@cvapay.online<br>© 2026 CvaPay • Thank you for using CvaPay</p>
 </div>
-<button class="btn" style="margin-top:12px" onclick="window.print()">🖨️ Print / Save as PDF</button>
-<button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #D1D5DB" onclick="shareReceipt()">📤 Share Receipt on WhatsApp</button>
+<button class="btn" style="margin-top:12px;background:#059669" onclick="downloadReceiptPDF()">📄 Download PDF Receipt</button>
+<button class="btn" style="margin-top:8px;background:#25D366" onclick="shareReceiptImage()">🖼️ Share Receipt as Image to WhatsApp</button>
+<button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #D1D5DB" onclick="shareReceipt()">💬 Share Receipt as Text on WhatsApp</button>
 </div>
 </div>
 <div id="panel-auth" style="display:none">
@@ -222,6 +226,34 @@ function shareReceipt(){
  const o=lastReceipt;
  const text=`🧾 CvaPay RECEIPT - ${o.receiptId}\n✅ NGN DELIVERED\n\nOrder: ${o.id}\nSender: ${o.senderName}\nSent: ${o.amountXAF.toLocaleString()} XAF\nReceiver: ${o.receiverName}\nAccount: ${o.receiverAccount}\nDelivered: ${o.amountNGN.toLocaleString()} NGN\nRate: 1 XAF = ${o.rate} NGN\nDate: ${o.paidAt? new Date(o.paidAt).toLocaleString():''}\n\nVerify: support@cvapay.online`;
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+async function downloadReceiptPDF(){
+ if(!lastReceipt){ alert('No receipt yet'); return; }
+ const el = document.getElementById('receiptPrint');
+ const canvas = await html2canvas(el, {scale:2, backgroundColor:'#ffffff'});
+ const img = canvas.toDataURL('image/png');
+ const { jsPDF } = window.jspdf;
+ const pdf = new jsPDF('p','mm','a4');
+ const w = 190;
+ const h = (canvas.height * w) / canvas.width;
+ pdf.addImage(img, 'PNG', 10, 10, w, h);
+ pdf.save('CvaPay-Receipt-' + lastReceipt.receiptId + '.pdf');
+}
+async function shareReceiptImage(){
+ if(!lastReceipt){ alert('No receipt yet'); return; }
+ const el = document.getElementById('receiptPrint');
+ const canvas = await html2canvas(el, {scale:2, backgroundColor:'#ffffff'});
+ canvas.toBlob(async (blob)=>{
+   const file = new File([blob], 'CvaPay-Receipt-' + lastReceipt.receiptId + '.png', {type:'image/png'});
+   if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+     try{ await navigator.share({files:[file], title:'CvaPay Receipt', text:'My CvaPay Receipt - ' + lastReceipt.receiptId}); return; }catch(e){}
+   }
+   const a = document.createElement('a');
+   a.href = URL.createObjectURL(blob);
+   a.download = 'CvaPay-Receipt-' + lastReceipt.receiptId + '.png';
+   a.click();
+   alert('Receipt image downloaded! Now open your Gallery and share it to WhatsApp.');
+ });
 }
 async function checkOrderNow(){
  if(!currentOrderId) return;
