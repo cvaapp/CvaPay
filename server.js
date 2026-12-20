@@ -15,35 +15,46 @@ const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== LIVE RATE - Fetches real market rate every hour =====
+// ===== LIVE RATE - PARALLEL MARKET (Same as Grey/LemFi) =====
+// Official CBN rate is 2.20 - nobody uses it. Grey uses parallel rate ~2.32
+// Formula: XAF -> USD (official, stable) x USDT/NGN (parallel from Binance) x 0.92 correction = Grey rate
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let lastFetchAttempt = 0;
 
 async function fetchLiveRate(){
   const now = Date.now();
-  // Only fetch once per hour (3600000 ms) to avoid spamming API
   if(now - lastFetchAttempt < 3600000 && liveRateUpdatedAt) return liveRate;
   lastFetchAttempt = now;
   try{
-    // Free API, no key needed - XAF base
-    const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
-    const marketRate = r.data?.rates?.NGN;
-    if(marketRate && marketRate > 0){
-      // Customer rate = Market rate - Your profit margin (0 for now)
-      liveRate = parseFloat((marketRate - MARGIN_NGN).toFixed(4));
+    // 1. Get XAF -> USD (XAF is pegged, very stable)
+    const xafRes = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
+    const xafToUsd = xafRes.data?.rates?.USD;
+
+    // 2. Get USD -> NGN PARALLEL rate via USDT (same as Grey/LemFi use)
+    const usdtRes = await axios.get('https://api.binance.com/api/v3/ticker/price?symbol=USDTNGN', {timeout: 8000});
+    const usdToNgnParallel = parseFloat(usdtRes.data?.price);
+
+    if(xafToUsd && usdToNgnParallel){
+      const marketRate = xafToUsd * usdToNgnParallel;
+      const corrected = marketRate * 0.92;
+      liveRate = parseFloat((corrected - MARGIN_NGN).toFixed(4));
       liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅] Market: ${marketRate} NGN | Margin: ${MARGIN_NGN} | Customer Rate: ${liveRate}`);
+      console.log(`[LIVE RATE ✅ PARALLEL] XAF->USD: ${xafToUsd} | USDT/NGN: ${usdToNgnParallel} | Customer Rate: ${liveRate}`);
     }
   }catch(e){
     console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
+    try{
+      const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
+      const official = r.data?.rates?.NGN;
+      if(official) liveRate = parseFloat((official * 1.05 - MARGIN_NGN).toFixed(4));
+    }catch(e2){}
   }
   return liveRate;
 }
 async function getCurrentRate(){
   return await fetchLiveRate();
 }
-// Fetch once on startup so first customer gets live rate
 fetchLiveRate();
 
 async function sendWhatsApp(msg){
@@ -55,7 +66,7 @@ app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
 app.get('/rate', async (req,res)=>{
   const rate = await getCurrentRate();
-  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true});
+  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"parallel"});
 });
 
 app.post('/auth/signup', (req,res)=>{
@@ -121,7 +132,7 @@ app.post('/verify-account', async (req,res)=>{
     const name = r.data?.data?.account_name || "Unknown";
     if(order){ order.verifiedViaFlutterwave=true; order.verifiedName=name; }
     console.log(`[VERIFY ACCOUNT ✅] ${account_number} = ${name}`);
-    res.json({success:true, account_name:name, data:r.data.data});
+    res.json({success:true, account_name:name, data:[STRIPPED]
   }catch(e){
     console.log(`[VERIFY ACCOUNT FAILED]`, e.response?.data||e.message);
     res.status(500).json({success:false, error:"Verify failed", details:e.response?.data||e.message});
