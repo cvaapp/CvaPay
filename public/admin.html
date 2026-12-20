@@ -40,7 +40,7 @@ async function verifyAccount(id, account, bankCode){
  const r=await fetch('/verify-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, account_number:account, account_bank:bankCode, adminKey:key})});
  const d=await r.json();
  if(d.success){ document.getElementById('verify-'+id).innerText='✅ Verified: '+d.account_name; alert('✅ Verified: '+d.account_name); }
- else { alert('❌ Verify failed: '+JSON.stringify(d)+'\n\nIf key is invalid, use Manual Verify button instead.'); }
+ else { alert('❌ Verify failed: '+JSON.stringify(d,null,2)+'\n\nIf key is invalid, use Manual Verify button instead.'); }
  load();
 }
 async function manualVerify(id){
@@ -55,7 +55,7 @@ async function confirmPay(id){
  const key=document.getElementById('key').value;
  if(!confirm('Did you RECEIVE '+id+' XAF on MoMo/Orange? Check balance first! Confirm payout + Receipt?')) return;
  const r=await fetch('/admin-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id, adminKey:key})});
- const d=await r.json(); alert(d.success? '✅ Payout sent! Receipt '+d.order.receiptId+' issued to customer.' : '❌ '+(d.error||JSON.stringify(d))); load();
+ const d=await r.json(); alert(d.success? '✅ Payout sent! Receipt '+d.order.receiptId+' issued to customer.' : '❌ PAYOUT FAILED:\n'+JSON.stringify(d,null,2)); load();
 }
 async function declinePay(id){
  const key=document.getElementById('key').value;
