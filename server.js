@@ -8,11 +8,43 @@ app.use(cors()); app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
-const RATE_XAF_TO_NGN = parseFloat(process.env.RATE_XAF_TO_NGN || "2.50");
+const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.50");
+const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0");
 const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
+
+// ===== LIVE RATE - Fetches real market rate every hour =====
+let liveRate = FALLBACK_RATE;
+let liveRateUpdatedAt = null;
+let lastFetchAttempt = 0;
+
+async function fetchLiveRate(){
+  const now = Date.now();
+  // Only fetch once per hour (3600000 ms) to avoid spamming API
+  if(now - lastFetchAttempt < 3600000 && liveRateUpdatedAt) return liveRate;
+  lastFetchAttempt = now;
+  try{
+    // Free API, no key needed - XAF base
+    const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
+    const marketRate = r.data?.rates?.NGN;
+    if(marketRate && marketRate > 0){
+      // Customer rate = Market rate - Your profit margin (0 for now)
+      liveRate = parseFloat((marketRate - MARGIN_NGN).toFixed(4));
+      liveRateUpdatedAt = new Date().toISOString();
+      console.log(`[LIVE RATE ✅] Market: ${marketRate} NGN | Margin: ${MARGIN_NGN} | Customer Rate: ${liveRate}`);
+    }
+  }catch(e){
+    console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
+  }
+  return liveRate;
+}
+async function getCurrentRate(){
+  return await fetchLiveRate();
+}
+// Fetch once on startup so first customer gets live rate
+fetchLiveRate();
 
 async function sendWhatsApp(msg){
   if(!CALLMEBOT_APIKEY) return;
@@ -21,7 +53,10 @@ async function sendWhatsApp(msg){
 
 app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
-app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:RATE_XAF_TO_NGN}));
+app.get('/rate', async (req,res)=>{
+  const rate = await getCurrentRate();
+  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true});
+});
 
 app.post('/auth/signup', (req,res)=>{
   const name = (req.body.name||"").trim();
@@ -53,14 +88,15 @@ app.post('/auth/login', (req,res)=>{
   console.log(`[LOGIN ✅] ${u.name} | ${phoneEmail}`);
   res.json({success:true, user:{name:u.name, phoneEmail:u.phoneEmail}});
 });
-app.post('/create-order', (req,res)=>{
+app.post('/create-order', async (req,res)=>{
   const {senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF}=req.body;
   if(!amountXAF||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
-  const amountNGN=Math.floor(amountXAF*RATE_XAF_TO_NGN);
-  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF:Number(amountXAF),amountNGN,rate:RATE_XAF_TO_NGN,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:false,verifiedName:""};
+  const currentRate = await getCurrentRate();
+  const amountNGN=Math.floor(amountXAF*currentRate);
+  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,amountXAF:Number(amountXAF),amountNGN,rate:currentRate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:false,verifiedName:""};
   orders.push(order);
-  console.log(`[NEW ORDER 🆕] ${order.id} | ${senderName} (${senderPhone}) sends ${amountXAF} XAF -> ${receiverName} ${receiverAccount} gets ${amountNGN} NGN`);
-  sendWhatsApp(`🆕 New CvaPay Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountXAF} XAF\nReceiver: ${receiverName} - ${receiverAccount} gets ${amountNGN} NGN\nWaiting for payment. Admin: cvapay.online/admin.html`);
+  console.log(`[NEW ORDER 🆕] ${order.id} | ${senderName} (${senderPhone}) sends ${amountXAF} XAF -> ${receiverName} ${receiverAccount} gets ${amountNGN} NGN @ rate ${currentRate}`);
+  sendWhatsApp(`🆕 New CvaPay Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountXAF} XAF\nReceiver: ${receiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${currentRate}\nWaiting for payment. Admin: cvapay.online/admin.html`);
   res.json({success:true,order,payInstructions:{mtnNumber:"681548365", mtnName:"Na Eteh",orangeNumber:"689352097", orangeName:"Solomon Ekene",amount:amountXAF, reference:order.id}});
 });
 app.post('/notify-sent', (req,res)=>{
