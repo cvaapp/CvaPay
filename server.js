@@ -58,7 +58,7 @@ async function getCurrentRate(){ return liveRate; }
 fetchLiveRate();
 setInterval(fetchLiveRate, 120000);
 
-// ===== ADMIN ALERTS - TELEGRAM (reliable) + WHATSAPP (if key exists) =====
+// ===== ADMIN ALERTS - TELEGRAM + WHATSAPP =====
 async function sendWhatsApp(msg){
   try{
     if(TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID){
@@ -151,12 +151,12 @@ app.post('/resolve-account', async (req,res)=>{
   }catch(e){ res.status(400).json({success:false, error:"Account not found. Check number and bank.", details:e.response?.data?.message || ""}); }
 });
 
-// ===== ORDERS =====
+// ===== ORDERS - MIN 100 XAF =====
 app.post('/create-order', async (req,res)=>{
   const {senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,receiverBankName,amountXAF,verifiedName} = req.body;
   if(!amountXAF||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
   if(!receiverName || !receiverName.trim()) return res.status(400).json({error:"Please verify account first"});
-  if(Number(amountXAF) < 1000) return res.status(400).json({error:"Minimum is 1,000 XAF"});
+  if(Number(amountXAF) < 100) return res.status(400).json({error:"Minimum is 100 XAF"});
   const currentRate = await getCurrentRate();
   const amountNGN = Math.floor(Number(amountXAF)*currentRate);
   const finalReceiverName = (verifiedName || receiverName).trim();
@@ -167,7 +167,7 @@ app.post('/create-order', async (req,res)=>{
   res.json({success:true, order, payInstructions:{mtnNumber:"681548365", mtnName:"Na Eteh", orangeNumber:"689352097", orangeName:"Solomon Ekene", amount:amountXAF, reference:order.id}});
 });
 
-// ===== FLUTTERWAVE MOMO POP-UP - MTN + ORANGE =====
+// ===== FLUTTERWAVE MOMO POP-UP - KEPT FOR WHEN FLW ENABLES IT =====
 app.post('/pay-momo', async (req,res)=>{
   const {orderId, payerPhone, network, payerName, payerEmail} = req.body;
   const order = orders.find(o=>o.id===orderId);
@@ -184,7 +184,6 @@ app.post('/pay-momo', async (req,res)=>{
   try{
     const r = await axios.post('https://api.flutterwave.com/v3/charges?type=mobile_money_franco', {amount: order.amountXAF, currency: "XAF", email: payerEmail || "customer@cvapay.online", phone_number: fullPhone, fullname: payerName || order.senderName || "CvaPay Customer", tx_ref, country: "CM", network: net, redirect_url: "https://cvapay.online/", meta: { orderId: order.id }}, {headers:{Authorization:`Bearer ${FLW_SECRET}`, 'Content-Type':'application/json'}});
     order.flwTxRef = tx_ref; order.flwId = r.data?.data?.id; order.payerPhone = fullPhone; order.payerNetwork = net; order.status = "waiting_momo_approval"; order.momoSentAt = new Date().toISOString();
-    console.log(`[MOMO POP-UP 📲] ${order.id} | ${net} ${fullPhone} | ${order.amountXAF} XAF`);
     sendWhatsApp(`📲 MoMo Pop-up sent to ${fullPhone} (${net}) for Order ${order.id} - ${order.amountXAF} XAF. Waiting for PIN.`);
     res.json({success:true, message:"Check your phone! Enter MoMo PIN.", order, flw:r.data?.data});
   }catch(e){ console.log('[MOMO CHARGE FAILED]', e.response?.data || e.message); res.status(500).json({error:"MoMo charge failed", details:e.response?.data || e.message}); }
