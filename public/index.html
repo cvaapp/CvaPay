@@ -168,26 +168,60 @@ async function payWithMomo(){
 function startPolling(){ if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(async()=>{ try{ const r=await fetch('/payment-status/'+currentOrder.id); const d=await r.json(); if(d.status==='paid_momo'||d.status==='payout_sent'){ clearInterval(pollTimer); document.getElementById('paySection').style.display='none'; document.getElementById('paidSection').style.display='block'; document.getElementById('paidText').textContent=currentOrder.amountXAF.toLocaleString()+' XAF received. Sending '+currentOrder.amountNGN.toLocaleString()+' NGN to '+currentOrder.receiverName+'. Order '+currentOrder.id; } }catch(e){} },5000); }
 async function notifySentManual(){ if(!currentOrder) return; if(!confirm('Did you send '+currentOrder.amountXAF.toLocaleString()+' XAF to MTN 681548365 / Orange 689352097 with ref '+currentOrder.id+'?')) return; const r=await fetch('/notify-sent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payMethod:'Manual MoMo'})}); const d=await r.json(); alert(d.success?'Noted. Check Track tab for status.':(d.error||'Failed')); }
 
-// ===== AUTO-TRACK =====
+// ===== AUTO-TRACK - SINGLE SOURCE OF TRUTH - FIXED =====
+let trackPollTimer = null;
+let currentTrackId = null;
 function getMyOrders(){ try{ return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]'); }catch(e){ return []; } }
 function saveMyOrder(order){ const list=getMyOrders(); if(!list.find(o=>o.id===order.id)){ list.unshift({id:order.id, amountXAF:order.amountXAF, amountNGN:order.amountNGN, receiverName:order.receiverName, receiverAccount:order.receiverAccount, createdAt:order.createdAt||new Date().toISOString()}); localStorage.setItem('cvapay_my_orders', JSON.stringify(list.slice(0,20))); } }
+function statusLabel(s){ const m={waiting_payment:'⏳ Waiting for payment', waiting_momo_approval:'📲 Pop-up sent - Enter PIN', user_claims_sent:'⚠️ Verifying payment', paid_momo:'✅ Received - Paying out', payout_sent:'💸 Sent ✅', payment_not_received:'❌ Not received'}; return m[s]||s; }
+function statusColor(s){ if(s==='payout_sent'||s==='paid_momo') return '#0a7a42'; if(s==='payment_not_received') return '#b71c1c'; return '#888'; }
+async function fetchOrderFresh(orderId){ const r=await fetch('/order/'+orderId,{cache:'no-store'}); const d=await r.json(); if(d.error) throw new Error(d.error); return d; }
 async function loadMyOrders(){
   const box=document.getElementById('myOrdersList'); const list=getMyOrders();
   if(!list.length){ box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>Your orders will appear here automatically.</div>'; return; }
   box.innerHTML='Loading...'; let html='';
   for(const o of list){
-    let statusText='⏳ Waiting', statusColor='#888';
-    try{ const r=await fetch('/order/'+o.id); const d=await r.json(); if(!d.error){ const m={waiting_payment:'⏳ Waiting', waiting_momo_approval:'📲 Pop-up sent', user_claims_sent:'⚠️ Verifying', paid_momo:'✅ Received', payout_sent:'💸 Sent ✅', payment_not_received:'❌ Not received'}; statusText=m[d.status]||d.status; if(d.status==='payout_sent'||d.status==='paid_momo') statusColor='#0a7a42'; } }catch(e){}
-    html+=`<div onclick="openTrack('${o.id}')" style="padding:12px 0;border-bottom:1px solid #f0f0f0;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${o.id}</b><span style="color:${statusColor};font-weight:700;font-size:13px">${statusText}</span></div><div style="color:#666;font-size:13px;margin-top:4px">${Number(o.amountXAF).toLocaleString()} XAF → ${Number(o.amountNGN).toLocaleString()} NGN • ${o.receiverName}</div></div>`;
+    let label='⏳ Waiting', color='#888', decline='';
+    try{ const f=await fetchOrderFresh(o.id); label=statusLabel(f.status); color=statusColor(f.status); if(f.declineReason) decline=`<div style="color:#b71c1c;font-size:12px;margin-top:4px">${f.declineReason}</div>`; }catch(e){}
+    html+=`<div onclick="openTrack('${o.id}')" style="padding:12px 0;border-bottom:1px solid #f0f0f0;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${o.id}</b><span style="color:${color};font-weight:700;font-size:13px">${label}</span></div><div style="color:#666;font-size:13px;margin-top:4px">${Number(o.amountXAF).toLocaleString()} XAF → ${Number(o.amountNGN).toLocaleString()} NGN • ${o.receiverName}</div>${decline}</div>`;
   }
   box.innerHTML=html;
 }
 async function openTrack(orderId){
+  if(trackPollTimer) clearInterval(trackPollTimer);
+  currentTrackId=orderId;
   showTab('track');
   document.getElementById('trackDetailCard').style.display='block';
   document.getElementById('trackDetailTitle').textContent=orderId;
-  const box=document.getElementById('trackResult'); box.innerHTML='Checking...';
-  try{ const r=await fetch('/order/'+orderId); const o=await r.json(); if(o.error) throw new Error(o.error); const m={waiting_payment:'Waiting for payment', waiting_momo_approval:'Pop-up sent - Enter PIN', user_claims_sent:'Verifying payment', paid_momo:'Payment received - Paying out', payout_sent:'Payout sent ✅', payment_not_received:'Payment not received'}; box.innerHTML=`<b>Status:</b> ${m[o.status]||o.status}<br><b>Sent:</b> ${o.amountXAF?.toLocaleString()} XAF → <b>Gets:</b> ${o.amountNGN?.toLocaleString()} NGN<br><b>Receiver:</b> ${o.receiverName} - ${o.receiverAccount}<br><b>Rate:</b> ${o.rate}${o.declineReason?'<br><span style="color:#b71c1c">'+o.declineReason+'</span>':''}`; document.getElementById('trackDetailCard').scrollIntoView({behavior:'smooth'}); }catch(e){ box.innerHTML='❌ '+e.message; }
+  await refreshTrackDetail(orderId);
+  trackPollTimer=setInterval(()=>{ if(currentTrackId) refreshTrackDetail(currentTrackId); },5000);
+  document.getElementById('trackDetailCard').scrollIntoView({behavior:'smooth'});
+}
+async function refreshTrackDetail(orderId){
+  const box=document.getElementById('trackResult');
+  try{
+    const o=await fetchOrderFresh(orderId);
+    loadMyOrdersSilent();
+    const retryBtn=o.status==='payment_not_received'?`<br><button onclick="retryOrder('${o.id}')" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#0a1a2e;color:#fff;font-weight:800">Pay Again / Retry</button>`:'';
+    box.innerHTML=`<b>Status:</b> <span style="color:${statusColor(o.status)}">${statusLabel(o.status)}</span><br><b>Sent:</b> ${o.amountXAF?.toLocaleString()} XAF → <b>Gets:</b> ${o.amountNGN?.toLocaleString()} NGN<br><b>Receiver:</b> ${o.receiverName} - ${o.receiverAccount}<br><b>Rate:</b> ${o.rate}${o.declineReason?`<br><span style="color:#b71c1c"><b>Reason:</b> ${o.declineReason}</span>`:''}${retryBtn}`;
+  }catch(e){ box.innerHTML='❌ '+e.message; }
+}
+async function loadMyOrdersSilent(){
+  const box=document.getElementById('myOrdersList'); const list=getMyOrders();
+  if(!list.length||!box) return;
+  let html='';
+  for(const o of list){
+    let label='⏳ Waiting', color='#888', decline='';
+    try{ const f=await fetchOrderFresh(o.id); label=statusLabel(f.status); color=statusColor(f.status); if(f.declineReason) decline=`<div style="color:#b71c1c;font-size:12px;margin-top:4px">${f.declineReason}</div>`; }catch(e){}
+    html+=`<div onclick="openTrack('${o.id}')" style="padding:12px 0;border-bottom:1px solid #f0f0f0;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${o.id}</b><span style="color:${color};font-weight:700;font-size:13px">${label}</span></div><div style="color:#666;font-size:13px;margin-top:4px">${Number(o.amountXAF).toLocaleString()} XAF → ${Number(o.amountNGN).toLocaleString()} NGN • ${o.receiverName}</div>${decline}</div>`;
+  }
+  box.innerHTML=html;
+}
+function retryOrder(orderId){
+  showTab('send');
+  const saved=getMyOrders().find(o=>o.id===orderId);
+  if(saved){ document.getElementById('amountXAF').value=saved.amountXAF; updateCalc(); }
+  alert('Order '+orderId+' was not received. Please send again with the same Order ID as reference, then tap "I sent manually" or Pay again.');
 }
 </script>
 </body>
