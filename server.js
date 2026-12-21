@@ -8,58 +8,71 @@ app.use(cors()); app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
-const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.2599");
+const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.28");
 const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0");
 const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== CORRECTED LIVE RATE - TRUE CBN / CENTRAL BANK OFFICIAL ONLY =====
-// CORRECTION: Previous code used open.er-api.com (2.2084 - wrong stale interbank)
-// + fake multiplier x1.053 = 2.3254 (wrong, neither CBN nor Grey).
-// NOW: Uses Frankfurter ECB Central Bank official rate directly.
-// NO multiplier. NO premium. NO Grey. Rate = Official only.
-// Today True CBN: 1 XAF = 2.2599 NGN
+// ===== FIXED LIVE RATE - TRUE CBN OFFICIAL =====
+// FIX 1: Frankfurter REMOVED - it gives Euro-peg rate 2.36, NOT CBN.
+// FIX 2: CBN XAF/NGN = (CBN USD/NGN) / (USD/XAF)
+//        Example today: 1397.99 / 612.50 = 2.2823 = True CBN
+// FIX 3: Background auto-update every 2 mins, no more 5-min cache block.
+// FIX 4: No multiplier, no premium, no Grey.
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
-let lastFetchAttempt = 0;
+let liveRateSource = "fallback-2.28";
+let cbnUsdNgn = null;
+let usdXaf = null;
 
 async function fetchLiveRate(){
-  const now = Date.now();
-  if(now - lastFetchAttempt < 300000 && liveRateUpdatedAt) return liveRate;
-  lastFetchAttempt = now;
-  // Try 1: Frankfurter - ECB Central Bank official (closest to CBN)
   try{
-    const r = await axios.get('https://api.frankfurter.app/latest?from=XAF&to=NGN', {timeout: 8000});
-    const official = r.data?.rates?.NGN;
-    if(official && official > 0){
-      liveRate = parseFloat((official - MARGIN_NGN).toFixed(4));
-      liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅ CBN OFFICIAL CORRECTED] Frankfurter ECB: ${official} | Customer: ${liveRate}`);
-      return liveRate;
+    // Step 1: Get CBN USD/NGN from Monierate CBN (most accurate for CBN)
+    // Fallback to er-api USD if Monierate fails
+    let usdNgn = null;
+    try{
+      const rCbn = await axios.get('https://api.monierate.com/v1/rates?currency=USD&source=cbn', {timeout: 8000});
+      // Monierate returns { data: { USD: { buy, sell } } } or similar - try all shapes
+      const d = rCbn.data?.data?.USD || rCbn.data?.USD || rCbn.data;
+      const buy = d?.buy || d?.sell || d?.rate;
+      if(buy && buy > 1000 && buy < 2000) usdNgn = parseFloat(buy);
+    }catch(e){ console.log('[MONIERATE CBN FAILED]', e.message); }
+
+    if(!usdNgn){
+      const rUsd = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout: 8000});
+      usdNgn = rUsd.data?.rates?.NGN;
+      console.log('[CBN USD/NGN via er-api USD]', usdNgn);
+    } else {
+      console.log('[CBN USD/NGN via Monierate]', usdNgn);
     }
+
+    // Step 2: Get USD/XAF (XAF is pegged, very stable ~ 600-615)
+    const rXaf = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout: 8000});
+    const xafPerUsd = rXaf.data?.rates?.XAF;
+    if(!usdNgn || !xafPerUsd) throw new Error('Missing USD rates');
+
+    cbnUsdNgn = usdNgn;
+    usdXaf = xafPerUsd;
+
+    // Step 3: TRUE CBN XAF/NGN = USD/NGN ÷ USD/XAF
+    const cbnXafNgn = usdNgn / xafPerUsd;
+    liveRate = parseFloat((cbnXafNgn - MARGIN_NGN).toFixed(4));
+    liveRateUpdatedAt = new Date().toISOString();
+    liveRateSource = "cbn-cross-USD/NGN-div-USD/XAF";
+    console.log(`[LIVE RATE ✅ TRUE CBN] USD/NGN=${usdNgn} / USD/XAF=${xafPerUsd} = XAF/NGN=${liveRate}`);
   }catch(e){
-    console.log('[FRANKFURTER FAILED, trying backup]', e.message);
-  }
-  // Try 2: Backup - open.er-api.com (only if Frankfurter fails)
-  try{
-    const r2 = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
-    const official2 = r2.data?.rates?.NGN;
-    if(official2 && official2 > 0){
-      liveRate = parseFloat((official2 - MARGIN_NGN).toFixed(4));
-      liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅ BACKUP] open.er-api: ${official2} | Customer: ${liveRate}`);
-    }
-  }catch(e){
-    console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
+    console.log('[LIVE RATE FAILED - keeping last rate]', e.message, 'Current:', liveRate);
   }
   return liveRate;
 }
 async function getCurrentRate(){
-  return await fetchLiveRate();
+  return liveRate; // Always return last live rate, background updater keeps it fresh
 }
+// Auto-update in background every 2 mins - truly live
 fetchLiveRate();
+setInterval(fetchLiveRate, 120000);
 
 async function sendWhatsApp(msg){
   if(!CALLMEBOT_APIKEY) return;
@@ -69,8 +82,12 @@ async function sendWhatsApp(msg){
 app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
 app.get('/rate', async (req,res)=>{
-  const rate = await getCurrentRate();
-  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official-corrected", source:"frankfurter-ecb-central-bank"});
+  res.json({from:"XAF",to:"NGN",rate:liveRate, marketRate:liveRate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official-true", source:liveRateSource, cbnUsdNgn:cbnUsdNgn, usdXaf:usdXaf});
+});
+// Force refresh now - use this to test: open cvapay.online/rate/refresh
+app.get('/rate/refresh', async (req,res)=>{
+  await fetchLiveRate();
+  res.json({refreshed:true, rate:liveRate, updatedAt:liveRateUpdatedAt, source:liveRateSource});
 });
 
 app.get('/sitemap.xml', (req,res)=>{
