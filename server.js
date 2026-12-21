@@ -16,11 +16,7 @@ const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
 // ===== FIXED LIVE RATE - TRUE CBN OFFICIAL =====
-// FIX 1: Frankfurter REMOVED - it gives Euro-peg rate 2.36, NOT CBN.
-// FIX 2: CBN XAF/NGN = (CBN USD/NGN) / (USD/XAF)
-//        Example today: 1397.99 / 612.50 = 2.2823 = True CBN
-// FIX 3: Background auto-update every 2 mins, no more 5-min cache block.
-// FIX 4: No multiplier, no premium, no Grey.
+// CBN XAF/NGN = (CBN USD/NGN) / (USD/XAF) - Example: 1397.99 / 612.50 = 2.2823
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let liveRateSource = "fallback-2.28";
@@ -29,34 +25,22 @@ let usdXaf = null;
 
 async function fetchLiveRate(){
   try{
-    // Step 1: Get CBN USD/NGN from Monierate CBN (most accurate for CBN)
-    // Fallback to er-api USD if Monierate fails
     let usdNgn = null;
     try{
       const rCbn = await axios.get('https://api.monierate.com/v1/rates?currency=USD&source=cbn', {timeout: 8000});
-      // Monierate returns { data: { USD: { buy, sell } } } or similar - try all shapes
       const d = rCbn.data?.data?.USD || rCbn.data?.USD || rCbn.data;
       const buy = d?.buy || d?.sell || d?.rate;
       if(buy && buy > 1000 && buy < 2000) usdNgn = parseFloat(buy);
     }catch(e){ console.log('[MONIERATE CBN FAILED]', e.message); }
-
     if(!usdNgn){
       const rUsd = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout: 8000});
       usdNgn = rUsd.data?.rates?.NGN;
-      console.log('[CBN USD/NGN via er-api USD]', usdNgn);
-    } else {
-      console.log('[CBN USD/NGN via Monierate]', usdNgn);
     }
-
-    // Step 2: Get USD/XAF (XAF is pegged, very stable ~ 600-615)
     const rXaf = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout: 8000});
     const xafPerUsd = rXaf.data?.rates?.XAF;
     if(!usdNgn || !xafPerUsd) throw new Error('Missing USD rates');
-
     cbnUsdNgn = usdNgn;
     usdXaf = xafPerUsd;
-
-    // Step 3: TRUE CBN XAF/NGN = USD/NGN ÷ USD/XAF
     const cbnXafNgn = usdNgn / xafPerUsd;
     liveRate = parseFloat((cbnXafNgn - MARGIN_NGN).toFixed(4));
     liveRateUpdatedAt = new Date().toISOString();
@@ -67,10 +51,7 @@ async function fetchLiveRate(){
   }
   return liveRate;
 }
-async function getCurrentRate(){
-  return liveRate; // Always return last live rate, background updater keeps it fresh
-}
-// Auto-update in background every 2 mins - truly live
+async function getCurrentRate(){ return liveRate; }
 fetchLiveRate();
 setInterval(fetchLiveRate, 120000);
 
@@ -84,7 +65,6 @@ app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SEC
 app.get('/rate', async (req,res)=>{
   res.json({from:"XAF",to:"NGN",rate:liveRate, marketRate:liveRate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official-true", source:liveRateSource, cbnUsdNgn:cbnUsdNgn, usdXaf:usdXaf});
 });
-// Force refresh now - use this to test: open cvapay.online/rate/refresh
 app.get('/rate/refresh', async (req,res)=>{
   await fetchLiveRate();
   res.json({refreshed:true, rate:liveRate, updatedAt:liveRateUpdatedAt, source:liveRateSource});
@@ -172,7 +152,7 @@ app.post('/verify-account', async (req,res)=>{
     const name = r.data?.data?.account_name || "Unknown";
     if(order){ order.verifiedViaFlutterwave=true; order.verifiedName=name; }
     console.log(`[VERIFY ACCOUNT ✅] ${account_number} = ${name}`);
-    res.json({success:true, account_name:name, data:[STRIPPED]
+    res.json({success:true, account_name:name, data: r.data?.data || {account_name: name}});
   }catch(e){
     console.log(`[VERIFY ACCOUNT FAILED]`, e.response?.data||e.message);
     res.status(500).json({success:false, error:"Verify failed", details:e.response?.data||e.message});
