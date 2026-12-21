@@ -56,6 +56,13 @@ input[readonly]{background:#f7f9fb}
 .ref-box{background:#0a1a2e;color:#fff;border-radius:12px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
 .ref-box b{font-size:15px;letter-spacing:.3px}
 .ref-box .copy-btn{background:#00b96f}
+/* SEARCHABLE BANK */
+.bank-wrap{position:relative}
+.bank-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e8eaee;border-top:0;border-radius:0 0 12px 12px;max-height:220px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.bank-item{padding:12px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid #f5f5f5}
+.bank-item:last-child{border:0}
+.bank-item:active,.bank-item:hover{background:#f0f9f3}
+.bank-item b{color:#00b96f}
 </style>
 </head>
 <body>
@@ -67,47 +74,48 @@ input[readonly]{background:#f7f9fb}
     <div class="rate-row"><div><small>1 XAF =</small><div class="r"><span id="liveRate">2.2544</span> NGN</div></div><div style="text-align:right"><span class="live">● LIVE</span><br><small id="rateUpdated" style="display:block;margin-top:4px"></small></div></div>
     <div class="amount-label">YOU SEND</div>
     <div class="amount-box"><span>XAF</span><input id="amountXAF" inputmode="numeric" placeholder="0" oninput="updateCalc()"></div>
-    <div class="quick"><button onclick="setAmt(10000)">10,000</button><button onclick="setAmt(50000)">50,000</button><button onclick="setAmt(100000)">100,000</button><button onclick="setAmt(200000)">200,000</button></div>
+    <div class="quick"><button onclick="setAmt(100)">100</button><button onclick="setAmt(10000)">10,000</button><button onclick="setAmt(50000)">50,000</button><button onclick="setAmt(100000)">100,000</button></div>
     <div class="receive-box"><div><small>RECEIVER GETS</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">2.2544</b></div></div>
     <label>Your Name</label><input id="senderName" placeholder="Full name">
     <label>Your Phone</label><input id="senderPhone" placeholder="670 123 456" inputmode="numeric">
-    <label>Receiver Bank</label><select id="receiverBank"><option value="">Select bank</option></select>
+
+    <!-- SEARCHABLE BANK -->
+    <label>Receiver Bank - Type to Search 🔍</label>
+    <div class="bank-wrap">
+      <input id="bankSearch" placeholder="Search bank... e.g. OPAY, GTBank, Access" autocomplete="off" oninput="filterBanks()" onfocus="showBankList()">
+      <div class="bank-list" id="bankList"></div>
+    </div>
+    <div id="bankSelected" class="muted" style="text-align:left;display:none;margin-top:6px">Selected: <b id="bankSelectedName" style="color:#0a7a42"></b></div>
+
     <label>Account Number</label>
     <div class="row"><input id="receiverAccount" placeholder="10 digits" maxlength="10" inputmode="numeric"><button class="verify-btn" onclick="verifyAccount()" id="verifyBtn">Verify</button></div>
     <div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div>
     <div class="err-box" id="verifyError"></div>
     <label>Account Name</label><input id="receiverName" placeholder="Verify account to fill" readonly>
     <button class="cta" onclick="createOrder()" id="createBtn">Continue</button>
-    <div class="muted">Min 1,000 XAF • Secured by Flutterwave</div>
+    <div class="muted">Min 100 XAF • Secured by Flutterwave</div>
   </div>
 
-  <!-- MANUAL PAY - CVA NUMBERS -->
   <div class="card" id="paySection" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
     <div class="status-pill" style="background:#f0f9f3"><b>Send <span id="payAmountLabel2"></span> to CvaPay:</b><br>Use one of the numbers below. Use your Order ID as reference.</div>
-
     <label>Pay With</label>
     <select id="payNetwork" onchange="updatePayNumber()"><option value="MTN">MTN MoMo</option><option value="ORANGEMONEY">Orange Money</option></select>
-
     <div class="pay-num">
       <div><small id="payNumberLabel">MTN MoMo Number</small><br><b id="payNumber">681548365</b><br><small id="payNumberName">Na Eteh</small></div>
       <button class="copy-btn" onclick="copyPayNumber()">Copy</button>
     </div>
-
     <div class="pay-num">
       <div><small>Amount to Send</small><br><b id="payAmountBig">0 XAF</b></div>
       <button class="copy-btn" onclick="copyAmount()">Copy</button>
     </div>
-
     <div class="ref-box">
       <div><small style="opacity:.7">REFERENCE - MUST USE THIS</small><br><b id="payRef"></b></div>
       <button class="copy-btn" onclick="copyRef()">Copy</button>
     </div>
-
     <button class="cta cta-dark" onclick="notifySentManual()" id="sentBtn">I Have Sent ✅</button>
     <div class="muted">After sending, tap I Have Sent. Admin will verify and pay out. Check Track tab for status.</div>
   </div>
-
   <div class="card" id="paidSection" style="display:none"><div class="ok-box" style="display:block">✅ Payment received<br><span id="paidText" style="font-weight:400"></span></div></div>
 </div>
 
@@ -125,23 +133,56 @@ input[readonly]{background:#f7f9fb}
 
 <script>
 let RATE=2.2544, currentOrder=null, verified=false, verifiedBankName="", pollTimer=null;
+let allBanks=[], selectedBankCode="", selectedBankName="";
 const CVA_NUMBERS = { MTN:{number:'681548365', name:'Na Eteh', label:'MTN MoMo Number'}, ORANGEMONEY:{number:'689352097', name:'Solomon Ekene', label:'Orange Money Number'} };
 function showTab(t){ document.getElementById('view-send').classList.toggle('active', t==='send'); document.getElementById('view-track').classList.toggle('active', t==='track'); document.getElementById('tabSend').classList.toggle('active', t==='send'); document.getElementById('tabTrack').classList.toggle('active', t==='track'); if(t==='track') loadMyOrders(); }
 async function loadRate(){ try{ const r=await fetch('/rate'); const d=await r.json(); if(d.rate){ RATE=d.rate; document.getElementById('liveRate').textContent=RATE.toFixed(4); document.getElementById('calcRate').textContent=RATE.toFixed(4); if(d.updatedAt) document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString(); updateCalc(); } }catch(e){} }
 loadRate(); setInterval(loadRate,60000);
-async function loadBanks(){ const sel=document.getElementById('receiverBank'); try{ const r=await fetch('/banks-ng'); const banks=await r.json(); sel.innerHTML='<option value="">Select bank</option>'; banks.forEach(b=>{ const o=document.createElement('option'); o.value=b.code; o.textContent=b.name; o.dataset.name=b.name; sel.appendChild(o); }); }catch(e){} }
+
+// ===== SEARCHABLE BANK =====
+async function loadBanks(){
+  try{
+    const r=await fetch('/banks-ng'); const banks=await r.json();
+    allBanks = banks || [];
+    renderBankList(allBanks.slice(0,20));
+  }catch(e){ document.getElementById('bankList').innerHTML='<div class="bank-item">Could not load banks - refresh</div>'; }
+}
 loadBanks();
-document.getElementById('receiverBank').addEventListener('change',resetVerify);
-document.getElementById('receiverAccount').addEventListener('input',resetVerify);
+function renderBankList(list){
+  const box=document.getElementById('bankList');
+  if(!list.length){ box.innerHTML='<div class="bank-item">No bank found</div>'; return; }
+  box.innerHTML = list.map(b=>`<div class="bank-item" onclick="selectBank('${b.code}','${b.name.replace(/'/g,"")}')">${b.name}</div>`).join('');
+}
+function filterBanks(){
+  const q = document.getElementById('bankSearch').value.trim().toLowerCase();
+  selectedBankCode = ""; selectedBankName = ""; verifiedBankName = "";
+  document.getElementById('bankSelected').style.display='none';
+  resetVerify();
+  if(!q){ renderBankList(allBanks.slice(0,20)); showBankList(); return; }
+  const filtered = allBanks.filter(b=>b.name.toLowerCase().includes(q));
+  renderBankList(filtered.slice(0,20));
+  showBankList();
+}
+function showBankList(){ document.getElementById('bankList').style.display='block'; }
+function hideBankList(){ setTimeout(()=>{ document.getElementById('bankList').style.display='none'; },200); }
+document.getElementById('bankSearch').addEventListener('blur', hideBankList);
+function selectBank(code, name){
+  selectedBankCode = code; selectedBankName = name; verifiedBankName = name;
+  document.getElementById('bankSearch').value = name;
+  document.getElementById('bankSelectedName').textContent = name;
+  document.getElementById('bankSelected').style.display='block';
+  document.getElementById('bankList').style.display='none';
+  resetVerify();
+}
 function resetVerify(){ verified=false; document.getElementById('verifyBox').style.display='none'; document.getElementById('receiverName').value=''; document.getElementById('receiverAccount').readOnly=false; document.getElementById('verifyError').style.display='none'; }
+
 function setAmt(v){ document.getElementById('amountXAF').value=v; updateCalc(); }
 function updateCalc(){ const xaf=Number(document.getElementById('amountXAF').value||0); document.getElementById('calcReceive').textContent=Math.floor(xaf*RATE).toLocaleString()+' NGN'; }
 async function verifyAccount(){
   const acc=document.getElementById('receiverAccount').value.trim();
-  const sel=document.getElementById('receiverBank'); const bankCode=sel.value;
-  verifiedBankName=sel.options[sel.selectedIndex]?.dataset?.name||"";
+  const bankCode=selectedBankCode;
   const err=document.getElementById('verifyError'); err.style.display='none';
-  if(!bankCode) return alert('Select bank');
+  if(!bankCode) return alert('Search and select bank first - type e.g. OPAY');
   if(acc.length!==10) return alert('Enter 10 digits');
   const btn=document.getElementById('verifyBtn'); btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
   try{
@@ -157,15 +198,16 @@ async function createOrder(){
   const senderPhone=document.getElementById('senderPhone').value.trim();
   const receiverName=document.getElementById('receiverName').value.trim();
   const receiverAccount=document.getElementById('receiverAccount').value.trim();
-  const receiverBankCode=document.getElementById('receiverBank').value;
+  const receiverBankCode=selectedBankCode;
   const amountXAF=Number(document.getElementById('amountXAF').value);
   if(!senderName) return alert('Enter your name');
   if(!senderPhone) return alert('Enter your phone');
+  if(!receiverBankCode) return alert('Search and select bank first');
   if(!verified||!receiverName) return alert('Verify account first');
-  if(!amountXAF||amountXAF<1000) return alert('Minimum 1,000 XAF');
+  if(!amountXAF||amountXAF<100) return alert('Minimum 100 XAF');
   const btn=document.getElementById('createBtn'); btn.disabled=true; btn.textContent='Please wait...';
   try{
-    const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,receiverBankName:verifiedBankName,amountXAF,verifiedName:receiverName})});
+    const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,receiverBankName:selectedBankName,amountXAF,verifiedName:receiverName})});
     const d=await r.json(); if(!d.success) throw new Error(d.error||'Failed');
     currentOrder=d.order;
     saveMyOrder(currentOrder);
@@ -206,8 +248,6 @@ async function notifySentManual(){
   }catch(e){ alert(e.message); }
   btn.disabled=false; btn.textContent='I Have Sent ✅';
 }
-
-// ===== AUTO-TRACK - FIXED =====
 let trackPollTimer = null;
 let currentTrackId = null;
 function getMyOrders(){ try{ return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]'); }catch(e){ return []; } }
