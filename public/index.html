@@ -2,293 +2,223 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CvaPay — Send XAF to NGN | Cameroon to Nigeria in Minutes</title>
-<meta name="description" content="CvaPay - Send XAF from Cameroon (MTN MoMo / Orange Money) to NGN in Nigeria. Fast, verified bank accounts, live CBN rate. Support: +237 681548365">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CvaPay</title>
+<meta name="description" content="CvaPay - Send XAF to NGN">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#f6f8fb;color:#111}
-a{color:#0a7a42;text-decoration:none}
-.topbar{background:#0a1a2e;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.topbar b{font-size:20px}.topbar b span{color:#00d07a}
-.topbar .right{font-size:13px;display:flex;gap:12px;align-items:center}
-.topbar button{background:#00d07a;border:0;color:#fff;padding:7px 14px;border-radius:20px;font-weight:700;cursor:pointer}
-.wrap{max-width:1080px;margin:0 auto;padding:16px}
-.hero{background:linear-gradient(135deg,#0a7a42,#00b46a);color:#fff;border-radius:18px;padding:22px;margin:14px 0}
-.hero h1{font-size:28px;line-height:1.2}.hero p{opacity:.9;margin-top:8px;font-size:15px}
-.rate-card{background:#fff;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:14px}
-.rate-card .big{font-size:28px;font-weight:800}.rate-card small{color:#666}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.hero h1{font-size:24px}}
-.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.card h2{font-size:18px;margin-bottom:12px}.card h3{font-size:16px;margin:14px 0 8px}
-label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px;color:#333}
-input,select{width:100%;padding:12px;border:1.5px solid #e1e5ea;border-radius:10px;font-size:15px;outline:none;background:#fff}
-input:focus,select:focus{border-color:#0a7a42}
-input[readonly]{background:#f0f7f2}
-.btn{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}
-.btn-green{background:#0a7a42;color:#fff}.btn-green:disabled{background:#9db8a8;cursor:not-allowed}
-.btn-dark{background:#0a1a2e;color:#fff}.btn-outline{background:#fff;color:#0a7a42;border:2px solid #0a7a42}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.verify-box{display:none;margin-top:10px;padding:12px;background:#e8f8ee;border:1px solid #b8e6c8;border-radius:10px;font-weight:700;color:#0a7a42}
-.error-box{display:none;margin-top:10px;padding:12px;background:#fdecea;border:1px solid #f5b3ad;border-radius:10px;color:#b71c1c;font-size:14px}
-.success-box{display:none;margin-top:10px;padding:12px;background:#e8f8ee;border-radius:10px;color:#0a7a42;font-weight:700}
-.calc{background:#f0f7f2;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.8}
-.calc b{float:right}
-.steps{display:flex;gap:8px;margin-top:12px}.steps div{flex:1;text-align:center;background:#eef2f5;border-radius:10px;padding:10px;font-size:12px;font-weight:700}
-.steps div span{font-size:20px;display:block}
-.badge{display:inline-block;background:#fff3cd;color:#7a5a00;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.badge-green{background:#d4edda;color:#155724}
-.muted{color:#666;font-size:13px;line-height:1.6}
-.footer{margin:22px 0;text-align:center;color:#888;font-size:13px;line-height:1.8}
-.spinner{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.hidden{display:none!important}
-.track-input{display:flex;gap:8px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}
+button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:#fff;position:sticky;top:0;z-index:10}
+.logo{font-size:22px;font-weight:900}.logo span{color:#00b96f}
+.top-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:#f2f4f7;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex;background:#fff;margin:0 16px;margin-top:12px;border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;color:#888}
+.tabs button.active{background:#0a1a2e;color:#fff}
+.card{background:#fff;margin:14px 16px;border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.rate-row{display:flex;justify-content:space-between;align-items:center}
+.rate-row small{color:#888;font-size:12px}
+.rate-row .r{font-size:22px;font-weight:900}
+.live{font-size:11px;background:#e6f9ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
+.amount-label{font-size:13px;color:#888;margin:18px 0 6px;text-align:center}
+.amount-box{display:flex;align-items:center;justify-content:center;gap:6px}
+.amount-box span{font-size:28px;font-weight:900}
+.amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:170px;text-align:center;color:#111}
+.amount-box input::placeholder{color:#ccc}
+.quick{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.quick button{padding:8px 14px;border-radius:20px;border:1px solid #e5e8ec;background:#fff;font-weight:700;font-size:13px}
+.receive-box{background:#f0f9f3;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.receive-box small{color:#666}.receive-box b{font-size:20px;color:#0a7a42}
+label{font-size:12px;font-weight:700;color:#888;margin:16px 0 6px;display:block;text-transform:uppercase;letter-spacing:.4px}
+input,select{width:100%;padding:13px 14px;border:1.5px solid #e8eaee;border-radius:12px;font-size:15px;outline:none;background:#fff}
+input:focus,select:focus{border-color:#00b96f}
+input[readonly]{background:#f7f9fb}
+.row{display:flex;gap:10px}.row input{flex:1}
+.verify-btn{background:#0a1a2e;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;white-space:nowrap}
+.ok-box{display:none;margin-top:10px;background:#e6f9ef;padding:11px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#0a7a42}
+.err-box{display:none;margin-top:10px;background:#fdecea;padding:11px 12px;border-radius:10px;font-size:13px;color:#b71c1c}
+.cta{width:100%;padding:15px;border:0;border-radius:14px;background:#00b96f;color:#fff;font-size:16px;font-weight:800;margin-top:20px}
+.cta:disabled{background:#c2cdd6}
+.cta-dark{background:#0a1a2e}
+.muted{font-size:12px;color:#999;text-align:center;margin-top:10px}
+.section{display:none}.section.active{display:block}
+.pay-card{border:1px solid #eef0f2}
+.status-pill{padding:12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5;margin-top:12px}
+.success{background:#e6f9ef}
+.track-item{padding:14px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between}
+.track-item:last-child{border:0}
+.footer{text-align:center;padding:18px;color:#aaa;font-size:12px}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div class="topbar"><b>Cva<span>Pay</span></b><div class="right"><span class="hidden" id="userLabel"></span><a href="https://wa.me/237681548365" target="_blank">💬 Support</a><button onclick="scrollToOrder()">Send Money</button></div></div>
 
-<div class="wrap">
-  <div class="hero">
-    <div class="badge">⚡ Live CBN Rate • Verified Accounts • MTN + Orange Pop-up</div>
-    <h1>Send XAF from Cameroon<br>to NGN in Nigeria in minutes.</h1>
-    <p>Pay with MTN MoMo or Orange Money pop-up on your phone. We verify the Nigerian bank account before you pay - no wrong numbers.</p>
-    <div class="steps"><div><span>1️⃣</span>Verify Account</div><div><span>2️⃣</span>Pay via Pop-up</div><div><span>3️⃣</span>Receiver Gets NGN</div></div>
+<div class="top">
+  <div class="logo">Cva<span>Pay</span></div>
+  <div class="top-right">
+    <button class="icon-btn" onclick="showTab('track')">🔍</button>
+    <a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a>
   </div>
-
-  <div class="rate-card">
-    <div><small>Today's Rate • 1 XAF =</small><div class="big"><span id="liveRate">2.2544</span> NGN</div><small id="rateUpdated">Updating...</small></div>
-    <div style="text-align:right"><span class="badge badge-green">● LIVE</span><div class="muted" style="margin-top:6px">Min: 1,000 XAF<br>Fee: <b>₦0</b> - included in rate</div></div>
-  </div>
-
-  <div class="grid">
-    <!-- ===== SEND FORM ===== -->
-    <div class="card" id="orderCard">
-      <h2>💸 Send Money Now</h2>
-
-      <label>Your Name (Sender in Cameroon)</label>
-      <input id="senderName" placeholder="e.g. Jean Paul">
-      <label>Your Phone / WhatsApp</label>
-      <input id="senderPhone" placeholder="e.g. 670123456" inputmode="numeric">
-
-      <h3>🇳🇬 Receiver in Nigeria</h3>
-      <label>Select Bank</label>
-      <select id="receiverBank"><option value="">Loading banks...</option></select>
-
-      <label>Account Number (10 digits)</label>
-      <div class="row">
-        <input id="receiverAccount" placeholder="0123456789" maxlength="10" inputmode="numeric">
-        <button class="btn btn-dark" style="margin-top:0;width:130px" onclick="verifyAccount()" id="verifyBtn">Verify ✓</button>
-      </div>
-      <div class="verify-box" id="verifyBox">✅ Account Name: <span id="verifiedNameText"></span><br><small>✔ Verified directly from the bank - locked</small></div>
-      <div class="error-box" id="verifyError"></div>
-
-      <label>Receiver Name (Auto-filled after Verify)</label>
-      <input id="receiverName" placeholder="Tap Verify above first" readonly>
-
-      <h3>💰 Amount</h3>
-      <label>Amount in XAF</label>
-      <input id="amountXAF" placeholder="e.g. 50000" inputmode="numeric" oninput="updateCalc()">
-      <div class="calc" id="calcBox">
-        You send: <b id="calcSend">0 XAF</b><br>
-        Rate: <b id="calcRate">2.2544</b><br>
-        Receiver gets: <b id="calcReceive" style="color:#0a7a42;font-size:17px">0 NGN</b>
-      </div>
-
-      <button class="btn btn-green" onclick="createOrder()" id="createBtn">Continue → Pay with MoMo Pop-up</button>
-      <p class="muted" style="margin-top:10px">By continuing you agree to verify the account first. Money is only sent to the verified name shown above.</p>
-    </div>
-
-    <!-- ===== PAYMENT / TRACK ===== -->
-    <div class="card">
-      <h2>📲 Pay & Track</h2>
-
-      <!-- STEP 2: PAY VIA POP-UP -->
-      <div id="paySection" class="hidden">
-        <div class="success-box" style="display:block">Order <b id="payOrderId"></b> created!<br><span id="payOrderSummary"></span></div>
-        <h3>Pay with MoMo Pop-up</h3>
-        <label>Pay With</label>
-        <select id="payNetwork"><option value="MTN">MTN MoMo</option><option value="ORANGEMONEY">Orange Money</option></select>
-        <label>Your MoMo Number (the one that will receive pop-up)</label>
-        <input id="payerPhone" placeholder="e.g. 670123456" inputmode="numeric">
-        <button class="btn btn-green" onclick="payWithMomo()" id="payBtn">Pay <span id="payAmountLabel"></span> - Send Pop-up to My Phone 📲</button>
-        <div id="payStatusBox" class="hidden" style="margin-top:12px;padding:12px;background:#fff8e1;border-radius:10px">
-          <b>⏳ Check your phone...</b><br><span id="payStatusText">Enter your MoMo PIN on the pop-up to approve.</span><br><small id="payStatusSmall"></small>
-        </div>
-        <button class="btn btn-outline" onclick="notifySentManual()">I sent manually instead (backup)</button>
-        <p class="muted">If pop-up doesn't come in 1 min, tap "I sent manually" and send to MTN 681548365 / Orange 689352097 with your Order ID as reference.</p>
-      </div>
-
-      <!-- STEP 3: PAID -->
-      <div id="paidSection" class="hidden">
-        <div class="success-box" style="display:block">✅ Payment Received!<br><span id="paidText"></span><br>We are sending NGN to the verified account now. Check tracking below.</div>
-      </div>
-
-      <div id="emptyPay" class="muted">Create an order on the left to see payment here.<br><br>Why CvaPay?<br>✔ Bank name verified before you pay<br>✔ Live CBN rate, no hidden fee<br>✔ MTN + Orange pop-up, no manual sending<br>✔ Receipt for every transfer</div>
-
-      <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
-      <h2>🔍 Track Order</h2>
-      <div class="track-input"><input id="trackId" placeholder="Enter Order ID e.g. CVA..."><button class="btn btn-dark" style="margin-top:0;width:110px" onclick="trackOrder()">Track</button></div>
-      <div id="trackResult" class="hidden" style="margin-top:12px;padding:12px;background:#f0f7f2;border-radius:10px;font-size:14px;line-height:1.8"></div>
-
-      <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
-      <div class="muted">Need help? WhatsApp: <a href="https://wa.me/237681548365">+237 681 548 365</a><br>Email: support@cvapay.online<br>Mon - Sat: 8am - 8pm</div>
-    </div>
-  </div>
-
-  <div class="footer">© 2026 CvaPay • Cameroon → Nigeria • Secure payments powered by Flutterwave<br>Your money is only sent to a bank-verified account name.</div>
 </div>
 
+<div class="tabs">
+  <button id="tabSend" class="active" onclick="showTab('send')">Send Money</button>
+  <button id="tabTrack" onclick="showTab('track')">Track</button>
+</div>
+
+<!-- SEND -->
+<div id="view-send" class="section active">
+  <div class="card">
+    <div class="rate-row">
+      <div><small>1 XAF =</small><div class="r"><span id="liveRate">2.2544</span> NGN</div></div>
+      <div style="text-align:right"><span class="live">● LIVE</span><br><small id="rateUpdated" style="display:block;margin-top:4px"></small></div>
+    </div>
+
+    <div class="amount-label">YOU SEND</div>
+    <div class="amount-box"><span>XAF</span><input id="amountXAF" inputmode="numeric" placeholder="0" oninput="updateCalc()"></div>
+    <div class="quick">
+      <button onclick="setAmt(10000)">10,000</button>
+      <button onclick="setAmt(50000)">50,000</button>
+      <button onclick="setAmt(100000)">100,000</button>
+      <button onclick="setAmt(200000)">200,000</button>
+    </div>
+
+    <div class="receive-box"><div><small>RECEIVER GETS</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">2.2544</b></div></div>
+
+    <label>Your Name</label>
+    <input id="senderName" placeholder="Full name">
+    <label>Your Phone</label>
+    <input id="senderPhone" placeholder="670 123 456" inputmode="numeric">
+
+    <label>Receiver Bank</label>
+    <select id="receiverBank"><option value="">Select bank</option></select>
+
+    <label>Account Number</label>
+    <div class="row">
+      <input id="receiverAccount" placeholder="10 digits" maxlength="10" inputmode="numeric">
+      <button class="verify-btn" onclick="verifyAccount()" id="verifyBtn">Verify</button>
+    </div>
+    <div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div>
+    <div class="err-box" id="verifyError"></div>
+
+    <label>Account Name</label>
+    <input id="receiverName" placeholder="Verify account to fill" readonly>
+
+    <button class="cta" onclick="createOrder()" id="createBtn">Continue</button>
+    <div class="muted">Min 1,000 XAF • Secured by Flutterwave</div>
+  </div>
+
+  <!-- PAY -->
+  <div class="card pay-card" id="paySection" style="display:none">
+    <div style="display:flex;justify-content:space-between"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
+    <label>Pay with</label>
+    <select id="payNetwork"><option value="MTN">MTN MoMo</option><option value="ORANGEMONEY">Orange Money</option></select>
+    <label>MoMo Number</label>
+    <input id="payerPhone" placeholder="670 123 456" inputmode="numeric">
+    <button class="cta cta-dark" onclick="payWithMomo()" id="payBtn">Pay <span id="payAmountLabel"></span></button>
+    <div id="payStatusBox" style="display:none" class="status-pill"><b>Check your phone</b><br><span id="payStatusText">Enter your MoMo PIN to approve.</span></div>
+    <button class="cta" style="background:#fff;color:#111;border:1.5px solid #e8eaee;margin-top:10px" onclick="notifySentManual()">I sent manually</button>
+  </div>
+
+  <div class="card" id="paidSection" style="display:none">
+    <div class="ok-box" style="display:block">✅ Payment received<br><span id="paidText" style="font-weight:400"></span></div>
+  </div>
+</div>
+
+<!-- TRACK -->
+<div id="view-track" class="section">
+  <div class="card">
+    <label>Order ID</label>
+    <div class="row"><input id="trackId" placeholder="CVA..."><button class="verify-btn" onclick="trackOrder()">Track</button></div>
+    <div id="trackResult" style="display:none;margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <div class="track-item"><span>Support</span><b>+237 681 548 365</b></div>
+    <div class="track-item"><span>Email</span><b>support@cvapay.online</b></div>
+    <div class="track-item"><span>Hours</span><b>8am - 8pm</b></div>
+  </div>
+</div>
+
+<div class="footer">© 2026 CvaPay • Cameroon → Nigeria</div>
+
 <script>
-let RATE = 2.2544;
-let currentOrder = null;
-let verified = false;
-let verifiedBankName = "";
-let pollTimer = null;
-
-// Load rate
-async function loadRate(){
-  try{
-    const r = await fetch('/rate'); const d = await r.json();
-    if(d.rate){ RATE = d.rate; document.getElementById('liveRate').textContent = RATE.toFixed(4); document.getElementById('calcRate').textContent = RATE.toFixed(4); if(d.updatedAt) document.getElementById('rateUpdated').textContent = 'Updated: ' + new Date(d.updatedAt).toLocaleTimeString(); updateCalc(); }
-  }catch(e){}
+let RATE=2.2544, currentOrder=null, verified=false, verifiedBankName="", pollTimer=null;
+function showTab(t){
+  document.getElementById('view-send').classList.toggle('active', t==='send');
+  document.getElementById('view-track').classList.toggle('active', t==='track');
+  document.getElementById('tabSend').classList.toggle('active', t==='send');
+  document.getElementById('tabTrack').classList.toggle('active', t==='track');
 }
-loadRate(); setInterval(loadRate, 60000);
-
-// Load banks
-async function loadBanks(){
-  const sel = document.getElementById('receiverBank');
-  try{
-    const r = await fetch('/banks-ng'); const banks = await r.json();
-    sel.innerHTML = '<option value="">Select Bank...</option>';
-    banks.forEach(b=>{ const o=document.createElement('option'); o.value=b.code; o.textContent=b.name; o.dataset.name=b.name; sel.appendChild(o); });
-  }catch(e){ sel.innerHTML='<option value="">Could not load banks - refresh</option>'; }
-}
+async function loadRate(){ try{ const r=await fetch('/rate'); const d=await r.json(); if(d.rate){ RATE=d.rate; document.getElementById('liveRate').textContent=RATE.toFixed(4); document.getElementById('calcRate').textContent=RATE.toFixed(4); if(d.updatedAt) document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString(); updateCalc(); } }catch(e){} }
+loadRate(); setInterval(loadRate,60000);
+async function loadBanks(){ const sel=document.getElementById('receiverBank'); try{ const r=await fetch('/banks-ng'); const banks=await r.json(); sel.innerHTML='<option value="">Select bank</option>'; banks.forEach(b=>{ const o=document.createElement('option'); o.value=b.code; o.textContent=b.name; o.dataset.name=b.name; sel.appendChild(o); }); }catch(e){} }
 loadBanks();
-
-// Reset verify if bank/account changes
-document.getElementById('receiverBank').addEventListener('change', resetVerify);
-document.getElementById('receiverAccount').addEventListener('input', resetVerify);
-function resetVerify(){ verified=false; verifiedBankName=""; document.getElementById('verifyBox').style.display='none'; document.getElementById('receiverName').value=''; document.getElementById('receiverAccount').readOnly=false; document.getElementById('verifyError').style.display='none'; }
-
+document.getElementById('receiverBank').addEventListener('change',resetVerify);
+document.getElementById('receiverAccount').addEventListener('input',resetVerify);
+function resetVerify(){ verified=false; document.getElementById('verifyBox').style.display='none'; document.getElementById('receiverName').value=''; document.getElementById('receiverAccount').readOnly=false; document.getElementById('verifyError').style.display='none'; }
+function setAmt(v){ document.getElementById('amountXAF').value=v; updateCalc(); }
+function updateCalc(){ const xaf=Number(document.getElementById('amountXAF').value||0); document.getElementById('calcReceive').textContent=Math.floor(xaf*RATE).toLocaleString()+' NGN'; }
 async function verifyAccount(){
-  const acc = document.getElementById('receiverAccount').value.trim();
-  const sel = document.getElementById('receiverBank');
-  const bankCode = sel.value; verifiedBankName = sel.options[sel.selectedIndex]?.dataset?.name || sel.options[sel.selectedIndex]?.text || "";
-  const errBox = document.getElementById('verifyError');
-  errBox.style.display='none';
-  if(!bankCode) return alert('Pick a bank first');
-  if(acc.length !== 10) return alert('Enter 10-digit account number');
-  const btn = document.getElementById('verifyBtn'); btn.innerHTML='<span class="spinner"></span> Verifying...'; btn.disabled=true;
+  const acc=document.getElementById('receiverAccount').value.trim();
+  const sel=document.getElementById('receiverBank'); const bankCode=sel.value;
+  verifiedBankName=sel.options[sel.selectedIndex]?.dataset?.name||"";
+  const err=document.getElementById('verifyError'); err.style.display='none';
+  if(!bankCode) return alert('Select bank');
+  if(acc.length!==10) return alert('Enter 10 digits');
+  const btn=document.getElementById('verifyBtn'); btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
   try{
-    const r = await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc, account_bank:bankCode})});
-    const d = await r.json();
-    if(d.success){
-      verified=true;
-      document.getElementById('receiverName').value = d.account_name;
-      document.getElementById('verifiedNameText').textContent = d.account_name;
-      document.getElementById('verifyBox').style.display='block';
-      document.getElementById('receiverAccount').readOnly=true;
-    } else {
-      errBox.textContent = d.error || 'Account not found. Check number and bank.'; errBox.style.display='block';
-    }
-  }catch(e){ errBox.textContent='Network error - try again.'; errBox.style.display='block'; }
-  btn.textContent='Verify ✓'; btn.disabled=false;
+    const r=await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc,account_bank:bankCode})});
+    const d=await r.json();
+    if(d.success){ verified=true; document.getElementById('receiverName').value=d.account_name; document.getElementById('verifiedNameText').textContent=d.account_name; document.getElementById('verifyBox').style.display='block'; document.getElementById('receiverAccount').readOnly=true; }
+    else{ err.textContent=d.error||'Not found'; err.style.display='block'; }
+  }catch(e){ err.textContent='Try again'; err.style.display='block'; }
+  btn.textContent='Verify'; btn.disabled=false;
 }
-
-function updateCalc(){
-  const xaf = Number(document.getElementById('amountXAF').value||0);
-  document.getElementById('calcSend').textContent = xaf.toLocaleString()+' XAF';
-  document.getElementById('calcReceive').textContent = Math.floor(xaf*RATE).toLocaleString()+' NGN';
-}
-
-function scrollToOrder(){ document.getElementById('orderCard').scrollIntoView({behavior:'smooth'}); }
-
 async function createOrder(){
-  const senderName = document.getElementById('senderName').value.trim();
-  const senderPhone = document.getElementById('senderPhone').value.trim();
-  const receiverName = document.getElementById('receiverName').value.trim();
-  const receiverAccount = document.getElementById('receiverAccount').value.trim();
-  const sel = document.getElementById('receiverBank');
-  const receiverBankCode = sel.value;
-  const amountXAF = Number(document.getElementById('amountXAF').value);
+  const senderName=document.getElementById('senderName').value.trim();
+  const senderPhone=document.getElementById('senderPhone').value.trim();
+  const receiverName=document.getElementById('receiverName').value.trim();
+  const receiverAccount=document.getElementById('receiverAccount').value.trim();
+  const receiverBankCode=document.getElementById('receiverBank').value;
+  const amountXAF=Number(document.getElementById('amountXAF').value);
   if(!senderName) return alert('Enter your name');
   if(!senderPhone) return alert('Enter your phone');
-  if(!verified || !receiverName) return alert('⚠️ Please tap VERIFY first - we must verify the account name from the bank before you pay.');
-  if(!amountXAF || amountXAF < 1000) return alert('Minimum is 1,000 XAF');
-  const btn = document.getElementById('createBtn'); btn.disabled=true; btn.textContent='Creating order...';
+  if(!verified||!receiverName) return alert('Verify account first');
+  if(!amountXAF||amountXAF<1000) return alert('Minimum 1,000 XAF');
+  const btn=document.getElementById('createBtn'); btn.disabled=true; btn.textContent='Please wait...';
   try{
-    const r = await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,receiverBankName:verifiedBankName,amountXAF,verifiedName:receiverName})});
-    const d = await r.json();
-    if(!d.success) throw new Error(d.error||'Failed');
-    currentOrder = d.order;
-    document.getElementById('payOrderId').textContent = currentOrder.id;
-    document.getElementById('payOrderSummary').textContent = `${currentOrder.amountXAF.toLocaleString()} XAF → ${currentOrder.amountNGN.toLocaleString()} NGN to ${currentOrder.receiverName} (${currentOrder.receiverAccount})`;
-    document.getElementById('payAmountLabel').textContent = currentOrder.amountXAF.toLocaleString()+' XAF';
-    document.getElementById('payerPhone').value = senderPhone;
-    document.getElementById('paySection').classList.remove('hidden');
-    document.getElementById('emptyPay').classList.add('hidden');
+    const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,receiverBankName:verifiedBankName,amountXAF,verifiedName:receiverName})});
+    const d=await r.json(); if(!d.success) throw new Error(d.error||'Failed');
+    currentOrder=d.order;
+    document.getElementById('payOrderId').textContent=currentOrder.id;
+    document.getElementById('payOrderSummary').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';
+    document.getElementById('payAmountLabel').textContent=currentOrder.amountXAF.toLocaleString()+' XAF';
+    document.getElementById('payerPhone').value=senderPhone;
+    document.getElementById('paySection').style.display='block';
     document.getElementById('paySection').scrollIntoView({behavior:'smooth'});
   }catch(e){ alert(e.message); }
-  btn.disabled=false; btn.textContent='Continue → Pay with MoMo Pop-up';
+  btn.disabled=false; btn.textContent='Continue';
 }
-
 async function payWithMomo(){
-  if(!currentOrder) return alert('Create order first');
-  const network = document.getElementById('payNetwork').value;
-  const payerPhone = document.getElementById('payerPhone').value.trim();
-  if(!payerPhone) return alert('Enter your MoMo number');
-  const btn = document.getElementById('payBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Sending pop-up...';
+  if(!currentOrder) return;
+  const network=document.getElementById('payNetwork').value;
+  const payerPhone=document.getElementById('payerPhone').value.trim();
+  if(!payerPhone) return alert('Enter MoMo number');
+  const btn=document.getElementById('payBtn'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> Sending...';
   try{
-    const r = await fetch('/pay-momo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id, payerPhone, network, payerName:document.getElementById('senderName').value, payerEmail:'customer@cvapay.online'})});
-    const d = await r.json();
-    if(!d.success) throw new Error(d.error||'MoMo charge failed');
-    document.getElementById('payStatusBox').classList.remove('hidden');
-    document.getElementById('payStatusText').textContent = `Pop-up sent to ${payerPhone} (${network}). Enter your MoMo PIN on your phone to approve ${currentOrder.amountXAF.toLocaleString()} XAF.`;
-    document.getElementById('payStatusSmall').textContent = 'Order: '+currentOrder.id+' • Waiting for approval...';
+    const r=await fetch('/pay-momo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerPhone,network,payerName:document.getElementById('senderName').value,payerEmail:'customer@cvapay.online'})});
+    const d=await r.json(); if(!d.success) throw new Error((d.error||'Failed')+' | '+JSON.stringify(d.details||{}).slice(0,200));
+    document.getElementById('payStatusBox').style.display='block';
+    document.getElementById('payStatusText').textContent='Pop-up sent to '+payerPhone+'. Enter your MoMo PIN.';
     startPolling();
   }catch(e){ alert(e.message); }
-  btn.disabled=false; btn.textContent='Pay '+currentOrder.amountXAF.toLocaleString()+' XAF - Send Pop-up to My Phone 📲';
+  btn.disabled=false; btn.textContent='Pay '+currentOrder.amountXAF.toLocaleString()+' XAF';
 }
-
-function startPolling(){
-  if(pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async ()=>{
-    try{
-      const r = await fetch('/payment-status/'+currentOrder.id); const d = await r.json();
-      if(d.status === 'paid_momo' || d.status === 'payout_sent'){
-        clearInterval(pollTimer);
-        document.getElementById('paySection').classList.add('hidden');
-        document.getElementById('paidSection').classList.remove('hidden');
-        document.getElementById('paidText').textContent = `${currentOrder.amountXAF.toLocaleString()} XAF received via MoMo. Sending ${currentOrder.amountNGN.toLocaleString()} NGN to ${currentOrder.receiverName}. Order: ${currentOrder.id}`;
-      }
-    }catch(e){}
-  }, 5000);
-}
-
-async function notifySentManual(){
-  if(!currentOrder) return;
-  if(!confirm('Did you send '+currentOrder.amountXAF.toLocaleString()+' XAF manually to MTN 681548365 / Orange 689352097 with ref '+currentOrder.id+'?')) return;
-  const r = await fetch('/notify-sent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id, payMethod:'Manual MoMo'})});
-  const d = await r.json();
-  if(d.success) alert('Noted! Admin will verify your manual payment and pay out. Track with ID: '+currentOrder.id);
-  else alert(d.error||'Failed');
-}
-
-async function trackOrder(){
-  const id = document.getElementById('trackId').value.trim();
-  if(!id) return alert('Enter Order ID');
-  const box = document.getElementById('trackResult'); box.classList.remove('hidden'); box.innerHTML='Checking...';
-  try{
-    const r = await fetch('/order/'+id); const o = await r.json();
-    if(o.error) throw new Error(o.error);
-    const statusMap = {waiting_payment:'⏳ Waiting for MoMo Payment', waiting_momo_approval:'📲 Pop-up Sent - Enter PIN on Your Phone', user_claims_sent:'⚠️ You said you sent - Admin verifying', paid_momo:'✅ MoMo Payment Received - Paying Out Now', payout_sent:'💸 Payout Sent to Nigeria ✅', payment_not_received:'❌ Payment Not Received'};
-    box.innerHTML = `<b>Order:</b> ${o.id} | Receipt: ${o.receiptId||''}<br><b>Status:</b> ${statusMap[o.status]||o.status}<br><b>Sent:</b> ${o.amountXAF?.toLocaleString()} XAF → <b>Receiver gets:</b> ${o.amountNGN?.toLocaleString()} NGN<br><b>Receiver:</b> ${o.receiverName} - ${o.receiverAccount}<br><b>Rate:</b> ${o.rate} ${o.declineReason?'<br><b style="color:#b71c1c">Note:</b> '+o.declineReason:''}`;
-  }catch(e){ box.innerHTML='❌ '+e.message; }
-}
+function startPolling(){ if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(async()=>{ try{ const r=await fetch('/payment-status/'+currentOrder.id); const d=await r.json(); if(d.status==='paid_momo'||d.status==='payout_sent'){ clearInterval(pollTimer); document.getElementById('paySection').style.display='none'; document.getElementById('paidSection').style.display='block'; document.getElementById('paidText').textContent=currentOrder.amountXAF.toLocaleString()+' XAF received. Sending '+currentOrder.amountNGN.toLocaleString()+' NGN to '+currentOrder.receiverName+'. Order '+currentOrder.id; } }catch(e){} },5000); }
+async function notifySentManual(){ if(!currentOrder) return; if(!confirm('Did you send '+currentOrder.amountXAF.toLocaleString()+' XAF to MTN 681548365 / Orange 689352097 with ref '+currentOrder.id+'?')) return; const r=await fetch('/notify-sent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payMethod:'Manual MoMo'})}); const d=await r.json(); alert(d.success?'Noted. Track with '+currentOrder.id:(d.error||'Failed')); }
+async function trackOrder(){ const id=document.getElementById('trackId').value.trim(); if(!id) return alert('Enter Order ID'); const box=document.getElementById('trackResult'); box.style.display='block'; box.innerHTML='Checking...'; try{ const r=await fetch('/order/'+id); const o=await r.json(); if(o.error) throw new Error(o.error); const m={waiting_payment:'Waiting for payment',waiting_momo_approval:'Pop-up sent - Enter PIN',user_claims_sent:'Verifying payment',paid_momo:'Payment received - Paying out',payout_sent:'Payout sent ✅',payment_not_received:'Payment not received'}; box.innerHTML=`<b>${o.id}</b><br>${m[o.status]||o.status}<br>${o.amountXAF?.toLocaleString()} XAF → ${o.amountNGN?.toLocaleString()} NGN<br>${o.receiverName} - ${o.receiverAccount}${o.declineReason?'<br><span style="color:#b71c1c">'+o.declineReason+'</span>':''}`; }catch(e){ box.innerHTML='❌ '+e.message; } }
 </script>
 </body>
 </html>
