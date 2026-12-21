@@ -49,6 +49,13 @@ input[readonly]{background:#f7f9fb}
 .footer{text-align:center;padding:18px;color:#aaa;font-size:12px}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.pay-num{display:flex;justify-content:space-between;align-items:center;background:#f7f9fb;border:1px solid #eef0f2;border-radius:12px;padding:13px 14px;margin-top:10px}
+.pay-num b{font-size:17px}
+.pay-num small{color:#666}
+.copy-btn{border:0;background:#0a1a2e;color:#fff;padding:8px 14px;border-radius:20px;font-weight:700;font-size:13px}
+.ref-box{background:#0a1a2e;color:#fff;border-radius:12px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.ref-box b{font-size:15px;letter-spacing:.3px}
+.ref-box .copy-btn{background:#00b96f}
 </style>
 </head>
 <body>
@@ -73,14 +80,34 @@ input[readonly]{background:#f7f9fb}
     <button class="cta" onclick="createOrder()" id="createBtn">Continue</button>
     <div class="muted">Min 1,000 XAF • Secured by Flutterwave</div>
   </div>
+
+  <!-- MANUAL PAY - CVA NUMBERS -->
   <div class="card" id="paySection" style="display:none">
-    <div style="display:flex;justify-content:space-between"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
-    <label>Pay with</label><select id="payNetwork"><option value="MTN">MTN MoMo</option><option value="ORANGEMONEY">Orange Money</option></select>
-    <label>MoMo Number</label><input id="payerPhone" placeholder="670 123 456" inputmode="numeric">
-    <button class="cta cta-dark" onclick="payWithMomo()" id="payBtn">Pay <span id="payAmountLabel"></span></button>
-    <div id="payStatusBox" style="display:none" class="status-pill"><b>Check your phone</b><br><span id="payStatusText">Enter your MoMo PIN to approve.</span></div>
-    <button class="cta" style="background:#fff;color:#111;border:1.5px solid #e8eaee;margin-top:10px" onclick="notifySentManual()">I sent manually</button>
+    <div style="display:flex;justify-content:space-between;align-items:center"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
+    <div class="status-pill" style="background:#f0f9f3"><b>Send <span id="payAmountLabel2"></span> to CvaPay:</b><br>Use one of the numbers below. Use your Order ID as reference.</div>
+
+    <label>Pay With</label>
+    <select id="payNetwork" onchange="updatePayNumber()"><option value="MTN">MTN MoMo</option><option value="ORANGEMONEY">Orange Money</option></select>
+
+    <div class="pay-num">
+      <div><small id="payNumberLabel">MTN MoMo Number</small><br><b id="payNumber">681548365</b><br><small id="payNumberName">Na Eteh</small></div>
+      <button class="copy-btn" onclick="copyPayNumber()">Copy</button>
+    </div>
+
+    <div class="pay-num">
+      <div><small>Amount to Send</small><br><b id="payAmountBig">0 XAF</b></div>
+      <button class="copy-btn" onclick="copyAmount()">Copy</button>
+    </div>
+
+    <div class="ref-box">
+      <div><small style="opacity:.7">REFERENCE - MUST USE THIS</small><br><b id="payRef"></b></div>
+      <button class="copy-btn" onclick="copyRef()">Copy</button>
+    </div>
+
+    <button class="cta cta-dark" onclick="notifySentManual()" id="sentBtn">I Have Sent ✅</button>
+    <div class="muted">After sending, tap I Have Sent. Admin will verify and pay out. Check Track tab for status.</div>
   </div>
+
   <div class="card" id="paidSection" style="display:none"><div class="ok-box" style="display:block">✅ Payment received<br><span id="paidText" style="font-weight:400"></span></div></div>
 </div>
 
@@ -98,6 +125,7 @@ input[readonly]{background:#f7f9fb}
 
 <script>
 let RATE=2.2544, currentOrder=null, verified=false, verifiedBankName="", pollTimer=null;
+const CVA_NUMBERS = { MTN:{number:'681548365', name:'Na Eteh', label:'MTN MoMo Number'}, ORANGEMONEY:{number:'689352097', name:'Solomon Ekene', label:'Orange Money Number'} };
 function showTab(t){ document.getElementById('view-send').classList.toggle('active', t==='send'); document.getElementById('view-track').classList.toggle('active', t==='track'); document.getElementById('tabSend').classList.toggle('active', t==='send'); document.getElementById('tabTrack').classList.toggle('active', t==='track'); if(t==='track') loadMyOrders(); }
 async function loadRate(){ try{ const r=await fetch('/rate'); const d=await r.json(); if(d.rate){ RATE=d.rate; document.getElementById('liveRate').textContent=RATE.toFixed(4); document.getElementById('calcRate').textContent=RATE.toFixed(4); if(d.updatedAt) document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString(); updateCalc(); } }catch(e){} }
 loadRate(); setInterval(loadRate,60000);
@@ -143,32 +171,43 @@ async function createOrder(){
     saveMyOrder(currentOrder);
     document.getElementById('payOrderId').textContent=currentOrder.id;
     document.getElementById('payOrderSummary').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';
-    document.getElementById('payAmountLabel').textContent=currentOrder.amountXAF.toLocaleString()+' XAF';
-    document.getElementById('payerPhone').value=senderPhone;
+    document.getElementById('payAmountLabel2').textContent=currentOrder.amountXAF.toLocaleString()+' XAF';
+    document.getElementById('payAmountBig').textContent=currentOrder.amountXAF.toLocaleString()+' XAF';
+    document.getElementById('payRef').textContent=currentOrder.id;
+    updatePayNumber();
     document.getElementById('paySection').style.display='block';
     document.getElementById('paySection').scrollIntoView({behavior:'smooth'});
   }catch(e){ alert(e.message); }
   btn.disabled=false; btn.textContent='Continue';
 }
-async function payWithMomo(){
-  if(!currentOrder) return;
-  const network=document.getElementById('payNetwork').value;
-  const payerPhone=document.getElementById('payerPhone').value.trim();
-  if(!payerPhone) return alert('Enter MoMo number');
-  const btn=document.getElementById('payBtn'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> Sending...';
-  try{
-    const r=await fetch('/pay-momo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerPhone,network,payerName:document.getElementById('senderName').value,payerEmail:'customer@cvapay.online'})});
-    const d=await r.json(); if(!d.success) throw new Error((d.error||'Failed')+' | '+JSON.stringify(d.details||{}).slice(0,200));
-    document.getElementById('payStatusBox').style.display='block';
-    document.getElementById('payStatusText').textContent='Pop-up sent to '+payerPhone+'. Enter your MoMo PIN.';
-    startPolling();
-  }catch(e){ alert(e.message); }
-  btn.disabled=false; btn.textContent='Pay '+currentOrder.amountXAF.toLocaleString()+' XAF';
+function updatePayNumber(){
+  const net=document.getElementById('payNetwork').value;
+  const info=CVA_NUMBERS[net]||CVA_NUMBERS.MTN;
+  document.getElementById('payNumber').textContent=info.number;
+  document.getElementById('payNumberName').textContent=info.name;
+  document.getElementById('payNumberLabel').textContent=info.label;
 }
-function startPolling(){ if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(async()=>{ try{ const r=await fetch('/payment-status/'+currentOrder.id); const d=await r.json(); if(d.status==='paid_momo'||d.status==='payout_sent'){ clearInterval(pollTimer); document.getElementById('paySection').style.display='none'; document.getElementById('paidSection').style.display='block'; document.getElementById('paidText').textContent=currentOrder.amountXAF.toLocaleString()+' XAF received. Sending '+currentOrder.amountNGN.toLocaleString()+' NGN to '+currentOrder.receiverName+'. Order '+currentOrder.id; } }catch(e){} },5000); }
-async function notifySentManual(){ if(!currentOrder) return; if(!confirm('Did you send '+currentOrder.amountXAF.toLocaleString()+' XAF to MTN 681548365 / Orange 689352097 with ref '+currentOrder.id+'?')) return; const r=await fetch('/notify-sent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payMethod:'Manual MoMo'})}); const d=await r.json(); alert(d.success?'Noted. Check Track tab for status.':(d.error||'Failed')); }
+function copyText(txt, msg){ if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>alert(msg)); } else { const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); alert(msg); } }
+function copyPayNumber(){ copyText(document.getElementById('payNumber').textContent, 'Number copied: '+document.getElementById('payNumber').textContent); }
+function copyAmount(){ if(!currentOrder) return; copyText(String(currentOrder.amountXAF), 'Amount copied: '+currentOrder.amountXAF.toLocaleString()+' XAF'); }
+function copyRef(){ if(!currentOrder) return; copyText(currentOrder.id, 'Reference copied: '+currentOrder.id); }
+async function notifySentManual(){
+  if(!currentOrder) return;
+  const net=document.getElementById('payNetwork').value;
+  const info=CVA_NUMBERS[net]||CVA_NUMBERS.MTN;
+  if(!confirm('Did you send '+currentOrder.amountXAF.toLocaleString()+' XAF to '+info.label+' '+info.number+' ('+info.name+') with reference '+currentOrder.id+'?')) return;
+  const btn=document.getElementById('sentBtn'); btn.disabled=true; btn.textContent='Sending...';
+  try{
+    const r=await fetch('/notify-sent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id, payMethod: net==='MTN'?'MTN MoMo':'Orange Money'})});
+    const d=await r.json();
+    if(!d.success) throw new Error(d.error||'Failed');
+    alert('✅ Noted! Admin will verify your payment. Check Track tab for status.');
+    showTab('track'); openTrack(currentOrder.id);
+  }catch(e){ alert(e.message); }
+  btn.disabled=false; btn.textContent='I Have Sent ✅';
+}
 
-// ===== AUTO-TRACK - SINGLE SOURCE OF TRUTH - FIXED =====
+// ===== AUTO-TRACK - FIXED =====
 let trackPollTimer = null;
 let currentTrackId = null;
 function getMyOrders(){ try{ return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]'); }catch(e){ return []; } }
@@ -221,7 +260,7 @@ function retryOrder(orderId){
   showTab('send');
   const saved=getMyOrders().find(o=>o.id===orderId);
   if(saved){ document.getElementById('amountXAF').value=saved.amountXAF; updateCalc(); }
-  alert('Order '+orderId+' was not received. Please send again with the same Order ID as reference, then tap "I sent manually" or Pay again.');
+  alert('Order '+orderId+' was not received. Please send again with the same Order ID as reference, then tap "I Have Sent".');
 }
 </script>
 </body>
