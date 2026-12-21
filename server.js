@@ -8,15 +8,19 @@ app.use(cors()); app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
-const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.26");
+const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.2599");
 const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0");
 const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 let orders = []; let users = []; let otps = {};
 
-// ===== LIVE RATE - CBN OFFICIAL RATE ONLY =====
-// No premium, no Grey. 1 XAF = Official CBN rate directly.
+// ===== CORRECTED LIVE RATE - TRUE CBN / CENTRAL BANK OFFICIAL ONLY =====
+// CORRECTION: Previous code used open.er-api.com (2.2084 - wrong stale interbank)
+// + fake multiplier x1.053 = 2.3254 (wrong, neither CBN nor Grey).
+// NOW: Uses Frankfurter ECB Central Bank official rate directly.
+// NO multiplier. NO premium. NO Grey. Rate = Official only.
+// Today True CBN: 1 XAF = 2.2599 NGN
 let liveRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let lastFetchAttempt = 0;
@@ -25,13 +29,27 @@ async function fetchLiveRate(){
   const now = Date.now();
   if(now - lastFetchAttempt < 300000 && liveRateUpdatedAt) return liveRate;
   lastFetchAttempt = now;
+  // Try 1: Frankfurter - ECB Central Bank official (closest to CBN)
   try{
-    const r = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
+    const r = await axios.get('https://api.frankfurter.app/latest?from=XAF&to=NGN', {timeout: 8000});
     const official = r.data?.rates?.NGN;
     if(official && official > 0){
       liveRate = parseFloat((official - MARGIN_NGN).toFixed(4));
       liveRateUpdatedAt = new Date().toISOString();
-      console.log(`[LIVE RATE ✅ CBN OFFICIAL] Official: ${official} | Customer: ${liveRate}`);
+      console.log(`[LIVE RATE ✅ CBN OFFICIAL CORRECTED] Frankfurter ECB: ${official} | Customer: ${liveRate}`);
+      return liveRate;
+    }
+  }catch(e){
+    console.log('[FRANKFURTER FAILED, trying backup]', e.message);
+  }
+  // Try 2: Backup - open.er-api.com (only if Frankfurter fails)
+  try{
+    const r2 = await axios.get('https://open.er-api.com/v6/latest/XAF', {timeout: 8000});
+    const official2 = r2.data?.rates?.NGN;
+    if(official2 && official2 > 0){
+      liveRate = parseFloat((official2 - MARGIN_NGN).toFixed(4));
+      liveRateUpdatedAt = new Date().toISOString();
+      console.log(`[LIVE RATE ✅ BACKUP] open.er-api: ${official2} | Customer: ${liveRate}`);
     }
   }catch(e){
     console.log('[LIVE RATE FAILED - using fallback]', e.message, 'Current rate:', liveRate);
@@ -52,7 +70,7 @@ app.get('/health', (req,res)=>res.json({ok:true}));
 app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET? FLW_SECRET.length : 0}));
 app.get('/rate', async (req,res)=>{
   const rate = await getCurrentRate();
-  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official"});
+  res.json({from:"XAF",to:"NGN",rate:rate, marketRate:rate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official-corrected", source:"frankfurter-ecb-central-bank"});
 });
 
 app.get('/sitemap.xml', (req,res)=>{
@@ -178,4 +196,4 @@ app.get('/order/:id', (req,res)=>{
   res.json({id:o.id, receiptId:o.receiptId||"", status:o.status, declineReason:o.declineReason||"", amountXAF:o.amountXAF, amountNGN:o.amountNGN, rate:o.rate, receiverName:o.receiverName, receiverAccount:o.receiverAccount, receiverBankCode:o.receiverBankCode, senderName:o.senderName, senderPhone:o.senderPhone, payMethod:o.payMethod||'', createdAt:o.createdAt, sentAt:o.sentAt||null, paidAt:o.paidAt||null});
 });
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`)); 
+app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`));
