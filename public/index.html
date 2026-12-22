@@ -10,8 +10,8 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}
 button{cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:#fff;position:sticky;top:0;z-index:10}
-.logo-img{height:42px;width:auto;display:block;border-radius:8px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid #eef0f2;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.logo-img{height:58px;width:168px;object-fit:cover;object-position:left center;display:block}
 .top-right{display:flex;gap:8px;align-items:center}
 .icon-btn{width:38px;height:38px;border-radius:50%;background:#f2f4f7;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
 .tabs{display:flex;background:#fff;margin:0 16px;margin-top:12px;border-radius:12px;padding:4px}
@@ -74,7 +74,7 @@ input[readonly]{background:#f7f9fb}
 </style>
 </head>
 <body>
-<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:22px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><button class="icon-btn" onclick="showTab('track')">🔍</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
+<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:24px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
 <div class="tabs"><button id="tabSend" class="active" onclick="showTab('send')">Send Money</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
 
 <div id="view-send" class="section active">
