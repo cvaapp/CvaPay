@@ -7,17 +7,32 @@ require('dotenv').config();
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
 const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.28");
 const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0");
-const ADMIN_KEY = process.env.ADMIN_KEY || "cvapay123";
+// ===== ADMIN SECURITY - PRIVATE =====
+// Set this in Render -> Environment: ADMIN_PASSWORD = Ycele2001#
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Ycele2001#";
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
+
+function requireAdmin(req,res,next){
+  const pwd = req.headers['x-admin-password'] || req.body?.adminPassword || req.body?.adminKey;
+  if(pwd === ADMIN_PASSWORD) return next();
+  return res.status(401).json({error:"Unauthorized - Admin only"});
+}
+
+// Block old public admin completely - BEFORE static
+app.get('/admin.html', (req,res)=> res.status(404).send('Not found'));
+app.get('/admin', (req,res)=> res.status(404).send('Not found'));
+
+// Only serve secret admin page - APIs inside are still password-protected
+// If you want it even more hidden, this file must be named admin-cva-7821.html in public/
+app.use(express.static(path.join(__dirname, 'public')));
 
 let orders = [];
 let users = [];
@@ -74,13 +89,13 @@ async function sendWhatsApp(msg){
 }
 
 app.get('/health', (req,res)=>res.json({ok:true}));
-app.get('/test-key', (req,res)=>res.json({hasKey: !!FLW_SECRET, first10: FLW_SECRET ? FLW_SECRET.slice(0,10)+'...' : 'EMPTY', length: FLW_SECRET ? FLW_SECRET.length : 0}));
-app.get('/test-whatsapp', async (req,res)=>{
+// /test-key REMOVED - it leaked key info
+app.get('/test-whatsapp', requireAdmin, async (req,res)=>{
   await sendWhatsApp(`🧪 CvaPay Test - Alerts WORKING! Time: ${new Date().toLocaleString()}`);
   res.json({sent:true, to: ADMIN_WHATSAPP, hasTelegram: !!(TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID), hasCallMeBot: !!CALLMEBOT_APIKEY});
 });
 app.get('/rate', async (req,res)=>{ res.json({from:"XAF",to:"NGN",rate:liveRate, marketRate:liveRate, margin:MARGIN_NGN, updatedAt:liveRateUpdatedAt, live:true, type:"cbn-official-true", source:liveRateSource, cbnUsdNgn, usdXaf}); });
-app.get('/rate/refresh', async (req,res)=>{ await fetchLiveRate(); res.json({refreshed:true, rate:liveRate, updatedAt:liveRateUpdatedAt, source:liveRateSource}); });
+app.get('/rate/refresh', requireAdmin, async (req,res)=>{ await fetchLiveRate(); res.json({refreshed:true, rate:liveRate, updatedAt:liveRateUpdatedAt, source:liveRateSource}); });
 
 app.get('/sitemap.xml', (req,res)=>{
   res.type('application/xml');
@@ -228,9 +243,8 @@ app.post('/notify-sent', (req,res)=>{
   res.json({success:true, order});
 });
 
-// ===== ADMIN =====
-app.post('/verify-account', async (req,res)=>{
-  if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
+// ===== ADMIN - ALL PROTECTED BY requireAdmin =====
+app.post('/verify-account', requireAdmin, async (req,res)=>{
   const {orderId, account_number, account_bank} = req.body;
   const order = orders.find(o=>o.id===orderId);
   try{
@@ -240,21 +254,18 @@ app.post('/verify-account', async (req,res)=>{
     res.json({success:true, account_name:name, data: r.data?.data});
   }catch(e){ res.status(500).json({success:false, error:"Verify failed", details:e.response?.data||e.message}); }
 });
-app.post('/admin-manual-verify', (req,res)=>{
-  if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
+app.post('/admin-manual-verify', requireAdmin, (req,res)=>{
   const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
   order.verifiedManually=true; order.verifiedName=req.body.verifiedName||"Verified manually by admin";
   if(req.body.verifiedName) order.receiverName = req.body.verifiedName;
   res.json({success:true, order});
 });
-app.post('/admin-decline', (req,res)=>{
-  if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
+app.post('/admin-decline', requireAdmin, (req,res)=>{
   const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
   order.status="payment_not_received"; order.declineReason=req.body.reason||"Payment not received. Please check and send again with correct Reference.";
   res.json({success:true, order});
 });
-app.post('/admin-confirm', async (req,res)=>{
-  if(req.body.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong key"});
+app.post('/admin-confirm', requireAdmin, async (req,res)=>{
   const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
   if(order.status!=="paid_momo" && order.status!=="user_claims_sent" && order.status!=="waiting_payment") return res.status(400).json({error:"Order already processed: "+order.status});
   if(!order.verifiedManually && !order.verifiedViaFlutterwave) return res.status(400).json({error:"SAFETY BLOCK: Verify account first"});
@@ -265,7 +276,37 @@ app.post('/admin-confirm', async (req,res)=>{
     res.json({success:true,order});
   }catch(e){ res.status(500).json({error:"Payout failed",details:e.response?.data||e.message}); }
 });
-app.get('/orders',(req,res)=>{ if(req.query.adminKey!==ADMIN_KEY) return res.status(403).json({error:"Wrong"}); res.json([...orders].reverse()); });
+// New secure admin routes used by admin-cva-7821.html
+app.get('/admin/orders', requireAdmin, (req,res)=>{ res.json([...orders].reverse()); });
+app.post('/admin/rate', requireAdmin, async (req,res)=>{
+  const newRate = parseFloat(req.body.rate);
+  if(!newRate || newRate<=0) return res.status(400).json({error:"Invalid rate"});
+  liveRate = newRate; liveRateUpdatedAt = new Date().toISOString(); liveRateSource = "manual-admin";
+  res.json({success:true, rate:liveRate});
+});
+app.post('/admin/approve', requireAdmin, (req,res)=>{ // alias for admin-confirm
+  const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
+  // For manual approve flow, just mark as paid_momo so confirm can payout - or call confirm logic via redirect
+  res.json({success:true, order, note:"Use Mark Paid to payout via Flutterwave"});
+});
+app.post('/admin/mark-paid', requireAdmin, async (req,res)=>{
+  const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
+  if(order.status!=="paid_momo" && order.status!=="user_claims_sent" && order.status!=="waiting_payment") return res.status(400).json({error:"Order already processed: "+order.status});
+  if(!order.verifiedManually && !order.verifiedViaFlutterwave) return res.status(400).json({error:"SAFETY BLOCK: Verify account first"});
+  try{
+    const r=await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
+    order.status="payout_sent"; order.paidAt=new Date().toISOString();
+    sendWhatsApp(`💸 PAYOUT SENT ✅ Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
+    res.json({success:true,order});
+  }catch(e){ res.status(500).json({error:"Payout failed",details:e.response?.data||e.message}); }
+});
+app.post('/admin/decline', requireAdmin, (req,res)=>{
+  const order=orders.find(o=>o.id===req.body.orderId); if(!order) return res.status(404).json({error:"Not found"});
+  order.status="payment_not_received"; order.declineReason=req.body.reason||"Payment not received. Please check and send again with correct Reference.";
+  res.json({success:true, order});
+});
+// Legacy /orders - NOW PROTECTED, old ?adminKey=cvapay123 will FAIL
+app.get('/orders', requireAdmin, (req,res)=>{ res.json([...orders].reverse()); });
 app.get('/order/:id', (req,res)=>{
   const o = orders.find(x=>x.id===req.params.id);
   if(!o) return res.status(404).json({error:"Order not found"});
