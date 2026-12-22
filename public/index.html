@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CvaPay</title>
 <meta name="description" content="CvaPay - Send XAF to NGN">
+<link rel="icon" href="/logo.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}
 button{cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:#fff;position:sticky;top:0;z-index:10}
-.logo{font-size:22px;font-weight:900}.logo span{color:#00b96f}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:#fff;position:sticky;top:0;z-index:10}
+.logo-img{height:42px;width:auto;display:block}
 .top-right{display:flex;gap:8px;align-items:center}
 .icon-btn{width:38px;height:38px;border-radius:50%;background:#f2f4f7;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
 .tabs{display:flex;background:#fff;margin:0 16px;margin-top:12px;border-radius:12px;padding:4px}
@@ -61,24 +62,19 @@ input[readonly]{background:#f7f9fb}
 .bank-item{padding:12px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid #f5f5f5}
 .bank-item:last-child{border:0}
 .bank-item:active,.bank-item:hover{background:#f0f9f3}
-/* RECEIPT */
 .receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-end;justify-content:center}
 .receipt-overlay.open{display:flex}
 .receipt{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow-y:auto}
 .receipt-head{text-align:center;padding-bottom:14px;border-bottom:2px dashed #e8eaee}
-.receipt-head .logo{font-size:24px}
-.receipt-head .ok{font-size:28px;margin:8px 0 4px}
-.receipt-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f5f5f5;font-size:14px}
-.receipt-row span{color:#888}
-.receipt-row b{text-align:right}
-.receipt-total{display:flex;justify-content:space-between;background:#f0f9f3;padding:14px;border-radius:12px;margin-top:14px}
-.receipt-total b{font-size:18px;color:#0a7a42}
+.receipt-head .ok{font-size:20px;margin:8px 0 4px;color:#0a7a42;font-weight:800}
+.receipt-logo{height:48px;width:auto}
 .receipt-btns{display:flex;gap:10px;margin-top:16px}
 .receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
+.receipt-img{width:100%;border-radius:8px;border:1px solid #eee;display:block;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">Cva<span>Pay</span></div><div class="top-right"><button class="icon-btn" onclick="showTab('track')">🔍</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
+<div class="top"><img src="/logo.png" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:22px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><button class="icon-btn" onclick="showTab('track')">🔍</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
 <div class="tabs"><button id="tabSend" class="active" onclick="showTab('send')">Send Money</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
 
 <div id="view-send" class="section active">
@@ -141,35 +137,26 @@ input[readonly]{background:#f7f9fb}
 <div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this) closeReceipt()">
   <div class="receipt" id="receiptContent">
     <div class="receipt-head">
-      <div class="logo">Cva<span>Pay</span></div>
-      <div class="ok">✅ Transfer Successful</div>
+      <img src="/logo.png" class="receipt-logo" alt="CvaPay" onerror="this.style.display='none'">
+      <div class="ok">Transaction Receipt</div>
       <div class="muted" id="receiptDate"></div>
     </div>
-    <div class="receipt-row"><span>Receipt ID</span><b id="rReceiptId"></b></div>
-    <div class="receipt-row"><span>Order ID</span><b id="rOrderId"></b></div>
-    <div class="receipt-row"><span>Sender</span><b id="rSender"></b></div>
-    <div class="receipt-row"><span>Receiver</span><b id="rReceiver"></b></div>
-    <div class="receipt-row"><span>Bank</span><b id="rBank"></b></div>
-    <div class="receipt-row"><span>Account</span><b id="rAccount"></b></div>
-    <div class="receipt-row"><span>Paid via</span><b id="rPayMethod"></b></div>
-    <div class="receipt-row"><span>Rate</span><b id="rRate"></b></div>
-    <div class="receipt-row"><span>You Sent</span><b id="rSent"></b></div>
-    <div class="receipt-total"><span>Receiver Got</span><b id="rGot"></b></div>
-    <div class="muted" style="margin-top:12px">Thank you for using CvaPay.<br>Support: +237 681 548 365 • support@cvapay.online</div>
+    <img id="receiptImagePreview" class="receipt-img" alt="Receipt image">
     <div class="receipt-btns">
-      <button style="background:#0a1a2e;color:#fff" onclick="shareReceipt()">Share 📤</button>
-      <button style="background:#00b96f;color:#fff" onclick="downloadReceipt()">Download 🧾</button>
+      <button style="background:#0a1a2e;color:#fff" onclick="shareReceiptImage()">Share Image 📤</button>
+      <button style="background:#00b96f;color:#fff" onclick="downloadReceiptImage()">Download Image 🖼️</button>
     </div>
     <button onclick="closeReceipt()" style="width:100%;margin-top:10px;padding:12px;border:0;background:#f2f4f7;border-radius:12px;font-weight:700">Close</button>
   </div>
 </div>
 
-<div class="footer">© 2026 CvaPay • Cameroon → Nigeria</div>
+<div class="footer"><img src="/logo.png" style="height:30px;width:auto;opacity:.8" onerror="this.style.display='none'"><br>© 2026 CvaPay • Cameroon → Nigeria<br>PAY • TRANSFER • GROW</div>
 
 <script>
 let RATE=2.2544, currentOrder=null, verified=false, verifiedBankName="", pollTimer=null;
 let allBanks=[], selectedBankCode="", selectedBankName="";
-let currentReceipt = null;
+let currentReceipt = null, currentReceiptImageUrl = null;
+let logoImgCache = null;
 const CVA_NUMBERS = { MTN:{number:'681548365', name:'Na Eteh', label:'MTN MoMo Number'}, ORANGEMONEY:{number:'689352097', name:'Solomon Ekene', label:'Orange Money Number'} };
 function showTab(t){ document.getElementById('view-send').classList.toggle('active', t==='send'); document.getElementById('view-track').classList.toggle('active', t==='track'); document.getElementById('tabSend').classList.toggle('active', t==='send'); document.getElementById('tabTrack').classList.toggle('active', t==='track'); if(t==='track') loadMyOrders(); }
 async function loadRate(){ try{ const r=await fetch('/rate'); const d=await r.json(); if(d.rate){ RATE=d.rate; document.getElementById('liveRate').textContent=RATE.toFixed(4); document.getElementById('calcRate').textContent=RATE.toFixed(4); if(d.updatedAt) document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString(); updateCalc(); } }catch(e){} }
@@ -282,40 +269,134 @@ async function notifySentManual(){
   btn.disabled=false; btn.textContent='I Have Sent ✅';
 }
 
-// ===== RECEIPT 🧾 =====
-function openReceipt(o){
+// ===== PROFESSIONAL RECEIPT WITH REAL LOGO =====
+function loadLogo(){
+  return new Promise((resolve)=>{
+    if(logoImgCache) return resolve(logoImgCache);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>{ logoImgCache = img; resolve(img); };
+    img.onerror = ()=> resolve(null);
+    img.src = '/logo.png';
+  });
+}
+function fitText(x, text, maxWidth, font){
+  x.font = font;
+  let t = String(text);
+  while(x.measureText(t).width > maxWidth && t.length > 4){ t = t.slice(0,-2); }
+  return t.length < String(text).length ? t.slice(0,-1)+'..' : t;
+}
+async function drawReceiptImage(o){
+  const logo = await loadLogo();
+  const W = 1080, H = 1680;
+  const c = document.createElement('canvas'); c.width=W; c.height=H;
+  const x = c.getContext('2d');
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  // Navy header
+  x.fillStyle='#0A1A2E'; x.fillRect(0,0,W,250);
+  if(logo){
+    // Draw logo on white rounded pill so it pops on navy
+    x.fillStyle='#FFFFFF';
+    x.beginPath(); x.roundRect(54, 52, 440, 146, 20); x.fill();
+    // Keep logo aspect - logo is ~ 1080x480 wide, fit inside pill
+    const iw = 400, ih = 400 * (logo.height / logo.width);
+    x.drawImage(logo, 74, 52 + (146-ih)/2, iw, ih);
+  } else {
+    x.fillStyle='#FFFFFF'; x.font='900 52px Arial'; x.textAlign='left'; x.fillText('CvaPay', 64, 110);
+  }
+  x.textAlign='right'; x.fillStyle='#FFFFFF'; x.font='700 28px Arial'; x.fillText('TRANSACTION', W-64, 110);
+  x.fillStyle='#9AA8BC'; x.font='26px Arial'; x.fillText('RECEIPT', W-64, 150);
+  x.fillStyle='#9AA8BC'; x.font='22px Arial'; x.fillText('PAY • TRANSFER • GROW', W-64, 190);
+  x.fillStyle='#C9A227'; x.fillRect(0,250,W,6);
+  // Status + Date
+  x.fillStyle='#0A7A42'; x.font='900 30px Arial'; x.textAlign='left'; x.fillText('●  SUCCESSFUL', 64, 330);
+  x.fillStyle='#666666'; x.font='26px Arial'; x.textAlign='right';
+  const d = new Date(o.paidAt||o.createdAt);
+  x.fillText(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+'  •  '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}), W-64, 330);
+  // Amount Hero
+  x.textAlign='center';
+  x.fillStyle='#888888'; x.font='26px Arial'; x.fillText('AMOUNT RECEIVED', W/2, 400);
+  x.fillStyle='#0A1A2E'; x.font='900 78px Arial';
+  x.fillText(Number(o.amountNGN).toLocaleString()+' NGN', W/2, 490);
+  x.fillStyle='#666666'; x.font='28px Arial';
+  x.fillText('From  '+Number(o.amountXAF).toLocaleString()+' XAF  •  Rate  1 XAF = '+o.rate+' NGN', W/2, 538);
+  x.strokeStyle='#E8EAEE'; x.setLineDash([10,10]); x.lineWidth=2;
+  x.beginPath(); x.moveTo(64,580); x.lineTo(W-64,580); x.stroke(); x.setLineDash([]);
+  x.textAlign='left'; x.fillStyle='#0A1A2E'; x.font='900 28px Arial'; x.fillText('TRANSACTION DETAILS', 64, 635);
+  const rows = [
+    ['Reference', o.receiptId||'-'],
+    ['Order ID', o.id],
+    ['Sender Name', o.senderName],
+    ['Sender Phone', o.senderPhone],
+    ['Beneficiary', o.receiverName],
+    ['Beneficiary Bank', o.receiverBankName||o.receiverBankCode],
+    ['Account Number', o.receiverAccount],
+    ['Payment Method', o.payMethod||o.payerNetwork||'Mobile Money'],
+    ['Exchange Rate', '1 XAF = '+o.rate+' NGN'],
+    ['Amount Sent', Number(o.amountXAF).toLocaleString()+' XAF'],
+    ['Fee', '0 NGN  •  Included in rate'],
+    ['Status', 'PAID  •  Completed'],
+  ];
+  let y = 685;
+  rows.forEach(([k,v], i)=>{
+    if(i%2===0){ x.fillStyle='#F7F8FA'; x.fillRect(64, y-32, W-128, 58); }
+    x.fillStyle='#7A8695'; x.font='26px Arial'; x.textAlign='left'; x.fillText(k.toUpperCase(), 84, y+6);
+    x.fillStyle='#0A1A2E'; x.font='700 28px Arial'; x.textAlign='right';
+    const val = fitText(x, v, 520, '700 28px Arial');
+    x.fillText(val, W-84, y+6);
+    y += 58;
+  });
+  // PAID Stamp
+  x.save();
+  x.translate(W-210, 660);
+  x.rotate(-0.18);
+  x.strokeStyle='#0A7A42'; x.lineWidth=4; x.setLineDash([6,4]);
+  x.strokeRect(-130,-48,260,96);
+  x.fillStyle='#0A7A42'; x.font='900 44px Arial'; x.textAlign='center';
+  x.fillText('PAID', 0, 15);
+  x.restore();
+  const boxY = y + 30;
+  x.fillStyle='#F0F9F3'; x.fillRect(64, boxY, W-128, 118);
+  x.fillStyle='#0A7A42'; x.font='700 26px Arial'; x.textAlign='left';
+  x.fillText('✓  Verified Transaction', 90, boxY+44);
+  x.fillStyle='#666666'; x.font='24px Arial';
+  x.fillText('This receipt confirms the amount above was paid to the', 90, boxY+80);
+  const fy = H - 130;
+  x.strokeStyle='#E8EAEE'; x.lineWidth=2; x.beginPath(); x.moveTo(64,fy-50); x.lineTo(W-64,fy-50); x.stroke();
+  x.fillStyle='#999999'; x.font='24px Arial'; x.textAlign='center';
+  x.fillText('CvaPay  •  support@cvapay.online  •  +237 681 548 365', W/2, fy);
+  x.fillText('This is a computer-generated receipt. No signature required.', W/2, fy+36);
+  x.fillText('Verify at cvapay.online  •  '+ (o.receiptId||o.id), W/2, fy+72);
+  return c;
+}
+async function openReceipt(o){
   currentReceipt = o;
   document.getElementById('receiptDate').textContent = new Date(o.paidAt||o.createdAt).toLocaleString();
-  document.getElementById('rReceiptId').textContent = o.receiptId || '-';
-  document.getElementById('rOrderId').textContent = o.id;
-  document.getElementById('rSender').textContent = `${o.senderName} (${o.senderPhone})`;
-  document.getElementById('rReceiver').textContent = o.receiverName;
-  document.getElementById('rBank').textContent = o.receiverBankName || o.receiverBankCode;
-  document.getElementById('rAccount').textContent = o.receiverAccount;
-  document.getElementById('rPayMethod').textContent = o.payMethod || o.payerNetwork || 'MoMo';
-  document.getElementById('rRate').textContent = '1 XAF = ' + o.rate + ' NGN';
-  document.getElementById('rSent').textContent = Number(o.amountXAF).toLocaleString() + ' XAF';
-  document.getElementById('rGot').textContent = Number(o.amountNGN).toLocaleString() + ' NGN';
+  const canvas = await drawReceiptImage(o);
+  currentReceiptImageUrl = canvas.toDataURL('image/png');
+  document.getElementById('receiptImagePreview').src = currentReceiptImageUrl;
   document.getElementById('receiptOverlay').classList.add('open');
 }
 function closeReceipt(){ document.getElementById('receiptOverlay').classList.remove('open'); }
-function receiptText(){
-  const o = currentReceipt; if(!o) return '';
-  return `🧾 CvaPay RECEIPT\n✅ Transfer Successful\n\nReceipt ID: ${o.receiptId||'-'}\nOrder ID: ${o.id}\nDate: ${new Date(o.paidAt||o.createdAt).toLocaleString()}\n\nSender: ${o.senderName} (${o.senderPhone})\nReceiver: ${o.receiverName}\nBank: ${o.receiverBankName||o.receiverBankCode}\nAccount: ${o.receiverAccount}\nPaid via: ${o.payMethod||o.payerNetwork||'MoMo'}\nRate: 1 XAF = ${o.rate} NGN\n\nYou Sent: ${Number(o.amountXAF).toLocaleString()} XAF\nReceiver Got: ${Number(o.amountNGN).toLocaleString()} NGN\n\nThank you for using CvaPay.\nSupport: +237 681 548 365`;
+async function shareReceiptImage(){
+  if(!currentReceipt) return;
+  try{
+    const canvas = await drawReceiptImage(currentReceipt);
+    canvas.toBlob(async (blob)=>{
+      const file = new File([blob], `CvaPay-Receipt-${currentReceipt.id}.png`, {type:'image/png'});
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file], title:'CvaPay Receipt', text:'My CvaPay receipt'}); return; }catch(e){}
+      }
+      downloadReceiptImage();
+    }, 'image/png');
+  }catch(e){ downloadReceiptImage(); }
 }
-async function shareReceipt(){
-  const txt = receiptText();
-  if(navigator.share){ try{ await navigator.share({title:'CvaPay Receipt', text: txt}); return; }catch(e){} }
-  copyText(txt, 'Receipt copied - paste it on WhatsApp');
-}
-function downloadReceipt(){
-  const txt = receiptText();
-  const blob = new Blob([txt], {type:'text/plain'});
+function downloadReceiptImage(){
+  if(!currentReceiptImageUrl) return;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `CvaPay-Receipt-${currentReceipt.id}.txt`;
+  a.href = currentReceiptImageUrl;
+  a.download = `CvaPay-Receipt-${currentReceipt.id}.png`;
   a.click();
-  alert('Receipt downloaded. Screenshot the receipt popup for a nice image proof.');
 }
 
 // ===== AUTO-TRACK =====
@@ -354,7 +435,7 @@ async function refreshTrackDetail(orderId){
     const o=await fetchOrderFresh(orderId);
     loadMyOrdersSilent();
     const retryBtn=o.status==='payment_not_received'?`<br><button onclick="retryOrder('${o.id}')" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#0a1a2e;color:#fff;font-weight:800">Pay Again / Retry</button>`:'';
-    const receiptBtn=o.status==='payout_sent'?`<br><button onclick="viewReceiptFor('${o.id}')" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:12px;background:#00b96f;color:#fff;font-weight:800">🧾 View Receipt</button>`:'';
+    const receiptBtn=o.status==='payout_sent'?`<br><button onclick="viewReceiptFor('${o.id}')" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:12px;background:#00b96f;color:#fff;font-weight:800">🧾 View Receipt Image</button>`:'';
     box.innerHTML=`<b>Status:</b> <span style="color:${statusColor(o.status)}">${statusLabel(o.status)}</span><br><b>Sent:</b> ${o.amountXAF?.toLocaleString()} XAF → <b>Gets:</b> ${o.amountNGN?.toLocaleString()} NGN<br><b>Receiver:</b> ${o.receiverName} - ${o.receiverAccount}<br><b>Rate:</b> ${o.rate}${o.declineReason?`<br><span style="color:#b71c1c"><b>Reason:</b> ${o.declineReason}</span>`:''}${o.receiptId?`<br><b>Receipt:</b> ${o.receiptId}`:''}${retryBtn}${receiptBtn}`;
   }catch(e){ box.innerHTML='❌ '+e.message; }
 }
