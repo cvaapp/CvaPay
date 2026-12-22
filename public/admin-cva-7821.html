@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CvaPay Admin - Private</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,sans-serif}body{background:#0a1a2e;color:#fff;max-width:600px;margin:0 auto;padding:16px}
+input,button{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin-top:10px}
+input{background:#fff;color:#111}button{background:#00b96f;color:#fff;font-weight:800}
+.card{background:#fff;color:#111;border-radius:14px;padding:14px;margin-top:12px}
+.small{font-size:12px;opacity:.7}.err{color:#ff6b6b;margin-top:10px;display:none}
+.order{border-bottom:1px solid #eee;padding:10px 0}.order:last-child{border:0}
+.btns{display:flex;gap:8px;margin-top:8px}.btns button{padding:10px;font-size:14px}
+.approve{background:#0a7a42}.decline{background:#b71c1c}.paid{background:#0a1a2e}
+</style></head>
+<body>
+<div id="loginBox">
+<h2>🔒 CvaPay Admin</h2><p class="small">Private - Authorized only</p>
+<input id="pwd" type="password" placeholder="Admin password">
+<button onclick="login()">Unlock Admin</button>
+<div class="err" id="loginErr">❌ Wrong password</div>
+</div>
+
+<div id="adminBox" style="display:none">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Orders</h2><button onclick="logout()" style="width:auto;padding:8px 14px;background:#ff4444">Logout</button></div>
+<div class="card">
+<label>Rate: 1 XAF =</label>
+<input id="rateInput" type="number" step="0.0001">
+<button onclick="updateRate()">Update Rate</button>
+</div>
+<div class="card"><b>All Orders</b><button onclick="loadOrders()" style="background:#0a1a2e;margin-top:10px">↻ Refresh</button><div id="orders"></div></div>
+</div>
+
+<script>
+function getPwd(){ return sessionStorage.getItem('cva_admin_pwd')||''; }
+async function api(path, method='GET', body){
+  const r = await fetch(path, {method, headers:{'Content-Type':'application/json','X-Admin-Password': getPwd()}, body: body?JSON.stringify(body):undefined});
+  if(r.status===401) throw new Error('UNAUTHORIZED');
+  return r.json();
+}
+async function login(){
+  const pwd = document.getElementById('pwd').value;
+  if(!pwd) return;
+  sessionStorage.setItem('cva_admin_pwd', pwd);
+  try{ await api('/admin/orders'); document.getElementById('loginBox').style.display='none'; document.getElementById('adminBox').style.display='block'; loadOrders(); loadRate(); }
+  catch(e){ sessionStorage.removeItem('cva_admin_pwd'); document.getElementById('loginErr').style.display='block'; }
+}
+function logout(){ sessionStorage.removeItem('cva_admin_pwd'); location.reload(); }
+async function loadRate(){ try{ const d=await api('/rate'); document.getElementById('rateInput').value=d.rate; }catch(e){} }
+async function updateRate(){ const rate=Number(document.getElementById('rateInput').value); if(!rate) return alert('Enter rate'); await api('/admin/rate','POST',{rate}); alert('Rate updated to '+rate); }
+async function loadOrders(){
+  try{
+    const orders = await api('/admin/orders');
+    const box=document.getElementById('orders');
+    if(!orders.length){ box.innerHTML='<p>No orders</p>'; return; }
+    box.innerHTML = orders.map(o=>`
+      <div class="order">
+        <b>${o.id}</b> • ${o.status}<br>
+        ${o.senderName} (${o.senderPhone}) • ${o.amountXAF} XAF → ${o.amountNGN} NGN<br>
+        To: ${o.receiverName} • ${o.receiverBankName} • ${o.receiverAccount}<br>
+        <small>${new Date(o.createdAt).toLocaleString()}</small>
+        <div class="btns">
+          <button class="approve" onclick="adminAction('${o.id}','approve')">Approve</button>
+          <button class="paid" onclick="adminAction('${o.id}','mark-paid')">Mark Paid</button>
+          <button class="decline" onclick="adminAction('${o.id}','decline')">Decline</button>
+        </div>
+      </div>`).join('');
+  }catch(e){ alert('Session expired - login again'); logout(); }
+}
+async function adminAction(id, action){
+  if(!confirm(action+' '+id+'?')) return;
+  try{ await api('/admin/'+action,'POST',{orderId:id}); loadOrders(); }catch(e){ alert('Failed - check password'); }
+}
+// Auto-login if already unlocked in this tab
+if(getPwd()){ document.getElementById('pwd').value=getPwd(); login(); }
+</script></body></html>
