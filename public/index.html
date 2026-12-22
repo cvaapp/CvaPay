@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CvaPay</title>
 <meta name="description" content="CvaPay - Send XAF to NGN">
-<link rel="icon" href="/logo.png">
+<link rel="icon" href="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}
 button{cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:#fff;position:sticky;top:0;z-index:10}
-.logo-img{height:42px;width:auto;display:block}
+.logo-img{height:42px;width:auto;display:block;border-radius:8px}
 .top-right{display:flex;gap:8px;align-items:center}
 .icon-btn{width:38px;height:38px;border-radius:50%;background:#f2f4f7;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
 .tabs{display:flex;background:#fff;margin:0 16px;margin-top:12px;border-radius:12px;padding:4px}
@@ -67,14 +67,14 @@ input[readonly]{background:#f7f9fb}
 .receipt{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow-y:auto}
 .receipt-head{text-align:center;padding-bottom:14px;border-bottom:2px dashed #e8eaee}
 .receipt-head .ok{font-size:20px;margin:8px 0 4px;color:#0a7a42;font-weight:800}
-.receipt-logo{height:48px;width:auto}
+.receipt-logo{height:48px;width:auto;border-radius:8px}
 .receipt-btns{display:flex;gap:10px;margin-top:16px}
 .receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
 .receipt-img{width:100%;border-radius:8px;border:1px solid #eee;display:block;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="top"><img src="/logo.png" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:22px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><button class="icon-btn" onclick="showTab('track')">🔍</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
+<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:22px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><button class="icon-btn" onclick="showTab('track')">🔍</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
 <div class="tabs"><button id="tabSend" class="active" onclick="showTab('send')">Send Money</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
 
 <div id="view-send" class="section active">
@@ -137,7 +137,7 @@ input[readonly]{background:#f7f9fb}
 <div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this) closeReceipt()">
   <div class="receipt" id="receiptContent">
     <div class="receipt-head">
-      <img src="/logo.png" class="receipt-logo" alt="CvaPay" onerror="this.style.display='none'">
+      <img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" class="receipt-logo" alt="CvaPay" onerror="this.style.display='none'">
       <div class="ok">Transaction Receipt</div>
       <div class="muted" id="receiptDate"></div>
     </div>
@@ -150,13 +150,14 @@ input[readonly]{background:#f7f9fb}
   </div>
 </div>
 
-<div class="footer"><img src="/logo.png" style="height:30px;width:auto;opacity:.8" onerror="this.style.display='none'"><br>© 2026 CvaPay • Cameroon → Nigeria<br>PAY • TRANSFER • GROW</div>
+<div class="footer"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:30px;width:auto;opacity:.9;border-radius:6px" onerror="this.style.display='none'"><br>© 2026 CvaPay • Cameroon → Nigeria<br>PAY • TRANSFER • GROW</div>
 
 <script>
 let RATE=2.2544, currentOrder=null, verified=false, verifiedBankName="", pollTimer=null;
 let allBanks=[], selectedBankCode="", selectedBankName="";
 let currentReceipt = null, currentReceiptImageUrl = null;
 let logoImgCache = null;
+const LOGO_URL = "https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg";
 const CVA_NUMBERS = { MTN:{number:'681548365', name:'Na Eteh', label:'MTN MoMo Number'}, ORANGEMONEY:{number:'689352097', name:'Solomon Ekene', label:'Orange Money Number'} };
 function showTab(t){ document.getElementById('view-send').classList.toggle('active', t==='send'); document.getElementById('view-track').classList.toggle('active', t==='track'); document.getElementById('tabSend').classList.toggle('active', t==='send'); document.getElementById('tabTrack').classList.toggle('active', t==='track'); if(t==='track') loadMyOrders(); }
 async function loadRate(){ try{ const r=await fetch('/rate'); const d=await r.json(); if(d.rate){ RATE=d.rate; document.getElementById('liveRate').textContent=RATE.toFixed(4); document.getElementById('calcRate').textContent=RATE.toFixed(4); if(d.updatedAt) document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString(); updateCalc(); } }catch(e){} }
@@ -277,7 +278,7 @@ function loadLogo(){
     img.crossOrigin = 'anonymous';
     img.onload = ()=>{ logoImgCache = img; resolve(img); };
     img.onerror = ()=> resolve(null);
-    img.src = '/logo.png';
+    img.src = LOGO_URL;
   });
 }
 function fitText(x, text, maxWidth, font){
@@ -292,13 +293,10 @@ async function drawReceiptImage(o){
   const c = document.createElement('canvas'); c.width=W; c.height=H;
   const x = c.getContext('2d');
   x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
-  // Navy header
   x.fillStyle='#0A1A2E'; x.fillRect(0,0,W,250);
   if(logo){
-    // Draw logo on white rounded pill so it pops on navy
     x.fillStyle='#FFFFFF';
     x.beginPath(); x.roundRect(54, 52, 440, 146, 20); x.fill();
-    // Keep logo aspect - logo is ~ 1080x480 wide, fit inside pill
     const iw = 400, ih = 400 * (logo.height / logo.width);
     x.drawImage(logo, 74, 52 + (146-ih)/2, iw, ih);
   } else {
@@ -308,12 +306,10 @@ async function drawReceiptImage(o){
   x.fillStyle='#9AA8BC'; x.font='26px Arial'; x.fillText('RECEIPT', W-64, 150);
   x.fillStyle='#9AA8BC'; x.font='22px Arial'; x.fillText('PAY • TRANSFER • GROW', W-64, 190);
   x.fillStyle='#C9A227'; x.fillRect(0,250,W,6);
-  // Status + Date
   x.fillStyle='#0A7A42'; x.font='900 30px Arial'; x.textAlign='left'; x.fillText('●  SUCCESSFUL', 64, 330);
   x.fillStyle='#666666'; x.font='26px Arial'; x.textAlign='right';
   const d = new Date(o.paidAt||o.createdAt);
   x.fillText(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+'  •  '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}), W-64, 330);
-  // Amount Hero
   x.textAlign='center';
   x.fillStyle='#888888'; x.font='26px Arial'; x.fillText('AMOUNT RECEIVED', W/2, 400);
   x.fillStyle='#0A1A2E'; x.font='900 78px Arial';
@@ -346,7 +342,6 @@ async function drawReceiptImage(o){
     x.fillText(val, W-84, y+6);
     y += 58;
   });
-  // PAID Stamp
   x.save();
   x.translate(W-210, 660);
   x.rotate(-0.18);
