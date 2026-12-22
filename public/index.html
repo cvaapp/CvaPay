@@ -351,17 +351,14 @@ async function drawReceiptImage(o){
   x.fillText('PAID', 0, 15);
   x.restore();
   const boxY = y + 30;
-  x.fillStyle='#F0F9F3'; x.fillRect(64, boxY, W-128, 118);
-  x.fillStyle='#0A7A42'; x.font='700 26px Arial'; x.textAlign='left';
-  x.fillText('✓  Verified Transaction', 90, boxY+44);
-  x.fillStyle='#666666'; x.font='24px Arial';
-  x.fillText('This receipt confirms the amount above was paid to the', 90, boxY+80);
+  x.fillStyle='#F0F9F3'; x.fillRect(64, boxY, W-128, 70);
+  x.fillStyle='#0A7A42'; x.font='700 26px Arial'; x.textAlign='center';
+  x.fillText('✓  Verified Transaction', W/2, boxY+44);
   const fy = H - 130;
   x.strokeStyle='#E8EAEE'; x.lineWidth=2; x.beginPath(); x.moveTo(64,fy-50); x.lineTo(W-64,fy-50); x.stroke();
   x.fillStyle='#999999'; x.font='24px Arial'; x.textAlign='center';
   x.fillText('CvaPay  •  support@cvapay.online  •  +237 681 548 365', W/2, fy);
-  x.fillText('This is a computer-generated receipt. No signature required.', W/2, fy+36);
-  x.fillText('Verify at cvapay.online  •  '+ (o.receiptId||o.id), W/2, fy+72);
+  x.fillText('Verify at cvapay.online  •  '+ (o.receiptId||o.id), W/2, fy+36);
   return c;
 }
 async function openReceipt(o){
