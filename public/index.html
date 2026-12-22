@@ -127,7 +127,7 @@ input[readonly]{background:#f7f9fb}
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">My Orders</b><button onclick="loadMyOrders()" style="border:0;background:#f2f4f7;padding:7px 12px;border-radius:20px;font-weight:700">↻ Refresh</button></div>
     <div id="myOrdersList" style="margin-top:12px"></div>
-    <div class="muted" style="text-align:left">Your orders are saved on this phone automatically. Tap any order to see live status.</div>
+    <div class="muted" style="text-align:left">Successful receipts stay for 24 hours. Other orders disappear after 2 minutes.</div>
   </div>
   <div class="card" id="trackDetailCard" style="display:none"><b id="trackDetailTitle">Order</b><div id="trackResult" style="margin-top:10px;font-size:14px;line-height:1.8"></div></div>
   <div class="card"><div class="track-item"><span>Support</span><b>+237 681 548 365</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
@@ -391,16 +391,52 @@ function downloadReceiptImage(){
   a.click();
 }
 
-// ===== AUTO-TRACK =====
+// ===== AUTO-TRACK + AUTO-EXPIRE =====
+// Rule: non-successful orders disappear after 2 min, successful (payout_sent) stay 24h then disappear
 let trackPollTimer = null;
 let currentTrackId = null;
 function getMyOrders(){ try{ return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]'); }catch(e){ return []; } }
-function saveMyOrder(order){ const list=getMyOrders(); if(!list.find(o=>o.id===order.id)){ list.unshift({id:order.id, amountXAF:order.amountXAF, amountNGN:order.amountNGN, receiverName:order.receiverName, receiverAccount:order.receiverAccount, createdAt:order.createdAt||new Date().toISOString()}); localStorage.setItem('cvapay_my_orders', JSON.stringify(list.slice(0,20))); } }
-function statusLabel(s){ const m={waiting_payment:'⏳ Waiting for payment', waiting_momo_approval:'📲 Pop-up sent - Enter PIN', user_claims_sent:'⚠️ Verifying payment', paid_momo:'✅ Received - Paying out', payout_sent:'💸 Sent ✅', payment_not_received:'❌ Not received'}; return m[s]||s; }
+function saveMyOrders(list){ localStorage.setItem('cvapay_my_orders', JSON.stringify(list.slice(0,20))); }
+function saveMyOrder(order){
+  const list=getMyOrders();
+  if(!list.find(o=>o.id===order.id)){
+    list.unshift({id:order.id, amountXAF:order.amountXAF, amountNGN:order.amountNGN, receiverName:order.receiverName, receiverAccount:order.receiverAccount, createdAt:order.createdAt||new Date().toISOString(), paidAt:order.paidAt||null, lastStatus:order.status||'waiting_payment'});
+    saveMyOrders(list);
+  }
+}
+function updateMyOrderStatus(orderId, status, paidAt){
+  const list=getMyOrders(); let changed=false;
+  list.forEach(o=>{ if(o.id===orderId){ o.lastStatus=status; if(paidAt) o.paidAt=paidAt; changed=true; } });
+  if(changed) saveMyOrders(list);
+}
+function shouldKeepOrder(o, now){
+  const created = new Date(o.createdAt||Date.now()).getTime();
+  const ageMs = now - created;
+  // Successful: keep 24h from creation (or from paidAt if we have it)
+  if(o.lastStatus==='payout_sent'){
+    const base = o.paidAt ? new Date(o.paidAt).getTime() : created;
+    return (now - base) < 24*60*60*1000;
+  }
+  // All other orders: keep only 2 minutes
+  return ageMs < 2*60*1000;
+}
+function pruneMyOrders(){
+  const now = Date.now();
+  const kept = getMyOrders().filter(o=>shouldKeepOrder(o, now));
+  saveMyOrders(kept);
+  return kept;
+}
+function statusLabel(s){ const m={waiting_payment:'⏳ Waiting', waiting_momo_approval:'📲 Pop-up sent - Enter PIN', user_claims_sent:'⚠️ Verifying payment', paid_momo:'✅ Received - Paying out', payout_sent:'💸 Sent ✅', payment_not_received:'❌ Not received'}; return m[s]||s; }
 function statusColor(s){ if(s==='payout_sent'||s==='paid_momo') return '#0a7a42'; if(s==='payment_not_received') return '#b71c1c'; return '#888'; }
 async function fetchOrderFresh(orderId){ const r=await fetch('/order/'+orderId,{cache:'no-store'}); const d=await r.json(); if(d.error) throw new Error(d.error); return d; }
 async function loadMyOrders(){
-  const box=document.getElementById('myOrdersList'); const list=getMyOrders();
+  const box=document.getElementById('myOrdersList');
+  // First, update status for each order from server, then prune
+  let list=getMyOrders();
+  for(const o of list){
+    try{ const f=await fetchOrderFresh(o.id); updateMyOrderStatus(o.id, f.status, f.paidAt); }catch(e){}
+  }
+  list=pruneMyOrders();
   if(!list.length){ box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>Your orders will appear here automatically.</div>'; return; }
   box.innerHTML='Loading...'; let html='';
   for(const o of list){
@@ -425,6 +461,7 @@ async function refreshTrackDetail(orderId){
   const box=document.getElementById('trackResult');
   try{
     const o=await fetchOrderFresh(orderId);
+    updateMyOrderStatus(orderId, o.status, o.paidAt);
     loadMyOrdersSilent();
     const retryBtn=o.status==='payment_not_received'?`<br><button onclick="retryOrder('${o.id}')" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#0a1a2e;color:#fff;font-weight:800">Pay Again / Retry</button>`:'';
     const receiptBtn=o.status==='payout_sent'?`<br><button onclick="viewReceiptFor('${o.id}')" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:12px;background:#00b96f;color:#fff;font-weight:800">🧾 View Receipt Image</button>`:'';
@@ -432,8 +469,9 @@ async function refreshTrackDetail(orderId){
   }catch(e){ box.innerHTML='❌ '+e.message; }
 }
 async function loadMyOrdersSilent(){
-  const box=document.getElementById('myOrdersList'); const list=getMyOrders();
-  if(!list.length||!box) return;
+  const box=document.getElementById('myOrdersList'); if(!box) return;
+  const list=pruneMyOrders();
+  if(!list.length){ box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>Your orders will appear here automatically.</div>'; return; }
   let html='';
   for(const o of list){
     let label='⏳ Waiting', color='#888', decline='', receiptBtn='';
@@ -448,6 +486,8 @@ function retryOrder(orderId){
   if(saved){ document.getElementById('amountXAF').value=saved.amountXAF; updateCalc(); }
   alert('Order '+orderId+' was not received. Please send again with the same Order ID as reference, then tap "I Have Sent".');
 }
+// Auto-prune every 30s so they disappear without refresh
+setInterval(()=>{ if(document.getElementById('view-track').classList.contains('active')) loadMyOrdersSilent(); }, 30000);
 </script>
 </body>
 </html>
