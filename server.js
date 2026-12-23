@@ -11,7 +11,7 @@ app.use(express.json());
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
 const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.28");
-const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0");
+const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0.03");
 // ===== ADMIN SECURITY - PRIVATE =====
 // Render -> Environment: ADMIN_PASSWORD = Ycele2001
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Ycele2001";
