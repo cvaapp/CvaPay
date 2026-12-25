@@ -11,7 +11,9 @@ app.use(express.json());
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
 const FLW_PUBLIC = process.env.FLUTTERWAVE_PUBLIC_KEY;
-const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.28");
+// No RATE env. Rate is fully automatic from live market.
+// This is only an emergency backup for the first seconds if the API is down.
+const FALLBACK_RATE = 2.25;
 const MARGIN_NGN = Math.min(Math.max(parseFloat(process.env.MARGIN_NGN || "0.03"), 0), 0.10);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
