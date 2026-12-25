@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
 const FLW_PUBLIC = process.env.FLUTTERWAVE_PUBLIC_KEY;
 const FALLBACK_RATE = parseFloat(process.env.RATE_XAF_TO_NGN || "2.28");
-const MARGIN_NGN = parseFloat(process.env.MARGIN_NGN || "0.03");
+const MARGIN_NGN = Math.min(Math.max(parseFloat(process.env.MARGIN_NGN || "0.03"), 0), 0.10);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
@@ -34,37 +34,42 @@ let users = [];
 let otps = {};
 
 let liveRate = FALLBACK_RATE;
+let marketRate = FALLBACK_RATE;
 let liveRateUpdatedAt = null;
 let liveRateSource = "fallback";
 let cbnUsdNgn = null;
 let usdXaf = null;
 
+// AUTO RATE: updates every 1 minute, follows market up and down
 async function fetchLiveRate(){
   try{
-    let usdNgn = null;
-    try{
-      const rCbn = await axios.get('https://api.monierate.com/v1/rates?currency=USD&source=cbn', {timeout:8000});
-      const d = rCbn.data?.data?.USD || rCbn.data?.USD || rCbn.data;
-      const buy = d?.buy || d?.sell || d?.rate;
-      if(buy && buy > 1000 && buy < 2000) usdNgn = parseFloat(buy);
-    }catch(e){ console.log('[MONIERATE FAILED]', e.message); }
-    if(!usdNgn){
-      const rUsd = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout:8000});
-      usdNgn = rUsd.data?.rates?.NGN;
-    }
-    const rXaf = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout:8000});
-    const xafPerUsd = rXaf.data?.rates?.XAF;
+    const r = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout:8000});
+    const usdNgn = r.data?.rates?.NGN;
+    const xafPerUsd = r.data?.rates?.XAF;
     if(!usdNgn || !xafPerUsd) throw new Error('Missing USD rates');
-    cbnUsdNgn = usdNgn; usdXaf = xafPerUsd;
-    liveRate = parseFloat(((usdNgn / xafPerUsd) - MARGIN_NGN).toFixed(4));
+
+    const newMarketRate = usdNgn / xafPerUsd;
+    const newRate = newMarketRate - MARGIN_NGN;
+
+    if(newMarketRate < 2.05 || newMarketRate > 2.65){
+      console.log(`[RATE REJECTED] market=${newMarketRate.toFixed(4)} USDNGN=${usdNgn} USDXAF=${xafPerUsd} margin=${MARGIN_NGN}`);
+      return liveRate;
+    }
+
+    cbnUsdNgn = usdNgn;
+    usdXaf = xafPerUsd;
+    marketRate = parseFloat(newMarketRate.toFixed(4));
+    liveRate = parseFloat(newRate.toFixed(4));
     liveRateUpdatedAt = new Date().toISOString();
-    liveRateSource = "cbn-cross";
-    console.log(`[LIVE RATE] ${liveRate}`);
-  }catch(e){ console.log('[RATE FAILED]', e.message, 'Current:', liveRate); }
+    liveRateSource = "usd-cross-auto";
+    console.log(`[LIVE RATE] market=${marketRate} cvapay=${liveRate} USDNGN=${usdNgn} USDXAF=${xafPerUsd} margin=${MARGIN_NGN}`);
+  }catch(e){
+    console.log('[RATE FAILED]', e.message, 'Keeping:', liveRate);
+  }
   return liveRate;
 }
 fetchLiveRate();
-setInterval(fetchLiveRate, 120000);
+setInterval(fetchLiveRate, 60000);
 
 async function sendWhatsApp(msg){
   try{
@@ -79,8 +84,8 @@ async function sendWhatsApp(msg){
 }
 
 app.get('/health', (req,res)=>res.json({ok:true}));
-app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:liveRate,marketRate:liveRate,margin:MARGIN_NGN,updatedAt:liveRateUpdatedAt,live:true,source:liveRateSource,cbnUsdNgn,usdXaf}));
-app.get('/rate/refresh', requireAdmin, async (req,res)=>{ await fetchLiveRate(); res.json({refreshed:true,rate:liveRate,updatedAt:liveRateUpdatedAt,source:liveRateSource}); });
+app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:liveRate,marketRate,margin:MARGIN_NGN,updatedAt:liveRateUpdatedAt,live:true,source:liveRateSource,cbnUsdNgn,usdXaf}));
+app.get('/rate/refresh', requireAdmin, async (req,res)=>{ await fetchLiveRate(); res.json({refreshed:true,rate:liveRate,marketRate,margin:MARGIN_NGN,updatedAt:liveRateUpdatedAt,source:liveRateSource}); });
 
 app.get('/sitemap.xml', (req,res)=>{
   res.type('application/xml');
@@ -254,14 +259,14 @@ app.get('/admin/orders', requireAdmin, (req,res)=>res.json([...orders].reverse()
 app.get('/orders', requireAdmin, (req,res)=>res.json([...orders].reverse()));
 app.post('/admin/rate', requireAdmin, (req,res)=>{
   const newRate=parseFloat(req.body.rate);
-  if(!newRate||newRate<=0) return res.status(400).json({error:"Invalid rate"});
+  if(!newRate||newRate<2.05||newRate>2.65) return res.status(400).json({error:"Invalid rate, must be between 2.05 and 2.65"});
   liveRate=newRate; liveRateUpdatedAt=new Date().toISOString(); liveRateSource="manual-admin";
   res.json({success:true,rate:liveRate});
 });
 app.get('/order/:id', (req,res)=>{
   const o=orders.find(x=>x.id===req.params.id);
   if(!o) return res.status(404).json({error:"Order not found"});
-  res.json({id:o.id,receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt});
+  res.json({id:o.id,receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod});
 });
 
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
