@@ -15,6 +15,7 @@ button{cursor:pointer}
 .logo-img{height:58px;width:168px;object-fit:cover;object-position:left center;display:block}
 .top-right{display:flex;gap:8px;align-items:center}
 .icon-btn{width:38px;height:38px;border-radius:50%;background:#f2f4f7;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
+.auth-btn{height:38px;padding:0 14px;border-radius:20px;background:#0a1a2e;color:#fff;border:0;font-weight:800;font-size:13px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#0a7a42;color:#fff;font-weight:700;font-size:14px;line-height:1.4;box-shadow:0 4px 14px rgba(10,122,66,.35);cursor:pointer}
 .notify-banner.warn{background:#b71c1c;box-shadow:0 4px 14px rgba(183,28,28,.35)}
 .notify-banner small{display:block;font-weight:400;opacity:.9;margin-top:2px}
@@ -45,7 +46,6 @@ input[readonly]{background:#f7f9fb}
 .err-box{display:none;margin-top:10px;background:#fdecea;padding:11px 12px;border-radius:10px;font-size:13px;color:#b71c1c}
 .cta{width:100%;padding:15px;border:0;border-radius:14px;background:#00b96f;color:#fff;font-size:16px;font-weight:800;margin-top:20px}
 .cta:disabled{background:#c2cdd6}
-.cta-dark{background:#0a1a2e}
 .muted{font-size:12px;color:#999;text-align:center;margin-top:10px}
 .section{display:none}.section.active{display:block}
 .status-pill{padding:12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5;margin-top:12px}
@@ -55,8 +55,7 @@ input[readonly]{background:#f7f9fb}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .pay-num{display:flex;justify-content:space-between;align-items:center;background:#f7f9fb;border:1px solid #eef0f2;border-radius:12px;padding:13px 14px;margin-top:10px}
-.pay-num b{font-size:17px}
-.pay-num small{color:#666}
+.pay-num b{font-size:17px}.pay-num small{color:#666}
 .ref-box{background:#0a1a2e;color:#fff;border-radius:12px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
 .ref-box b{font-size:15px;letter-spacing:.3px}
 .bank-wrap{position:relative}
@@ -74,10 +73,13 @@ input[readonly]{background:#f7f9fb}
 .receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
 .receipt-img{width:100%;border-radius:8px;border:1px solid #eee;display:block;margin-top:10px}
 .secure-row{display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:12px;color:#888;font-weight:700}
+.auth-tabs{display:flex;background:#f2f4f7;border-radius:12px;padding:4px;margin-top:14px}
+.auth-tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;font-weight:800;color:#888}
+.auth-tabs button.active{background:#0a1a2e;color:#fff}
 </style>
 </head>
 <body>
-<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:24px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
+<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:24px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><button class="auth-btn" id="authBtn" onclick="openAuth()">Login</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
 <div id="notifyBanner" class="notify-banner" onclick="dismissNotify()"></div>
 <div class="tabs"><button id="tabSend" class="active" onclick="showTab('send')">Send Money</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
 
@@ -109,14 +111,8 @@ input[readonly]{background:#f7f9fb}
   <div class="card" id="paySection" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
     <div class="status-pill" style="background:#f0f9f3"><b>Pay <span id="payAmountLabel2"></span> securely by card.</b><br>The secure Flutterwave card window will open here inside CvaPay. You will not be redirected.</div>
-    <div class="pay-num">
-      <div><small>Amount to Pay</small><br><b id="payAmountBig">0 XAF</b></div>
-      <div style="text-align:right"><small>Receiver Gets</small><br><b id="payReceiveBig" style="color:#0a7a42">0 NGN</b></div>
-    </div>
-    <div class="ref-box">
-      <div><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div>
-      <div style="font-size:24px">💳</div>
-    </div>
+    <div class="pay-num"><div><small>Amount to Pay</small><br><b id="payAmountBig">0 XAF</b></div><div style="text-align:right"><small>Receiver Gets</small><br><b id="payReceiveBig" style="color:#0a7a42">0 NGN</b></div></div>
+    <div class="ref-box"><div><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div><div style="font-size:24px">💳</div></div>
     <button class="cta" onclick="payWithCard()" id="payBtn">Pay with Card 💳</button>
     <div class="secure-row"><span>🔒 Secure</span><span>Visa</span><span>Mastercard</span><span>Verve</span></div>
     <div class="muted" id="payMsg">Do not close this page while paying. Your bank may ask for OTP inside the secure window.</div>
@@ -128,10 +124,30 @@ input[readonly]{background:#f7f9fb}
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">My Orders</b><button onclick="loadMyOrders()" style="border:0;background:#f2f4f7;padding:7px 12px;border-radius:20px;font-weight:700">↻ Refresh</button></div>
     <div id="myOrdersList" style="margin-top:12px"></div>
-    <div class="muted" style="text-align:left">Successful receipts stay for 24 hours. Other orders disappear after 2 minutes.</div>
+    <div class="muted" style="text-align:left" id="trackHint">Login to see your order history on any phone.</div>
   </div>
   <div class="card" id="trackDetailCard" style="display:none"><b id="trackDetailTitle">Order</b><div id="trackResult" style="margin-top:10px;font-size:14px;line-height:1.8"></div></div>
   <div class="card"><div class="track-item"><span>Support</span><b>+237 681 548 365</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
+</div>
+
+<div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this) closeAuth()">
+  <div class="receipt">
+    <div style="text-align:center"><div style="font-size:22px;font-weight:900">Welcome to CvaPay</div><div class="muted">Login to save your details and order history</div></div>
+    <div id="authForm">
+      <div class="auth-tabs"><button id="authTabLogin" class="active" onclick="setAuthMode('login')">Login</button><button id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button></div>
+      <div id="authNameWrap" style="display:none"><label>Full Name</label><input id="authName" placeholder="Your full name"></div>
+      <label>Phone or Email</label><input id="authPhoneEmail" placeholder="670123456 or you@email.com">
+      <label>Password</label><input id="authPassword" type="password" placeholder="Password">
+      <div class="err-box" id="authError"></div>
+      <button class="cta" id="authSubmit" onclick="submitAuth()">Login</button>
+    </div>
+    <div id="authLogged" style="display:none;text-align:center;margin-top:16px">
+      <div class="ok-box" style="display:block">✓ <span id="authUserText"></span></div>
+      <button class="cta" onclick="closeAuth();showTab('track')">View My Orders</button>
+      <button onclick="logout()" style="width:100%;margin-top:10px;padding:13px;border:0;background:#fdecea;color:#b71c1c;border-radius:12px;font-weight:800">Logout</button>
+    </div>
+    <button onclick="closeAuth()" style="width:100%;margin-top:10px;padding:12px;border:0;background:#f2f4f7;border-radius:12px;font-weight:700">Close</button>
+  </div>
 </div>
 
 <div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this) closeReceipt()">
@@ -156,11 +172,55 @@ input[readonly]{background:#f7f9fb}
 let RATE=2.2544, currentOrder=null, verified=false, verifiedBankName="";
 let allBanks=[], selectedBankCode="", selectedBankName="";
 let currentReceipt=null, currentReceiptImageUrl=null, logoImgCache=null;
+let authMode='login', currentUser=null;
+try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null');}catch(e){}
 const LOGO_URL="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg";
+function authHeaders(){const t=localStorage.getItem('cvapay_token');return t?{'Authorization':'Bearer '+t}:{};}
+function applyUser(){
+  const btn=document.getElementById('authBtn');
+  if(currentUser){btn.textContent='👤 '+String(currentUser.name||'Account').split(' ')[0];
+    if(!document.getElementById('senderName').value)document.getElementById('senderName').value=currentUser.name||'';
+    if(String(currentUser.phoneEmail).includes('@')){if(!document.getElementById('senderEmail').value)document.getElementById('senderEmail').value=currentUser.phoneEmail;}
+    else if(!document.getElementById('senderPhone').value)document.getElementById('senderPhone').value=currentUser.phoneEmail;
+    document.getElementById('trackHint').textContent='Showing orders saved to your account.';
+  }else btn.textContent='Login';
+}
+function openAuth(){
+  document.getElementById('authOverlay').classList.add('open');
+  document.getElementById('authForm').style.display=currentUser?'none':'block';
+  document.getElementById('authLogged').style.display=currentUser?'block':'none';
+  if(currentUser)document.getElementById('authUserText').textContent=currentUser.name+' ('+currentUser.phoneEmail+')';
+}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('open');}
+function setAuthMode(m){authMode=m;document.getElementById('authTabLogin').classList.toggle('active',m==='login');document.getElementById('authTabSignup').classList.toggle('active',m==='signup');document.getElementById('authNameWrap').style.display=m==='signup'?'block':'none';document.getElementById('authSubmit').textContent=m==='signup'?'Create Account':'Login';document.getElementById('authError').style.display='none';}
+async function submitAuth(){
+  const name=document.getElementById('authName').value.trim();
+  const phoneEmail=document.getElementById('authPhoneEmail').value.trim().toLowerCase();
+  const password=document.getElementById('authPassword').value;
+  const err=document.getElementById('authError');err.style.display='none';
+  if(!phoneEmail||!password||(authMode==='signup'&&!name)){err.textContent='Fill all fields';err.style.display='block';return;}
+  const btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Please wait...';
+  try{
+    let d;
+    if(authMode==='signup'){
+      let r=await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phoneEmail,password})});
+      d=await r.json();if(!d.success)throw new Error(d.error||'Signup failed');
+      r=await fetch('/auth/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail,code:d.autoFillCode})});
+      d=await r.json();if(!d.success)throw new Error(d.error||'Verification failed');
+    }else{
+      const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail,password})});
+      d=await r.json();if(!d.success)throw new Error(d.error||'Login failed');
+    }
+    currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));localStorage.setItem('cvapay_token',d.token);
+    applyUser();closeAuth();alert('Welcome '+d.user.name+' ✅');loadMyOrders();
+  }catch(e){err.textContent=e.message;err.style.display='block';}
+  btn.disabled=false;btn.textContent=authMode==='signup'?'Create Account':'Login';
+}
+function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth();}
 
 function showTab(t){document.getElementById('view-send').classList.toggle('active',t==='send');document.getElementById('view-track').classList.toggle('active',t==='track');document.getElementById('tabSend').classList.toggle('active',t==='send');document.getElementById('tabTrack').classList.toggle('active',t==='track');if(t==='track')loadMyOrders();}
 async function loadRate(){try{const r=await fetch('/rate');const d=await r.json();if(d.rate){RATE=d.rate;document.getElementById('liveRate').textContent=RATE.toFixed(4);document.getElementById('calcRate').textContent=RATE.toFixed(4);if(d.updatedAt)document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString();updateCalc();}}catch(e){}}
-loadRate();setInterval(loadRate,60000);
+loadRate();setInterval(loadRate,60000);applyUser();
 
 async function loadBanks(){try{const r=await fetch('/banks-ng');const banks=await r.json();allBanks=banks||[];renderBankList(allBanks.slice(0,20));}catch(e){document.getElementById('bankList').innerHTML='<div class="bank-item">Could not load banks - refresh</div>';}}
 loadBanks();
@@ -204,7 +264,7 @@ async function createOrder(){
   if(!amountXAF||amountXAF<100)return alert('Minimum 100 XAF');
   const btn=document.getElementById('createBtn');btn.disabled=true;btn.textContent='Please wait...';
   try{
-    const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderName,senderPhone,receiverName,receiverAccount,receiverBankCode:selectedBankCode,receiverBankName:selectedBankName,amountXAF,verifiedName:receiverName})});
+    const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode:selectedBankCode,receiverBankName:selectedBankName,amountXAF,verifiedName:receiverName})});
     const d=await r.json();if(!d.success)throw new Error(d.error||'Failed');
     currentOrder=d.order;saveMyOrder(currentOrder);
     document.getElementById('payOrderId').textContent=currentOrder.id;
@@ -223,52 +283,35 @@ async function createOrder(){
 async function payWithCard(){
   if(!currentOrder)return alert('Create an order first');
   if(typeof FlutterwaveCheckout!=='function')return alert('Card payment is loading. Check your internet and try again.');
-  const btn=document.getElementById('payBtn');
-  const msg=document.getElementById('payMsg');
+  const btn=document.getElementById('payBtn');const msg=document.getElementById('payMsg');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span> Opening secure payment...';
   msg.textContent='Opening secure Flutterwave card window...';
   try{
     const r=await fetch('/pay-card/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerEmail:document.getElementById('senderEmail').value.trim(),payerName:document.getElementById('senderName').value.trim(),payerPhone:document.getElementById('senderPhone').value.trim()})});
-    const d=await r.json();
-    if(!d.success)throw new Error(d.error||'Could not start card payment');
-
-    FlutterwaveCheckout({
-      ...d.config,
+    const d=await r.json();if(!d.success)throw new Error(d.error||'Could not start card payment');
+    FlutterwaveCheckout({...d.config,
       callback:async function(response){
-        msg.textContent='Verifying your card payment...';
-        btn.innerHTML='<span class="spin"></span> Verifying payment...';
+        msg.textContent='Verifying your card payment...';btn.innerHTML='<span class="spin"></span> Verifying payment...';
         try{
           const vr=await fetch('/pay-card/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,transaction_id:response.transaction_id})});
-          const vd=await vr.json();
-          if(!vd.success)throw new Error(vd.error||'Payment verification failed');
-          currentOrder=vd.order;
-          updateMyOrderStatus(currentOrder.id,currentOrder.status,currentOrder.paidAt);
+          const vd=await vr.json();if(!vd.success)throw new Error(vd.error||'Payment verification failed');
+          currentOrder=vd.order;updateMyOrderStatus(currentOrder.id,currentOrder.status,currentOrder.paidAt);
           document.getElementById('paySection').style.display='none';
           document.getElementById('paidText').textContent=currentOrder.id+' - '+currentOrder.amountXAF.toLocaleString()+' XAF received. Paying out '+currentOrder.amountNGN.toLocaleString()+' NGN to '+currentOrder.receiverName+'.';
           document.getElementById('paidSection').style.display='block';
-          document.getElementById('paidSection').scrollIntoView({behavior:'smooth'});
-          checkForUpdates();
+          document.getElementById('paidSection').scrollIntoView({behavior:'smooth'});checkForUpdates();
         }catch(e){alert(e.message);msg.textContent='Payment was not verified. Check Track tab before paying again.';}
         btn.disabled=false;btn.textContent='Pay with Card 💳';
       },
-      onclose:function(){
-        btn.disabled=false;btn.textContent='Pay with Card 💳';
-        msg.textContent='Card window closed. If you already paid, check Track tab before paying again.';
-      }
+      onclose:function(){btn.disabled=false;btn.textContent='Pay with Card 💳';msg.textContent='Card window closed. If you already paid, check Track tab before paying again.';}
     });
-  }catch(e){
-    alert(e.message);
-    btn.disabled=false;btn.textContent='Pay with Card 💳';
-    msg.textContent='Could not open card payment. Please try again.';
-  }
+  }catch(e){alert(e.message);btn.disabled=false;btn.textContent='Pay with Card 💳';msg.textContent='Could not open card payment. Please try again.';}
 }
 
 function loadLogo(){return new Promise((resolve)=>{if(logoImgCache)return resolve(logoImgCache);const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{logoImgCache=img;resolve(img);};img.onerror=()=>resolve(null);img.src=LOGO_URL;});}
 function fitText(x,text,maxWidth,font){x.font=font;let t=String(text);while(x.measureText(t).width>maxWidth&&t.length>4){t=t.slice(0,-2);}return t.length<String(text).length?t.slice(0,-1)+'..':t;}
-
 async function drawReceiptImage(o){
-  const logo=await loadLogo();const W=1080,H=1680;
-  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const logo=await loadLogo();const W=1080,H=1680;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#FFFFFF';x.fillRect(0,0,W,H);x.fillStyle='#0A1A2E';x.fillRect(0,0,W,250);
   if(logo){x.fillStyle='#FFFFFF';x.beginPath();x.roundRect(54,52,440,146,20);x.fill();const iw=400,ih=400*(logo.height/logo.width);x.drawImage(logo,74,52+(146-ih)/2,iw,ih);}
   else{x.fillStyle='#FFFFFF';x.font='900 52px Arial';x.textAlign='left';x.fillText('CvaPay',64,110);}
@@ -336,21 +379,28 @@ async function checkForUpdates(){
 }
 setInterval(checkForUpdates,5000);
 function getMyOrders(){try{return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]');}catch(e){return[];}}
-function saveMyOrders(list){localStorage.setItem('cvapay_my_orders',JSON.stringify(list.slice(0,20)));}
+function saveMyOrders(list){localStorage.setItem('cvapay_my_orders',JSON.stringify(list.slice(0,50)));}
 function saveMyOrder(order){const list=getMyOrders();if(!list.find(o=>o.id===order.id)){list.unshift({id:order.id,amountXAF:order.amountXAF,amountNGN:order.amountNGN,receiverName:order.receiverName,receiverAccount:order.receiverAccount,createdAt:order.createdAt||new Date().toISOString(),paidAt:order.paidAt||null,lastStatus:order.status||'waiting_payment'});saveMyOrders(list);lastNotifiedStatus[order.id]=order.status||'waiting_payment';saveLastStatus();}}
 function updateMyOrderStatus(orderId,status,paidAt){const list=getMyOrders();let changed=false;list.forEach(o=>{if(o.id===orderId){o.lastStatus=status;if(paidAt)o.paidAt=paidAt;changed=true;}});if(changed)saveMyOrders(list);}
-function shouldKeepOrder(o,now){const created=new Date(o.createdAt||Date.now()).getTime();if(o.lastStatus==='payout_sent'||o.lastStatus==='admin_approved'||o.lastStatus==='paid_card'){const base=o.paidAt?new Date(o.paidAt).getTime():created;return(now-base)<24*60*60*1000;}return(now-created)<2*60*1000;}
+function shouldKeepOrder(o,now){const created=new Date(o.createdAt||Date.now()).getTime();if(o.lastStatus==='payout_sent'||o.lastStatus==='admin_approved'||o.lastStatus==='paid_card'){const base=o.paidAt?new Date(o.paidAt).getTime():created;return(now-base)<30*24*60*60*1000;}return currentUser?(now-created)<7*24*60*60*1000:(now-created)<2*60*1000;}
 function pruneMyOrders(){const now=Date.now();const kept=getMyOrders().filter(o=>shouldKeepOrder(o,now));saveMyOrders(kept);return kept;}
 function statusLabel(s){const m={waiting_payment:'⏳ Waiting for card payment',waiting_card_payment:'💳 Card window opened',admin_approved:'✅ Approved - Paying out',paid_card:'✅ Card received - Paying out',payout_sent:'💸 Sent ✅',payment_not_received:'❌ Not received'};return m[s]||s;}
 function statusColor(s){if(s==='payout_sent'||s==='paid_card'||s==='admin_approved')return'#0a7a42';if(s==='payment_not_received')return'#b71c1c';return'#888';}
 async function fetchOrderFresh(orderId){const r=await fetch('/order/'+orderId,{cache:'no-store'});const d=await r.json();if(d.error)throw new Error(d.error);return d;}
-
+async function syncServerOrders(){
+  if(!currentUser)return;
+  try{const r=await fetch('/my-orders',{headers:authHeaders()});const list=await r.json();
+    if(Array.isArray(list))list.slice().reverse().forEach(o=>saveMyOrder(o));
+  }catch(e){}
+}
 async function loadMyOrders(){
-  const box=document.getElementById('myOrdersList');let list=getMyOrders();
+  const box=document.getElementById('myOrdersList');box.innerHTML='Loading...';
+  await syncServerOrders();
+  let list=getMyOrders();
   for(const o of list){try{const f=await fetchOrderFresh(o.id);updateMyOrderStatus(o.id,f.status,f.paidAt);}catch(e){}}
   list=pruneMyOrders();
-  if(!list.length){box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>Your orders will appear here automatically.</div>';return;}
-  box.innerHTML='Loading...';let html='';
+  if(!list.length){box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>'+(currentUser?'Your orders will appear here.':'Login or create an order first.')+'</div>';return;}
+  let html='';
   for(const o of list){
     let label='⏳ Waiting',color='#888',decline='',receiptBtn='';
     try{const f=await fetchOrderFresh(o.id);label=statusLabel(f.status);color=statusColor(f.status);if(f.declineReason)decline=`<div style="color:#b71c1c;font-size:12px;margin-top:4px">${f.declineReason}</div>`;if(f.status==='payout_sent')receiptBtn=`<button onclick="event.stopPropagation();viewReceiptFor('${o.id}')" style="margin-top:8px;padding:7px 14px;border:0;border-radius:20px;background:#00b96f;color:#fff;font-weight:700;font-size:12px">🧾 View Receipt</button>`;}catch(e){}
