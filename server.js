@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const axios = require('axios');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const { Pool } = require('pg');
 require('dotenv').config();
 
@@ -16,10 +17,14 @@ const FLW_PUBLIC = process.env.FLUTTERWAVE_PUBLIC_KEY;
 const FALLBACK_RATE = 2.25;
 const MARGIN_NGN = Math.min(Math.max(parseFloat(process.env.MARGIN_NGN || "0.03"), 0), 0.10);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const JWT_SECRET = process.env.JWT_SECRET || 'change-me';
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
+
+function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_SECRET,{expiresIn:'30d'});}
+function authUser(req){try{const t=(req.headers.authorization||'').replace('Bearer ','');return t?jwt.verify(t,JWT_SECRET):null;}catch(e){return null;}}
 
 const pool = process.env.DATABASE_URL ? new Pool({connectionString:process.env.DATABASE_URL, ssl:{rejectUnauthorized:false}}) : null;
 let orders = [];
@@ -132,7 +137,7 @@ app.post('/auth/verify', async (req,res)=>{
   users.push(user); await saveUser(user);
   delete otps[phoneEmail];
   sendWhatsApp(`New CvaPay User: ${o.name} (${phoneEmail})`);
-  res.json({success:true,user:{name:o.name,phoneEmail}});
+  res.json({success:true,token:signUser(user),user:{name:o.name,phoneEmail}});
 });
 app.post('/auth/login', async (req,res)=>{
   const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
@@ -141,7 +146,7 @@ app.post('/auth/login', async (req,res)=>{
   if(!u) return res.status(400).json({error:"Wrong phone/email or password"});
   const ok = u.password.startsWith('$2') ? await bcrypt.compare(password,u.password) : u.password===password;
   if(!ok) return res.status(400).json({error:"Wrong phone/email or password"});
-  res.json({success:true,user:{name:u.name,phoneEmail:u.phoneEmail}});
+  res.json({success:true,token:signUser(u),user:{name:u.name,phoneEmail:u.phoneEmail}});
 });
 
 app.get('/banks-ng', async (req,res)=>{
@@ -163,13 +168,14 @@ app.post('/resolve-account', async (req,res)=>{
 });
 
 app.post('/create-order', async (req,res)=>{
-  const {senderName,senderPhone,receiverName,receiverAccount,receiverBankCode,receiverBankName,amountXAF,verifiedName}=req.body;
+  const {senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode,receiverBankName,amountXAF,verifiedName}=req.body;
+  const owner=authUser(req);
   if(!amountXAF||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
   if(!receiverName||!receiverName.trim()) return res.status(400).json({error:"Please verify account first"});
   if(Number(amountXAF)<100) return res.status(400).json({error:"Minimum is 100 XAF"});
   const amountNGN=Math.floor(Number(amountXAF)*liveRate);
   const finalReceiverName=(verifiedName||receiverName).trim();
-  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",amountXAF:Number(amountXAF),amountNGN,rate:liveRate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payerPhone:"",payMethod:"Card",flwTxRef:"",flwId:""};
+  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",amountXAF:Number(amountXAF),amountNGN,rate:liveRate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payerPhone:"",payMethod:"Card",flwTxRef:"",flwId:""};
   orders.push(order); await saveOrder(order);
   sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountXAF} XAF\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${liveRate}\nWaiting for card payment.`);
   res.json({success:true,order});
@@ -201,6 +207,13 @@ app.post('/pay-card/verify', async (req,res)=>{
     sendWhatsApp(`CARD PAYMENT RECEIVED! Order ${order.id}\n${order.amountXAF} XAF\nPay ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
     res.json({success:true,status:order.status,order});
   }catch(e){ res.status(500).json({error:"Verification failed",details:e.response?.data?.message||e.message}); }
+});
+
+app.get('/my-orders', (req,res)=>{
+  const u=authUser(req); if(!u) return res.status(401).json({error:"Login first"});
+  const key=u.phoneEmail.toLowerCase(); const digits=key.replace(/\D/g,'');
+  const mine=orders.filter(o=>o.owner===key || (o.senderEmail||'').toLowerCase()===key || (digits.length>=9 && String(o.senderPhone||'').replace(/\D/g,'').endsWith(digits.slice(-9))));
+  res.json(mine.slice().reverse());
 });
 
 app.get('/payment-status/:orderId', (req,res)=>{
