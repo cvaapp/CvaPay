@@ -14,14 +14,25 @@ app.use(express.json());
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
 const FLW_PUBLIC = process.env.FLUTTERWAVE_PUBLIC_KEY;
-const FALLBACK_RATE = 2.25;
 const MARGIN_NGN = Math.min(Math.max(parseFloat(process.env.MARGIN_NGN || "0.03"), 0), 0.10);
+const MARGIN_PCT = 0.013;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const JWT_SECRET = process.env.JWT_SECRET || 'change-me';
 const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237681548365";
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
+
+const CURRENCIES = {
+  XAF:{name:"Cameroon",flag:"🇨🇲",min:100,quick:[100,10000,50000,100000],options:"card,applepay"},
+  GHS:{name:"Ghana",flag:"🇬🇭",min:5,quick:[10,50,100,500],options:"card,mobilemoneyghana,applepay"},
+  RWF:{name:"Rwanda",flag:"🇷🇼",min:500,quick:[1000,5000,20000,50000],options:"card,mobilemoneyrwanda"},
+  UGX:{name:"Uganda",flag:"🇺🇬",min:1000,quick:[5000,20000,50000,100000],options:"card,mobilemoneyuganda"},
+  USD:{name:"USA / Global",flag:"🇺🇸",min:1,quick:[5,10,50,100],options:"card,applepay"},
+  GBP:{name:"United Kingdom",flag:"🇬🇧",min:1,quick:[5,10,50,100],options:"card,account,applepay"},
+  EUR:{name:"Europe",flag:"🇪🇺",min:1,quick:[5,10,50,100],options:"card,account,applepay"},
+  AED:{name:"UAE",flag:"🇦🇪",min:5,quick:[10,50,100,500],options:"card,applepay"}
+};
 
 function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_SECRET,{expiresIn:'30d'});}
 function authUser(req){try{const t=(req.headers.authorization||'').replace('Bearer ','');return t?jwt.verify(t,JWT_SECRET):null;}catch(e){return null;}}
@@ -63,8 +74,10 @@ app.get('/admin.html', (req,res)=> res.status(404).send('Not found'));
 app.get('/admin', (req,res)=> res.status(404).send('Not found'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-let liveRate = FALLBACK_RATE;
-let marketRate = FALLBACK_RATE;
+let rates = {XAF:2.25};
+let marketRates = {XAF:2.28};
+let liveRate = 2.25;
+let marketRate = 2.28;
 let liveRateUpdatedAt = null;
 let liveRateSource = "fallback";
 let cbnUsdNgn = null;
@@ -73,22 +86,27 @@ let usdXaf = null;
 async function fetchLiveRate(){
   try{
     const r = await axios.get('https://open.er-api.com/v6/latest/USD', {timeout:8000});
-    const usdNgn = r.data?.rates?.NGN;
-    const xafPerUsd = r.data?.rates?.XAF;
-    if(!usdNgn || !xafPerUsd) throw new Error('Missing USD rates');
-    const newMarketRate = usdNgn / xafPerUsd;
-    const newRate = newMarketRate - MARGIN_NGN;
-    if(newMarketRate < 2.05 || newMarketRate > 2.65){
-      console.log(`[RATE REJECTED] market=${newMarketRate.toFixed(4)}`);
+    const all = r.data?.rates;
+    const usdNgn = all?.NGN;
+    if(!usdNgn || !all?.XAF) throw new Error('Missing USD rates');
+    const xafMarket = usdNgn / all.XAF;
+    if(xafMarket < 2.05 || xafMarket > 2.65){
+      console.log(`[RATE REJECTED] XAF market=${xafMarket.toFixed(4)}`);
       return liveRate;
     }
-    cbnUsdNgn = usdNgn; usdXaf = xafPerUsd;
-    marketRate = parseFloat(newMarketRate.toFixed(4));
-    liveRate = parseFloat(newRate.toFixed(4));
+    cbnUsdNgn = usdNgn; usdXaf = all.XAF;
+    for(const code of Object.keys(CURRENCIES)){
+      if(!all[code]) continue;
+      const market = usdNgn / all[code];
+      marketRates[code] = parseFloat(market.toFixed(6));
+      rates[code] = code==="XAF" ? parseFloat((market-MARGIN_NGN).toFixed(4)) : parseFloat((market*(1-MARGIN_PCT)).toFixed(6));
+    }
+    marketRate = marketRates.XAF;
+    liveRate = rates.XAF;
     liveRateUpdatedAt = new Date().toISOString();
     liveRateSource = "usd-cross-auto";
-    console.log(`[LIVE RATE] market=${marketRate} cvapay=${liveRate}`);
-  }catch(e){ console.log('[RATE FAILED]', e.message, 'Keeping:', liveRate); }
+    console.log('[LIVE RATES]', rates);
+  }catch(e){ console.log('[RATE FAILED]', e.message, 'Keeping:', rates); }
   return liveRate;
 }
 fetchLiveRate();
@@ -106,9 +124,14 @@ async function sendWhatsApp(msg){
   }catch(e){ console.log('[WHATSAPP FAILED]', e.message); }
 }
 
-app.get('/health', (req,res)=>res.json({ok:true,db:!!pool,orders:orders.length,users:users.length}));
-app.get('/rate', (req,res)=>res.json({from:"XAF",to:"NGN",rate:liveRate,marketRate,margin:MARGIN_NGN,updatedAt:liveRateUpdatedAt,live:true,source:liveRateSource,cbnUsdNgn,usdXaf}));
-app.get('/rate/refresh', requireAdmin, async (req,res)=>{ await fetchLiveRate(); res.json({refreshed:true,rate:liveRate,marketRate,margin:MARGIN_NGN,updatedAt:liveRateUpdatedAt,source:liveRateSource}); });
+app.get('/health', (req,res)=>res.json({ok:true,db:!!pool,orders:orders.length,users:users.length,rates}));
+app.get('/currencies', (req,res)=>res.json(Object.entries(CURRENCIES).map(([code,c])=>({code,...c,rate:rates[code]||null,marketRate:marketRates[code]||null}))));
+app.get('/rate', (req,res)=>{
+  const from = String(req.query.from||"XAF").toUpperCase();
+  if(!CURRENCIES[from]) return res.status(400).json({error:"Currency not enabled"});
+  res.json({from,to:"NGN",rate:rates[from],marketRate:marketRates[from],margin:from==="XAF"?MARGIN_NGN:MARGIN_PCT,updatedAt:liveRateUpdatedAt,live:true,source:liveRateSource,cbnUsdNgn,usdXaf,min:CURRENCIES[from].min,quick:CURRENCIES[from].quick});
+});
+app.get('/rate/refresh', requireAdmin, async (req,res)=>{ await fetchLiveRate(); res.json({refreshed:true,rates,marketRates,updatedAt:liveRateUpdatedAt,source:liveRateSource}); });
 
 app.get('/sitemap.xml', (req,res)=>{
   res.type('application/xml');
@@ -168,16 +191,21 @@ app.post('/resolve-account', async (req,res)=>{
 });
 
 app.post('/create-order', async (req,res)=>{
-  const {senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode,receiverBankName,amountXAF,verifiedName}=req.body;
+  const {senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode,receiverBankName,verifiedName}=req.body;
+  const currency=String(req.body.currency||"XAF").toUpperCase();
+  const amountSend=Number(req.body.amountSend||req.body.amountXAF);
   const owner=authUser(req);
-  if(!amountXAF||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
+  if(!CURRENCIES[currency]) return res.status(400).json({error:"Currency not enabled"});
+  if(!rates[currency]) return res.status(503).json({error:"Rate loading, try again in 1 minute"});
+  if(!amountSend||!receiverAccount||!receiverBankCode) return res.status(400).json({error:"Missing fields"});
   if(!receiverName||!receiverName.trim()) return res.status(400).json({error:"Please verify account first"});
-  if(Number(amountXAF)<100) return res.status(400).json({error:"Minimum is 100 XAF"});
-  const amountNGN=Math.floor(Number(amountXAF)*liveRate);
+  if(amountSend<CURRENCIES[currency].min) return res.status(400).json({error:`Minimum is ${CURRENCIES[currency].min} ${currency}`});
+  const rate=rates[currency];
+  const amountNGN=Math.floor(amountSend*rate);
   const finalReceiverName=(verifiedName||receiverName).trim();
-  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",amountXAF:Number(amountXAF),amountNGN,rate:liveRate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payerPhone:"",payMethod:"Card",flwTxRef:"",flwId:""};
+  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payerPhone:"",payMethod:"Card",flwTxRef:"",flwId:""};
   orders.push(order); await saveOrder(order);
-  sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountXAF} XAF\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${liveRate}\nWaiting for card payment.`);
+  sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountSend} ${currency}\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${rate}\nWaiting for payment.`);
   res.json({success:true,order});
 });
 
@@ -187,9 +215,11 @@ app.post('/pay-card/init', async (req,res)=>{
   if(!order) return res.status(404).json({error:"Order not found"});
   if(order.status==="payout_sent"||order.status==="paid_card") return res.status(400).json({error:"Order already paid"});
   if(!FLW_PUBLIC) return res.status(500).json({error:"FLUTTERWAVE_PUBLIC_KEY not set in Render"});
+  const currency=order.currency||"XAF";
+  const amount=order.amountSend||order.amountXAF;
   const tx_ref=order.id+'-'+Date.now();
   order.flwTxRef=tx_ref; order.status="waiting_card_payment"; await saveOrder(order);
-  res.json({success:true,config:{public_key:FLW_PUBLIC,tx_ref,amount:order.amountXAF,currency:"XAF",payment_options:"card",customer:{email:payerEmail||"customer@cvapay.online",name:payerName||order.senderName||"CvaPay Customer",phone_number:payerPhone||order.senderPhone||""},customizations:{title:"CvaPay",description:`Pay ${order.amountXAF} XAF for ${order.amountNGN} NGN`},meta:{orderId:order.id}}});
+  res.json({success:true,config:{public_key:FLW_PUBLIC,tx_ref,amount,currency,payment_options:CURRENCIES[currency]?.options||"card",customer:{email:payerEmail||"customer@cvapay.online",name:payerName||order.senderName||"CvaPay Customer",phone_number:payerPhone||order.senderPhone||""},customizations:{title:"CvaPay",description:`Pay ${amount} ${currency} for ${order.amountNGN} NGN`},meta:{orderId:order.id}}});
 });
 
 app.post('/pay-card/verify', async (req,res)=>{
@@ -201,10 +231,12 @@ app.post('/pay-card/verify', async (req,res)=>{
   try{
     const r=await axios.get(`https://api.flutterwave.com/v3/transactions/${transaction_id}/verify`,{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
     const d=r.data?.data;
-    const valid=d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(order.amountXAF)&&d?.currency==="XAF";
+    const currency=order.currency||"XAF";
+    const amount=order.amountSend||order.amountXAF;
+    const valid=d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency;
     if(!valid) return res.status(400).json({error:"Payment not verified",flwStatus:d?.status});
-    order.status="paid_card"; order.paidAt=new Date().toISOString(); order.flwId=d.id; await saveOrder(order);
-    sendWhatsApp(`CARD PAYMENT RECEIVED! Order ${order.id}\n${order.amountXAF} XAF\nPay ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
+    order.status="paid_card"; order.paidAt=new Date().toISOString(); order.flwId=d.id; order.payMethod=d.payment_type||"Card"; await saveOrder(order);
+    sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}\n${amount} ${currency}\nPay ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
     res.json({success:true,status:order.status,order});
   }catch(e){ res.status(500).json({error:"Verification failed",details:e.response?.data?.message||e.message}); }
 });
@@ -229,7 +261,7 @@ app.post('/webhook/flutterwave', async (req,res)=>{
       const order=orders.find(o=>o.flwTxRef===data.tx_ref);
       if(order&&order.status!=="paid_card"&&order.status!=="payout_sent"){
         order.status="paid_card"; order.paidAt=new Date().toISOString(); order.flwId=data.id; await saveOrder(order);
-        sendWhatsApp(`CARD PAYMENT RECEIVED! Order ${order.id} - ${order.amountXAF} XAF. Pay ${order.amountNGN} NGN to ${order.receiverName} now.`);
+        sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id} - ${order.amountSend||order.amountXAF} ${order.currency||"XAF"}. Pay ${order.amountNGN} NGN to ${order.receiverName} now.`);
       }
     }
     res.json({ok:true});
@@ -237,7 +269,7 @@ app.post('/webhook/flutterwave', async (req,res)=>{
 });
 
 async function doPayout(order,res){
-  if(order.status!=="paid_card"&&order.status!=="admin_approved") return res.status(400).json({error:"Order not paid by card yet: "+order.status});
+  if(order.status!=="paid_card"&&order.status!=="admin_approved") return res.status(400).json({error:"Order not paid yet: "+order.status});
   if(!order.verifiedManually&&!order.verifiedViaFlutterwave) return res.status(400).json({error:"SAFETY BLOCK: Verify account first"});
   try{
     await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
@@ -280,13 +312,13 @@ app.get('/orders', requireAdmin, (req,res)=>res.json([...orders].reverse()));
 app.post('/admin/rate', requireAdmin, (req,res)=>{
   const newRate=parseFloat(req.body.rate);
   if(!newRate||newRate<2.05||newRate>2.65) return res.status(400).json({error:"Invalid rate, must be between 2.05 and 2.65"});
-  liveRate=newRate; liveRateUpdatedAt=new Date().toISOString(); liveRateSource="manual-admin";
+  rates.XAF=newRate; liveRate=newRate; liveRateUpdatedAt=new Date().toISOString(); liveRateSource="manual-admin";
   res.json({success:true,rate:liveRate});
 });
 app.get('/order/:id', (req,res)=>{
   const o=orders.find(x=>x.id===req.params.id);
   if(!o) return res.status(404).json({error:"Order not found"});
-  res.json({id:o.id,receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod});
+  res.json({id:o.id,receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod});
 });
 
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
