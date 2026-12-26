@@ -31,7 +31,15 @@ const CURRENCIES = {
   USD:{name:"USA / Global",flag:"🇺🇸",min:1,quick:[5,10,50,100],options:"card,applepay"},
   GBP:{name:"United Kingdom",flag:"🇬🇧",min:1,quick:[5,10,50,100],options:"card,account,applepay"},
   EUR:{name:"Europe",flag:"🇪🇺",min:1,quick:[5,10,50,100],options:"card,account,applepay"},
-  AED:{name:"UAE",flag:"🇦🇪",min:5,quick:[10,50,100,500],options:"card,applepay"}
+  AED:{name:"UAE",flag:"🇦🇪",min:5,quick:[10,50,100,500],options:"card,applepay"},
+  CAD:{name:"Canada",flag:"🇨🇦",min:1,quick:[5,10,50,100],options:"card,applepay"},
+  KES:{name:"Kenya",flag:"🇰🇪",min:50,quick:[100,500,1000,5000],options:"card,mpesa"},
+  ZAR:{name:"South Africa",flag:"🇿🇦",min:10,quick:[50,100,500,1000],options:"card,account,1voucher,applepay"},
+  XOF:{name:"West Africa",flag:"🇨🇮",min:100,quick:[1000,10000,50000,100000],options:"card,mobilemoneyxof"},
+  TZS:{name:"Tanzania",flag:"🇹🇿",min:1000,quick:[5000,20000,50000,100000],options:"card,mobilemoneytanzania"},
+  EGP:{name:"Egypt",flag:"🇪🇬",min:20,quick:[50,100,500,1000],options:"card"},
+  ZMW:{name:"Zambia",flag:"🇿🇲",min:10,quick:[20,50,100,500],options:"card"},
+  INR:{name:"India",flag:"🇮🇳",min:50,quick:[100,500,1000,5000],options:"card,applepay"}
 };
 
 function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_SECRET,{expiresIn:'30d'});}
