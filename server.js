@@ -22,7 +22,7 @@ const CALLMEBOT_APIKEY = process.env.CALLMEBOT_APIKEY || "";
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "237689352097";
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
-const USDT_RATE = Number(process.env.USDT_RATE_NGN || 1400);
+const USDT_RATE = Number(process.env.USDT_RATE_NGN || 1300);
 const PROMOS = {WELCOME:5, CVAPAY10:10};
 
 const CURRENCIES = {
