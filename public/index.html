@@ -574,7 +574,7 @@ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await
 else downloadReceiptImage()},'image/png')}catch(e){downloadReceiptImage()}}
 let deferredInstallPrompt=null;
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(isStandalone){$('installAppBtn').style.display='none'}else{$('installAppBtn').style.display='flex'}
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredInstallPrompt=e;
