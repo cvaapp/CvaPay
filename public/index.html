@@ -90,6 +90,12 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 .how small{color:#888;display:block;margin-top:3px}
 .about-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f0f0f0}
 .account-avatar{width:72px;height:72px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.svc-tile{background:#f7f9fb;border:1px solid #eef0f2;border-radius:16px;padding:18px 14px;text-align:left}
+.svc-tile span{font-size:26px;display:block;margin-bottom:10px}
+.svc-tile b{font-size:15px;display:block}
+.svc-tile small{color:#888;font-size:12px;display:block;margin-top:3px}
+.svc-tile:active{background:#f0f9f3;border-color:#00b96f}
+.back-btn{border:0;background:#f2f4f7;padding:8px 14px;border-radius:20px;font-weight:800;margin-bottom:14px;display:block}
 </style>
 </head>
 <body>
@@ -103,7 +109,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="drawer-head"><div class="drawer-user"><div class="drawer-avatar" id="drawerAvatar">C</div><div><b id="drawerName">Welcome to CvaPay</b><br><small id="drawerSub">Login to save your orders</small></div></div><button class="drawer-close" onclick="closeMenu()">✕</button></div>
 <button class="menu-item" onclick="menuGo('send')">Send Money <span>›</span></button>
 <button class="menu-item" onclick="menuGo('gift')">Gift Cards <span>›</span></button>
-<button class="menu-item" onclick="menuGo('more')">USDT / Airtime / Bills <span>›</span></button>
+<button class="menu-item" onclick="menuGo('more')">Services <span>›</span></button>
 <button class="menu-item" onclick="menuGo('track')">My Orders <span>›</span></button>
 <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span><span>›</span></button>
 <a class="menu-item" href="https://wa.me/237689352097" target="_blank">Support on WhatsApp <span>›</span></a>
@@ -127,11 +133,10 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="tabs">
 <button id="tabSend" class="active" onclick="showTab('send')">Send</button>
 <button id="tabGift" onclick="showTab('gift')">Gift Cards</button>
-<button id="tabMore" onclick="showTab('more')">More</button>
+<button id="tabMore" onclick="showTab('more')">Services</button>
 <button id="tabTrack" onclick="showTab('track')">Track</button>
 </div>
 
-<!-- SEND -->
 <div id="view-send" class="section active">
 <div class="card">
 <label style="margin-top:0">Send From</label>
@@ -186,7 +191,6 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="card" id="paidSection" style="display:none"><div class="ok-box" style="display:block">Payment received<br><span id="paidText" style="font-weight:400"></span></div></div>
 </div>
 
-<!-- GIFT -->
 <div id="view-gift" class="section">
 <div class="card">
 <b style="font-size:18px">Sell Gift Card</b>
@@ -217,17 +221,31 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="card"><b>Today's Gift Card Rates</b><div id="gcRateList" style="margin-top:8px">Loading...</div></div>
 </div>
 
-<!-- MORE -->
 <div id="view-more" class="section">
-<div class="card">
-<b style="font-size:18px">More Services</b>
-<div class="muted" style="text-align:left">USDT, Airtime, Data and Bills.</div>
-<label>Service</label>
-<select id="svcType" onchange="svcChange()"><option value="usdt">Sell USDT</option><option value="airtime">Airtime Nigeria</option><option value="data">Data Nigeria</option><option value="bill">Pay Bill DSTV / Electricity</option></select>
-<div class="receive-box"><div><small id="svcRateLabel">USDT RATE</small><br><b id="svcRate">Loading...</b></div></div>
-<label>Your Name</label><input id="svcName"><label>Your Phone</label><input id="svcPhone" inputmode="tel">
+<div class="card" id="moreHome">
+<b style="font-size:20px">Services</b>
+<div class="muted" style="text-align:left;margin-bottom:16px">What do you want to do?</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<button class="svc-tile" onclick="openService('usdt')"><span>₮</span><b>Sell USDT</b><small id="tileUsdtRate">Loading rate...</small></button>
+<button class="svc-tile" onclick="openService('airtime')"><span>📱</span><b>Airtime</b><small>MTN, Airtel, Glo</small></button>
+<button class="svc-tile" onclick="openService('data')"><span>🌐</span><b>Data</b><small>All networks</small></button>
+<button class="svc-tile" onclick="openService('bill')"><span>🧾</span><b>Pay Bills</b><small>DSTV, Electricity</small></button>
+<button class="svc-tile" onclick="openPanel('trackPanel')"><span>🔍</span><b>Track Order</b><small>By order ID</small></button>
+<button class="svc-tile" onclick="openPanel('beneficiaryPanel')"><span>👥</span><b>Beneficiaries</b><small>Saved receivers</small></button>
+<button class="svc-tile" onclick="openPanel('referralPanel')"><span>🎁</span><b>Rewards</b><small>Promo &amp; referral</small></button>
+<button class="svc-tile" onclick="openPanel('walletPanel')"><span>👛</span><b>Wallet</b><small>Balance &amp; card</small></button>
+</div></div>
+
+<div class="card more-panel" id="servicePanel" style="display:none">
+<button class="back-btn" onclick="closePanels()">‹ Back</button>
+<b style="font-size:20px" id="svcTitle">Sell USDT</b>
+<div class="muted" style="text-align:left" id="svcSub">Get NGN to your bank</div>
+<select id="svcType" style="display:none"><option value="usdt">USDT</option><option value="airtime">Airtime</option><option value="data">Data</option><option value="bill">Bill</option></select>
+<div class="receive-box" id="svcRateBox"><div><small>USDT RATE</small><br><b id="svcRate">Loading...</b></div><span class="live">● LIVE</span></div>
+<label>Your Name</label><input id="svcName">
+<label>Your Phone</label><input id="svcPhone" inputmode="tel">
 <label id="svcAmountLabel">Amount USDT</label><input id="svcAmount" inputmode="decimal" placeholder="0" oninput="svcCalc()">
-<div class="receive-box"><div><small>YOU GET / VALUE</small><br><b id="svcReceive">0 NGN</b></div></div>
+<div class="receive-box"><div><small id="svcReceiveLabel">YOU GET</small><br><b id="svcReceive">0 NGN</b></div></div>
 <div id="svcBankWrap">
 <label>Your Bank Nigeria</label>
 <div class="bank-wrap"><input id="svcBankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="svcBankList"></div></div>
@@ -237,37 +255,49 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <label>Account Name</label><input id="svcReceiverName" readonly></div>
 <div id="svcPhoneWrap" style="display:none">
 <label>Network</label><select id="svcNetwork"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select>
-<label>Phone Number Nigeria</label><input id="svcTargetPhone" inputmode="tel"></div>
+<label>Phone Number Nigeria</label><input id="svcTargetPhone" inputmode="tel" placeholder="0803..."></div>
 <div id="svcBillWrap" style="display:none">
 <label>Provider</label><select id="svcProvider"><option>DSTV</option><option>GOTV</option><option>Startimes</option><option>Electricity Prepaid</option><option>Electricity Postpaid</option></select>
 <label>Smartcard / Meter Number</label><input id="svcSmartcard"></div>
 <button class="cta" id="svcBtn" onclick="submitService()">Continue</button>
+<div class="muted">Secure • Support +237 689352097</div>
 <div class="status-pill" id="svcDone" style="display:none"></div>
 </div>
 
-<div class="card"><b>Track by Order ID</b>
+<div class="card more-panel" id="trackPanel" style="display:none">
+<button class="back-btn" onclick="closePanels()">‹ Back</button>
+<b style="font-size:20px">Track Order</b>
 <label>Order ID</label><div class="row"><input id="trackIdInput" placeholder="CVA... / GC... / USDT..."><button class="verify-btn" onclick="trackById()">Track</button></div>
-<div id="trackIdResult" style="margin-top:10px;line-height:1.7"></div></div>
+<div id="trackIdResult" style="margin-top:12px;line-height:1.7"></div></div>
 
-<div class="card"><b>Saved Beneficiaries</b><div id="beneficiaryList"></div>
-<button class="btn-light" onclick="saveCurrentBeneficiary()">Save Current Receiver from Send</button></div>
+<div class="card more-panel" id="beneficiaryPanel" style="display:none">
+<button class="back-btn" onclick="closePanels()">‹ Back</button>
+<b style="font-size:20px">Beneficiaries</b>
+<div id="beneficiaryList" style="margin-top:8px"></div>
+<button class="btn-light" onclick="saveCurrentBeneficiary()">Save Current Receiver</button>
+<div class="muted">First verify a receiver on Send tab, then save here.</div></div>
 
-<div class="card"><b>Promo, Referral & Rate Alert</b>
-<label>Promo Code</label><div class="row"><input id="promoInput" placeholder="WELCOME"><button class="verify-btn" onclick="checkPromo()">Check</button></div>
+<div class="card more-panel" id="referralPanel" style="display:none">
+<button class="back-btn" onclick="closePanels()">‹ Back</button>
+<b style="font-size:20px">Rewards</b>
+<label>Promo Code</label><div class="row"><input id="promoInput" placeholder="WELCOME"><button class="verify-btn" onclick="checkPromo()">Apply</button></div>
 <div class="muted" id="promoResult" style="text-align:left"></div>
-<label>My Referral Link</label><div class="row"><input id="referralLink" readonly placeholder="Login first"><button class="verify-btn" onclick="loadReferral()">Get</button></div>
-<label>Rate Alert Contact</label><input id="alertContact" placeholder="WhatsApp or email">
-<label>Target Rate 1 XAF = ? NGN</label><input id="alertTarget" inputmode="decimal" placeholder="2.30">
-<button class="btn-light" onclick="submitRateAlert()">Save Rate Alert</button></div>
+<label>Invite Friends</label><div class="row"><input id="referralLink" readonly placeholder="Login to get your link"><button class="verify-btn" onclick="loadReferral()">Get Link</button></div>
+<label>Rate Alert</label><input id="alertContact" placeholder="WhatsApp or email">
+<label>Alert me at 1 XAF =</label><input id="alertTarget" inputmode="decimal" placeholder="2.30 NGN">
+<button class="btn-light" onclick="submitRateAlert()">Save Alert</button></div>
 
-<div class="card"><b>Wallet, Virtual Card & Agent</b>
-<div class="track-item"><span>Wallet Balance</span><b id="walletBalance">Login to view</b></div>
-<button class="btn-light" onclick="loadWallet()">Refresh Wallet</button>
-<button class="btn-light" onclick="joinWaitlist('virtual-card')">Join Virtual USD Card Waitlist</button>
-<button class="btn-light" onclick="joinWaitlist('agent')">Become CvaPay Agent</button></div>
+<div class="card more-panel" id="walletPanel" style="display:none">
+<button class="back-btn" onclick="closePanels()">‹ Back</button>
+<b style="font-size:20px">Wallet</b>
+<div class="receive-box"><div><small>BALANCE</small><br><b id="walletBalance">Login to view</b></div></div>
+<button class="btn-light" onclick="loadWallet()">Refresh Balance</button>
+<div class="track-item"><span>Virtual USD Card</span><b style="color:#888">Coming Soon</b></div>
+<div class="track-item"><span>CvaPay Agent</span><b style="color:#888">Coming Soon</b></div>
+<button class="btn-light" onclick="joinWaitlist('virtual-card')">Notify Me: Virtual Card</button>
+<button class="btn-light" onclick="joinWaitlist('agent')">Notify Me: Agent</button></div>
 </div>
 
-<!-- TRACK -->
 <div id="view-track" class="section">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>My Orders</b><button onclick="loadMyOrders()" style="border:0;background:#f2f4f7;padding:7px 12px;border-radius:20px;font-weight:700">Refresh</button></div>
 <div id="myOrdersList" style="margin-top:12px"></div><div class="muted" style="text-align:left" id="trackHint">Login to see history on any phone.</div></div>
@@ -275,7 +305,6 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="card"><div class="track-item"><span>Support</span><b>+237 689352097</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
 </div>
 
-<!-- AUTH -->
 <div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()">
 <div class="receipt">
 <div id="authForm">
@@ -296,7 +325,6 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <button class="btn-light" onclick="closeAuth()">Close</button></div>
 </div></div>
 
-<!-- RECEIPT -->
 <div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()">
 <div class="receipt">
 <div style="text-align:center"><b style="color:#0a7a42;font-size:20px">Transaction Receipt</b><div class="muted" id="receiptDate"></div></div>
@@ -347,6 +375,7 @@ function showTab(t){
 ['send','gift','more','track'].forEach(x=>{const el=$('view-'+x);el.classList.toggle('active',t===x);el.style.display=t===x?'block':'none'});
 $('tabSend').classList.toggle('active',t==='send');$('tabGift').classList.toggle('active',t==='gift');
 $('tabMore').classList.toggle('active',t==='more');$('tabTrack').classList.toggle('active',t==='track');
+if(t==='more')closePanels();
 window.scrollTo(0,0);if(t==='track')loadMyOrders();if(t==='gift')loadGiftCards();if(t==='more')loadServices();
 }
 function applyUser(){
@@ -383,7 +412,6 @@ applyUser();closeAuth();alert('Welcome '+d.user.name);loadMyOrders();
 btn.disabled=false;btn.textContent=authMode==='signup'?'Create Account':'Login';
 }
 function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth()}
-
 function changeCurrency(c){CUR=c;localStorage.setItem('cvapay_currency',c);
 $('rateLabel').textContent='1 '+c+' =';$('amountCurrency').textContent=c;
 $('payMethodsText').textContent=CUR_CONFIG[c].methods;
@@ -393,8 +421,6 @@ $('amountXAF').value='';$('paySection').style.display='none';loadRate();updateCa
 async function loadRate(){try{const r=await fetch('/rate?from='+CUR);const d=await r.json();if(d.rate){RATE=d.rate;$('liveRate').textContent=fmtRate(RATE);$('calcRate').textContent=fmtRate(RATE);if(d.updatedAt)$('rateUpdated').textContent='Updated '+new Date(d.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});updateCalc()}}catch(e){}}
 function setAmt(v){$('amountXAF').value=v;updateCalc()}
 function updateCalc(){fit($('amountXAF'));const amt=Number($('amountXAF').value||0);$('calcReceive').textContent=Math.floor(amt*RATE).toLocaleString()+' NGN'}
-
-/* Banks: one system for send/gift/service */
 function setupBank(inputId,listId,onSelect){
 const input=$(inputId),list=$(listId);
 function render(banks){list.innerHTML=banks.length?banks.slice(0,20).map(b=>`<div class="bank-item" data-code="${b.code}" data-name="${b.name.replace(/"/g,'')}">${b.name}</div>`).join(''):'<div class="bank-item">No bank found</div>';
@@ -425,7 +451,6 @@ if(!svcBankCode)return alert('Search and select bank first');if(acc.length!==10)
 const btn=$('svcVerifyBtn');btn.disabled=true;btn.textContent='...';
 try{const name=await resolveBank(acc,svcBankCode);svcVerified=true;$('svcReceiverName').value=name;$('svcVerifiedName').textContent=name;$('svcVerifyBox').style.display='block';$('svcAccount').readOnly=true}
 catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Verify'}
-
 async function createOrder(){
 const senderName=$('senderName').value.trim(),senderPhone=$('senderPhone').value.trim(),senderEmail=$('senderEmail').value.trim();
 const receiverName=$('receiverName').value.trim(),receiverAccount=$('receiverAccount').value.trim(),amountSend=Number($('amountXAF').value);
@@ -458,8 +483,6 @@ $('paidSection').style.display='block';checkForUpdates();
 }catch(e){alert(e.message);msg.textContent='Check Track before paying again'}btn.disabled=false;btn.textContent='Pay Now'},
 onclose:function(){btn.disabled=false;btn.textContent='Pay Now';msg.textContent='Window closed. If you paid, check Track first.'}});
 }catch(e){alert(e.message);btn.disabled=false;btn.textContent='Pay Now'}}
-
-/* Gift cards */
 const GC_LOGOS={"PaysafeCard":"paysafecard.com","Steam":"store.steampowered.com","Apple (iTunes)":"apple.com","Vanilla":"vanillagift.com","Razer Gold":"razer.com","CVS Pharmacy":"cvs.com","Dollar General":"dollargeneral.com","Macys":"macys.com","Chime":"chime.com","Footlocker":"footlocker.com","Xbox":"xbox.com","Google Play":"play.google.com","Sephora":"sephora.com","Visa":"visa.com"};
 function gcLogo(n){return 'https://www.google.com/s2/favicons?domain='+(GC_LOGOS[n]||'google.com')+'&sz=128'}
 function gcDisplay(n){return n.replace('Apple (iTunes)','Apple')}
@@ -494,22 +517,30 @@ $('gcDoneText').textContent=d.order.id+' submitted. You will get '+d.order.amoun
 $('gcDoneSection').style.display='block';$('gcDoneSection').scrollIntoView({behavior:'smooth'});
 $('gcCode').value='';gcImageData='';$('gcImagePreview').style.display='none';checkForUpdates();
 }catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Sell Gift Card'}
-
-/* More services */
-async function loadServices(){try{const r=await fetch('/services');const d=await r.json();usdtRate=d.usdtRate||1300;svcChange()}catch(e){}}
+function closePanels(){document.querySelectorAll('.more-panel').forEach(el=>el.style.display='none');$('moreHome').style.display='block';window.scrollTo(0,0)}
+function openPanel(id){$('moreHome').style.display='none';document.querySelectorAll('.more-panel').forEach(el=>el.style.display='none');$(id).style.display='block';window.scrollTo(0,0);if(id==='beneficiaryPanel')renderBeneficiaries()}
+function openService(type){$('svcType').value=type;
+const info={usdt:['Sell USDT','Get NGN to your Nigerian bank','YOU GET'],airtime:['Buy Airtime','Top-up any Nigerian number','AIRTIME VALUE'],data:['Buy Data','Data for all networks','DATA VALUE'],bill:['Pay Bills','DSTV, GOTV and Electricity','BILL AMOUNT']}[type];
+$('svcTitle').textContent=info[0];$('svcSub').textContent=info[1];$('svcReceiveLabel').textContent=info[2];
+$('svcRateBox').style.display=type==='usdt'?'flex':'none';$('svcDone').style.display='none';
+svcChange();openPanel('servicePanel')}
+async function loadServices(){try{const r=await fetch('/services');const d=await r.json();usdtRate=d.usdtRate||1300;
+$('svcRate').textContent='₦'+Number(usdtRate).toLocaleString()+' / USDT';
+$('tileUsdtRate').textContent='₦'+Number(usdtRate).toLocaleString()+' / USDT';svcCalc()}catch(e){}}
 function svcChange(){const t=$('svcType').value;
 $('svcBankWrap').style.display=t==='usdt'?'block':'none';
 $('svcPhoneWrap').style.display=(t==='airtime'||t==='data')?'block':'none';
 $('svcBillWrap').style.display=t==='bill'?'block':'none';
 $('svcAmountLabel').textContent=t==='usdt'?'Amount USDT':'Amount NGN';
-$('svcRateLabel').textContent=t==='usdt'?'USDT RATE':'SERVICE';
-$('svcRate').textContent=t==='usdt'?'₦'+Number(usdtRate).toLocaleString()+' / USDT':'Manual fulfilment';svcCalc()}
+$('svcRate').textContent='₦'+Number(usdtRate).toLocaleString()+' / USDT';svcCalc()}
 function svcCalc(){const t=$('svcType').value,amt=Number($('svcAmount').value||0);
 $('svcReceive').textContent=(t==='usdt'?Math.floor(amt*usdtRate):amt).toLocaleString()+' NGN'}
 async function submitService(){
 const type=$('svcType').value,senderName=$('svcName').value.trim(),senderPhone=$('svcPhone').value.trim(),amount=Number($('svcAmount').value);
 if(!senderName||!senderPhone)return alert('Enter name and phone');if(!amount)return alert('Enter amount');
 if(type==='usdt'&&!svcVerified)return alert('Verify bank first');
+if((type==='airtime'||type==='data')&&!$('svcTargetPhone').value.trim())return alert('Enter phone number');
+if(type==='bill'&&!$('svcSmartcard').value.trim())return alert('Enter smartcard / meter number');
 const body={type,senderName,senderPhone,amount,receiverName:$('svcReceiverName').value.trim(),receiverAccount:$('svcAccount').value.trim(),
 receiverBankCode:svcBankCode,receiverBankName:svcBankName,verifiedName:$('svcReceiverName').value.trim(),
 network:$('svcNetwork').value,phone:$('svcTargetPhone').value.trim(),provider:$('svcProvider').value,
@@ -517,8 +548,8 @@ smartcard:$('svcSmartcard').value.trim(),meter:$('svcSmartcard').value.trim()};
 const btn=$('svcBtn');btn.disabled=true;btn.textContent='Submitting...';
 try{const r=await fetch('/service/create',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body)});
 const d=await r.json();if(!d.success)throw new Error(d.error);saveMyOrder(d.order);
-const box=$('svcDone');box.style.display='block';
-box.innerHTML='<b>Order '+d.order.id+' created</b><br>'+d.instructions+'<br><a href="https://wa.me/237689352097?text='+encodeURIComponent('Hello CvaPay, my order is '+d.order.id)+'" target="_blank">Continue on WhatsApp</a>';
+const box=$('svcDone');box.style.display='block';box.style.background='#f0f9f3';
+box.innerHTML='<b>Order '+d.order.id+' received</b><br>We are processing it. Track it in Track tab.<br><a href="https://wa.me/237689352097?text='+encodeURIComponent('Hello CvaPay, my order is '+d.order.id)+'" target="_blank">Chat Support</a>';
 box.scrollIntoView({behavior:'smooth'});checkForUpdates();
 }catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue'}
 async function trackById(){const id=$('trackIdInput').value.trim();if(!id)return alert('Enter order ID');
@@ -545,7 +576,7 @@ $('verifyBox').style.display='block';verified=true}
 async function checkPromo(){const code=$('promoInput').value.trim().toUpperCase();
 try{const r=await fetch('/promo/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
 const d=await r.json();if(!d.success)throw new Error(d.error);
-$('promoCodeSend').value=code;$('promoResult').textContent='Promo applied: +'+d.bonusPerUnit+' NGN per unit, max 5000 NGN.';
+$('promoCodeSend').value=code;$('promoResult').textContent='Promo applied on your next transfer.';
 }catch(e){$('promoResult').textContent=e.message}}
 async function loadReferral(){if(!currentUser)return alert('Login first');
 const r=await fetch('/referral/my-code',{headers:authHeaders()});const d=await r.json();if(d.success)$('referralLink').value=d.link}
@@ -558,21 +589,19 @@ $('walletBalance').textContent=Number(d.balanceNGN||0).toLocaleString()+' NGN'}
 async function joinWaitlist(feature){const name=currentUser?currentUser.name:prompt('Your name');
 const contact=currentUser?currentUser.phoneEmail:prompt('Phone or email');if(!contact)return;
 const r=await fetch('/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature,name,contact})});
-const d=await r.json();alert(d.success?'Added to waitlist':d.error)}
-
-/* Orders / Track / Receipt */
+const d=await r.json();alert(d.success?'We will notify you when it launches':d.error)}
 function getMyOrders(){try{return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]')}catch(e){return[]}}
 function saveMyOrders(l){localStorage.setItem('cvapay_my_orders',JSON.stringify(l.slice(0,50)))}
 let lastNotified={};try{lastNotified=JSON.parse(localStorage.getItem('cvapay_last_status')||'{}')}catch(e){}
 function saveMyOrder(o){const l=getMyOrders();if(!l.find(x=>x.id===o.id)){l.unshift({id:o.id,type:o.type||'transfer',cardBrand:o.cardBrand||'',currency:o.currency||'XAF',amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,receiverName:o.receiverName,createdAt:o.createdAt||new Date().toISOString(),paidAt:o.paidAt||null,lastStatus:o.status});saveMyOrders(l);lastNotified[o.id]=o.status;localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotified))}}
 function updateMyOrderStatus(id,status,paidAt){const l=getMyOrders();l.forEach(o=>{if(o.id===id){o.lastStatus=status;if(paidAt)o.paidAt=paidAt}});saveMyOrders(l)}
-function statusLabel(s){return{waiting_payment:'Waiting for payment',waiting_card_payment:'Payment window opened',giftcard_pending:'Verifying gift card',service_pending:'Processing service',admin_approved:'Approved - Paying out',paid_card:'Payment received - Paying out',payout_sent:'Sent',completed:'Completed',payment_not_received:'Declined'}[s]||s}
+function statusLabel(s){return{waiting_payment:'Waiting for payment',waiting_card_payment:'Payment window opened',giftcard_pending:'Verifying gift card',service_pending:'Processing',admin_approved:'Approved - Paying out',paid_card:'Payment received - Paying out',payout_sent:'Sent',completed:'Completed',payment_not_received:'Declined'}[s]||s}
 function statusColor(s){if(['payout_sent','paid_card','admin_approved','completed'].includes(s))return'#0a7a42';if(s==='payment_not_received')return'#b71c1c';return'#888'}
 async function fetchOrderFresh(id){const r=await fetch('/order/'+id,{cache:'no-store'});const d=await r.json();if(d.error)throw new Error(d.error);return d}
 async function syncServerOrders(){if(!currentUser)return;try{const r=await fetch('/my-orders',{headers:authHeaders()});const l=await r.json();if(Array.isArray(l))l.slice().reverse().forEach(saveMyOrder)}catch(e){}}
 async function loadMyOrders(){const box=$('myOrdersList');box.innerHTML='Loading...';await syncServerOrders();
-let list=getMyOrders();let html='';
-for(const o of list){let label=statusLabel(o.lastStatus),color=statusColor(o.lastStatus),extra='';
+let html='';
+for(const o of getMyOrders()){let label=statusLabel(o.lastStatus),color=statusColor(o.lastStatus),extra='';
 try{const f=await fetchOrderFresh(o.id);label=statusLabel(f.status);color=statusColor(f.status);updateMyOrderStatus(o.id,f.status,f.paidAt);
 if(f.declineReason)extra=`<div style="color:#b71c1c;font-size:12px">${f.declineReason}</div>`;
 if(f.status==='payout_sent')extra+=`<button onclick="event.stopPropagation();viewReceiptFor('${o.id}')" style="margin-top:8px;padding:7px 14px;border:0;border-radius:20px;background:#00b96f;color:#fff;font-weight:700">View Receipt</button>`;
@@ -594,7 +623,7 @@ Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||'')+' → '+
 }catch(e){$('trackResult').textContent=e.message}}
 function showNotify(o,status){const b=$('notifyBanner');let msg='';
 if(status==='payout_sent')msg='Money Sent';else if(status==='admin_approved')msg='Order Approved';
-else if(status==='paid_card')msg='Payment Received';else if(status==='completed')msg='Service Completed';
+else if(status==='paid_card')msg='Payment Received';else if(status==='completed')msg='Completed';
 else if(status==='payment_not_received')msg='Declined';else return;
 b.className='notify-banner'+(status==='payment_not_received'?' warn':'');
 b.innerHTML=msg+'<small>'+o.id+' - '+Number(o.amountNGN).toLocaleString()+' NGN. Tap to view.</small>';
@@ -632,8 +661,6 @@ async function shareReceiptImage(){try{drawReceipt(currentReceipt).toBlob(async 
 const file=new File([blob],'CvaPay-Receipt-'+currentReceipt.id+'.png',{type:'image/png'});
 if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'CvaPay Receipt'});
 else downloadReceiptImage()},'image/png')}catch(e){downloadReceiptImage()}}
-
-/* Init */
 $('currencySelect').value=CUR;
 changeCurrency(CUR);applyUser();loadBanks();loadGiftCards();loadServices();renderBeneficiaries();
 setInterval(loadRate,60000);
