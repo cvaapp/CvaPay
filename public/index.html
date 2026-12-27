@@ -28,9 +28,9 @@ button{cursor:pointer}
 .rate-row .r{font-size:22px;font-weight:900}
 .live{font-size:11px;background:#e6f9ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
 .amount-label{font-size:13px;color:#888;margin:18px 0 6px;text-align:center}
-.amount-box{display:flex;align-items:center;justify-content:center;gap:6px}
+.amount-box{display:flex;align-items:center;justify-content:center;gap:8px}
 .amount-box span{font-size:28px;font-weight:900}
-.amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:170px;text-align:center;color:#111}
+.amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:60px;text-align:left;color:#111;padding:0}
 .amount-box input::placeholder{color:#ccc}
 .quick{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .quick button{padding:8px 14px;border-radius:20px;border:1px solid #e5e8ec;background:#fff;font-weight:700;font-size:13px}
@@ -83,13 +83,18 @@ input[readonly]{background:#f7f9fb}
 .gc-rate-item b{color:#0a7a42}
 .gc-rate-item img{width:32px;height:32px;border-radius:50%;object-fit:contain;vertical-align:middle;margin-right:10px}
 .gc-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.gc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid #e8eaee;border-radius:12px;cursor:pointer;background:#fff}
+.gc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid #e8eaee;border-radius:12px;cursor:pointer;background:#fff;min-height:62px}
 .gc-pick.active{border-color:#00b96f;background:#f0f9f3}
-.gc-pick img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff}
-.gc-pick b{font-size:13px;display:block}
+.gc-pick img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;flex-shrink:0}
+.gc-pick b{font-size:13px;display:block;white-space:nowrap}
 .gc-pick small{color:#0a7a42;font-weight:700;font-size:12px}
 .upload-box{border:1.5px dashed #c9d4de;border-radius:12px;padding:16px;text-align:center;color:#666;font-size:13px;cursor:pointer;background:#f7f9fb}
 .upload-box img{max-width:100%;border-radius:8px;margin-top:8px}
+.how{display:flex;gap:10px;text-align:center}
+.how div{flex:1}
+.how .num{width:32px;height:32px;border-radius:50%;background:#0a1a2e;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.how b{font-size:13px;display:block}
+.how small{color:#888;font-size:12px;line-height:1.4;display:block;margin-top:3px}
 </style>
 </head>
 <body>
@@ -133,13 +138,13 @@ input[readonly]{background:#f7f9fb}
     <div class="amount-label">YOU SEND</div>
     <div class="amount-box"><span id="amountCurrency">XAF</span><input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()"></div>
     <div class="quick" id="quickBox"></div>
-    <div class="receive-box"><div><small>RECEIVER GETS 🇳🇬</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">...</b></div></div>
+    <div class="receive-box"><div><small>RECEIVER GETS</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">...</b></div></div>
     <label>Your Name</label><input id="senderName" placeholder="Full name">
-    <label>Your Phone</label><input id="senderPhone" placeholder="Phone with country code" inputmode="tel">
+    <label>Your Phone</label><input id="senderPhone" placeholder="+237 ..." inputmode="tel">
     <label>Your Email</label><input id="senderEmail" placeholder="you@email.com" type="email" autocomplete="email">
-    <label>Receiver Bank Nigeria - Type to Search 🔍</label>
+    <label>Receiver Bank Nigeria</label>
     <div class="bank-wrap">
-      <input id="bankSearch" placeholder="Search bank... e.g. OPAY, GTBank, Access" autocomplete="off" oninput="filterBanks()" onfocus="showBankList()">
+      <input id="bankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off" oninput="filterBanks()" onfocus="showBankList()">
       <div class="bank-list" id="bankList"></div>
     </div>
     <div id="bankSelected" class="muted" style="text-align:left;display:none;margin-top:6px">Selected: <b id="bankSelectedName" style="color:#0a7a42"></b></div>
@@ -148,8 +153,16 @@ input[readonly]{background:#f7f9fb}
     <div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div>
     <div class="err-box" id="verifyError"></div>
     <label>Account Name</label><input id="receiverName" placeholder="Verify account to fill" readonly>
-    <button class="cta" onclick="createOrder()" id="createBtn">Continue to Payment</button>
+    <button class="cta" onclick="createOrder()" id="createBtn" style="opacity:.55">Continue to Payment</button>
     <div class="muted" id="minText">Min 100 XAF • Secure payment</div>
+  </div>
+  <div class="card">
+    <b style="display:block;margin-bottom:14px">How it works</b>
+    <div class="how">
+      <div><div class="num">1</div><b>Enter amount</b><small>See live rate and receiver amount</small></div>
+      <div><div class="num">2</div><b>Pay securely</b><small>Card, Apple Pay or Mobile Money</small></div>
+      <div><div class="num">3</div><b>Receiver gets NGN</b><small>Direct to Nigerian bank account</small></div>
+    </div>
   </div>
   <div class="card" id="paySection" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
@@ -175,9 +188,9 @@ input[readonly]{background:#f7f9fb}
     <div class="quick">
       <button onclick="setGcAmt(10)">$10</button><button onclick="setGcAmt(25)">$25</button><button onclick="setGcAmt(50)">$50</button><button onclick="setGcAmt(100)">$100</button><button onclick="setGcAmt(200)">$200</button>
     </div>
-    <div class="receive-box"><div><small>YOU GET 🇳🇬</small><br><b id="gcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate per $1</small><br><b id="gcRate">...</b></div></div>
+    <div class="receive-box"><div><small>YOU GET</small><br><b id="gcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate per $1</small><br><b id="gcRate">...</b></div></div>
     <label>Your Name</label><input id="gcName" placeholder="Full name">
-    <label>Your Phone</label><input id="gcPhone" placeholder="Phone with country code" inputmode="tel">
+    <label>Your Phone</label><input id="gcPhone" placeholder="+237 ..." inputmode="tel">
     <label>Your Email</label><input id="gcEmail" placeholder="you@email.com" type="email">
     <label>Gift Card Code</label><input id="gcCode" placeholder="Enter code exactly as on card" autocomplete="off">
     <label>Card Photo</label>
@@ -186,9 +199,9 @@ input[readonly]{background:#f7f9fb}
       <img id="gcImagePreview" style="display:none">
     </div>
     <input type="file" id="gcImageInput" accept="image/*" style="display:none" onchange="handleGcImage(this)">
-    <label>Your Bank Nigeria - Type to Search 🔍</label>
+    <label>Your Bank Nigeria</label>
     <div class="bank-wrap">
-      <input id="gcBankSearch" placeholder="Search bank... e.g. OPAY, GTBank, Access" autocomplete="off" oninput="filterGcBanks()" onfocus="showGcBankList()">
+      <input id="gcBankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off" oninput="filterGcBanks()" onfocus="showGcBankList()">
       <div class="bank-list" id="gcBankList"></div>
     </div>
     <div id="gcBankSelected" class="muted" style="text-align:left;display:none;margin-top:6px">Selected: <b id="gcBankSelectedName" style="color:#0a7a42"></b></div>
@@ -254,7 +267,7 @@ input[readonly]{background:#f7f9fb}
   </div>
 </div>
 
-<div class="footer"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:30px;width:auto;opacity:.9;border-radius:6px" onerror="this.style.display='none'"><br>© 2026 CvaPay • Send to Nigeria 🇳🇬<br>PAY • TRANSFER • GROW<br>Payments processed via licensed payment partners</div>
+<div class="footer"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:30px;width:auto;opacity:.9;border-radius:6px" onerror="this.style.display='none'"><br>© 2026 CvaPay • Send to Nigeria<br>PAY • TRANSFER • GROW<br>Payments processed via licensed payment partners</div>
 
 <script>
 const CUR_CONFIG={
@@ -284,8 +297,23 @@ let currentReceipt=null, currentReceiptImageUrl=null, logoImgCache=null;
 let authMode='login', currentUser=null;
 try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null');}catch(e){}
 const LOGO_URL="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg";
-function fmtRate(r){return r>=100?Number(r).toLocaleString():r>=10?r.toFixed(3):r.toFixed(4);}
+function fmtRate(r){
+  r=Number(r);
+  if(Number.isInteger(r))return r.toLocaleString();
+  if(r>=10)return r.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  return r.toFixed(4);
+}
+function fitAmountInput(el){
+  const len=Math.max(1,(el.value||'0').length);
+  el.style.width=Math.min(220,Math.max(34,len*23))+'px';
+}
 function authHeaders(){const t=localStorage.getItem('cvapay_token');return t?{'Authorization':'Bearer '+t}:{};}
+function formatPhone(p){
+  const d=String(p).replace(/\D/g,'');
+  if(d.length===9&&d.startsWith('6'))return '+237 '+d;
+  if(d.length===12&&d.startsWith('237'))return '+237 '+d.slice(3);
+  return p;
+}
 function applyUser(){
   const btn=document.getElementById('authBtn');
   if(currentUser){btn.textContent='👤 '+String(currentUser.name||'Account').split(' ')[0];
@@ -295,8 +323,8 @@ function applyUser(){
       if(!document.getElementById('senderEmail').value)document.getElementById('senderEmail').value=currentUser.phoneEmail;
       if(!document.getElementById('gcEmail').value)document.getElementById('gcEmail').value=currentUser.phoneEmail;
     }else{
-      if(!document.getElementById('senderPhone').value)document.getElementById('senderPhone').value=currentUser.phoneEmail;
-      if(!document.getElementById('gcPhone').value)document.getElementById('gcPhone').value=currentUser.phoneEmail;
+      if(!document.getElementById('senderPhone').value)document.getElementById('senderPhone').value=formatPhone(currentUser.phoneEmail);
+      if(!document.getElementById('gcPhone').value)document.getElementById('gcPhone').value=formatPhone(currentUser.phoneEmail);
     }
     document.getElementById('trackHint').textContent='Showing orders saved to your account.';
   }else btn.textContent='Login';
@@ -335,10 +363,15 @@ async function submitAuth(){
 function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth();}
 
 function showTab(t){
-  ['send','gift','track'].forEach(x=>{document.getElementById('view-'+x).classList.toggle('active',t===x);});
+  ['send','gift','track'].forEach(x=>{
+    const el=document.getElementById('view-'+x);
+    el.classList.toggle('active',t===x);
+    el.style.display=t===x?'block':'none';
+  });
   document.getElementById('tabSend').classList.toggle('active',t==='send');
   document.getElementById('tabGift').classList.toggle('active',t==='gift');
   document.getElementById('tabTrack').classList.toggle('active',t==='track');
+  window.scrollTo({top:0,behavior:'instant'});
   if(t==='track')loadMyOrders();
   if(t==='gift')loadGiftCards();
 }
@@ -351,29 +384,21 @@ function changeCurrency(c){
   document.getElementById('quickBox').innerHTML=CUR_CONFIG[c].quick.map(v=>`<button onclick="setAmt(${v})">${v.toLocaleString()}</button>`).join('');
   document.getElementById('amountXAF').value='';
   document.getElementById('paySection').style.display='none';
-  loadRate();
+  loadRate();updateCalc();
 }
-async function loadRate(){try{const r=await fetch('/rate?from='+CUR);const d=await r.json();if(d.rate){RATE=d.rate;document.getElementById('liveRate').textContent=fmtRate(RATE);document.getElementById('calcRate').textContent=fmtRate(RATE);if(d.updatedAt)document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString();updateCalc();}}catch(e){}}
+async function loadRate(){try{const r=await fetch('/rate?from='+CUR);const d=await r.json();if(d.rate){RATE=d.rate;document.getElementById('liveRate').textContent=fmtRate(RATE);document.getElementById('calcRate').textContent=fmtRate(RATE);if(d.updatedAt)document.getElementById('rateUpdated').textContent='Updated '+new Date(d.updatedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});updateCalc();}}catch(e){}}
 document.getElementById('currencySelect').value=CUR;
 changeCurrency(CUR);setInterval(loadRate,60000);applyUser();
 
 const GC_LOGOS={
-  "PaysafeCard":"paysafecard.com",
-  "Steam":"store.steampowered.com",
-  "Apple (iTunes)":"apple.com",
-  "Vanilla":"vanillagift.com",
-  "Razer Gold":"razer.com",
-  "CVS Pharmacy":"cvs.com",
-  "Dollar General":"dollargeneral.com",
-  "Macys":"macys.com",
-  "Chime":"chime.com",
-  "Footlocker":"footlocker.com",
-  "Xbox":"xbox.com",
-  "Google Play":"play.google.com",
-  "Sephora":"sephora.com",
-  "Visa":"visa.com"
+  "PaysafeCard":"paysafecard.com","Steam":"store.steampowered.com","Apple (iTunes)":"apple.com",
+  "Vanilla":"vanillagift.com","Razer Gold":"razer.com","CVS Pharmacy":"cvs.com",
+  "Dollar General":"dollargeneral.com","Macys":"macys.com","Chime":"chime.com",
+  "Footlocker":"footlocker.com","Xbox":"xbox.com","Google Play":"play.google.com",
+  "Sephora":"sephora.com","Visa":"visa.com"
 };
 function gcLogo(name){return 'https://www.google.com/s2/favicons?domain='+(GC_LOGOS[name]||'google.com')+'&sz=128';}
+function gcDisplay(name){return name.replace('Apple (iTunes)','Apple');}
 function selectGcBrand(name){
   document.getElementById('gcBrand').value=name;
   document.querySelectorAll('.gc-pick').forEach(el=>el.classList.toggle('active',el.dataset.brand===name));
@@ -383,15 +408,16 @@ async function loadGiftCards(){
   try{
     const r=await fetch('/giftcards');gcCards=await r.json();
     const current=document.getElementById('gcBrand').value||gcCards[0]?.name;
-    document.getElementById('gcPicker').innerHTML=gcCards.map(c=>`<div class="gc-pick ${c.name===current?'active':''}" data-brand="${c.name}" onclick="selectGcBrand('${c.name.replace(/'/g,"\\'")}')"><img src="${gcLogo(c.name)}" onerror="this.style.display='none'"><div><b>${c.name}</b><small>₦${c.rate.toLocaleString()}/$1</small></div></div>`).join('');
+    document.getElementById('gcPicker').innerHTML=gcCards.map(c=>`<div class="gc-pick ${c.name===current?'active':''}" data-brand="${c.name}" onclick="selectGcBrand('${c.name.replace(/'/g,"\\'")}')"><img src="${gcLogo(c.name)}" onerror="this.style.display='none'"><div><b>${gcDisplay(c.name)}</b><small>₦${c.rate.toLocaleString()}/$1</small></div></div>`).join('');
     document.getElementById('gcBrand').value=current;
-    document.getElementById('gcRateList').innerHTML=gcCards.map(c=>`<div class="gc-rate-item"><span><img src="${gcLogo(c.name)}" onerror="this.style.display='none'">${c.name}</span><b>₦${c.rate.toLocaleString()} / $1</b></div>`).join('');
+    document.getElementById('gcRateList').innerHTML=gcCards.map(c=>`<div class="gc-rate-item"><span><img src="${gcLogo(c.name)}" onerror="this.style.display='none'">${gcDisplay(c.name)}</span><b>₦${c.rate.toLocaleString()} / $1</b></div>`).join('');
     updateGcCalc();
   }catch(e){document.getElementById('gcRateList').textContent='Could not load rates';}
 }
 loadGiftCards();
 function setGcAmt(v){document.getElementById('gcAmount').value=v;updateGcCalc();}
 function updateGcCalc(){
+  fitAmountInput(document.getElementById('gcAmount'));
   const brand=document.getElementById('gcBrand').value;
   const card=gcCards.find(c=>c.name===brand);
   const amt=Number(document.getElementById('gcAmount').value||0);
@@ -429,7 +455,12 @@ document.getElementById('gcBankSearch').addEventListener('blur',()=>setTimeout((
 function selectGcBank(code,name){gcSelectedBankCode=code;gcSelectedBankName=name;document.getElementById('gcBankSearch').value=name;document.getElementById('gcBankSelectedName').textContent=name;document.getElementById('gcBankSelected').style.display='block';document.getElementById('gcBankList').style.display='none';resetGcVerify();}
 function resetGcVerify(){gcVerified=false;document.getElementById('gcVerifyBox').style.display='none';document.getElementById('gcReceiverName').value='';document.getElementById('gcAccount').readOnly=false;document.getElementById('gcVerifyError').style.display='none';}
 function setAmt(v){document.getElementById('amountXAF').value=v;updateCalc();}
-function updateCalc(){const amt=Number(document.getElementById('amountXAF').value||0);document.getElementById('calcReceive').textContent=Math.floor(amt*RATE).toLocaleString()+' NGN';}
+function updateCalc(){
+  fitAmountInput(document.getElementById('amountXAF'));
+  const amt=Number(document.getElementById('amountXAF').value||0);
+  document.getElementById('calcReceive').textContent=Math.floor(amt*RATE).toLocaleString()+' NGN';
+  document.getElementById('createBtn').style.opacity=amt>=CUR_CONFIG[CUR].min?'1':'.55';
+}
 
 async function verifyAccount(){
   const acc=document.getElementById('receiverAccount').value.trim();
