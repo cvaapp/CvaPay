@@ -11,11 +11,24 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}
 button{cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid #eef0f2;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.logo-img{height:58px;width:168px;object-fit:cover;object-position:left center;display:block}
-.top-right{display:flex;gap:8px;align-items:center}
-.icon-btn{width:38px;height:38px;border-radius:50%;background:#f2f4f7;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
-.auth-btn{height:38px;padding:0 14px;border-radius:20px;background:#0a1a2e;color:#fff;border:0;font-weight:800;font-size:13px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #eef0f2;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.logo-img{height:48px;width:140px;object-fit:cover;object-position:left center;display:block}
+.top-right{display:flex;gap:10px;align-items:center}
+.avatar-btn{width:40px;height:40px;border-radius:50%;background:#0a1a2e;color:#fff;border:0;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.menu-btn{width:40px;height:40px;border-radius:50%;background:#f2f4f7;border:0;font-size:20px;font-weight:900;color:#0a1a2e;display:flex;align-items:center;justify-content:center}
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none}
+.drawer-overlay.open{display:block}
+.drawer{position:absolute;top:0;right:0;width:82%;max-width:340px;height:100%;background:#fff;padding:22px 18px;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.drawer-user{display:flex;gap:12px;align-items:center}
+.drawer-avatar{width:52px;height:52px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.drawer-user b{font-size:16px;display:block;line-height:1.25}
+.drawer-user small{color:#888;font-size:13px}
+.drawer-close{width:36px;height:36px;border-radius:50%;border:0;background:#f2f4f7;font-size:18px;font-weight:900}
+.menu-item{display:flex;align-items:center;gap:14px;width:100%;padding:15px 6px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;font-size:15px;font-weight:700;text-align:left;color:#111;text-decoration:none}
+.menu-item span.icon{width:36px;height:36px;border-radius:10px;background:#f0f9f3;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.menu-item.danger{color:#b71c1c}
+.drawer-foot{margin-top:20px;color:#aaa;font-size:12px;line-height:1.6;text-align:center}
 .notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#0a7a42;color:#fff;font-weight:700;font-size:14px;line-height:1.4;box-shadow:0 4px 14px rgba(10,122,66,.35);cursor:pointer}
 .notify-banner.warn{background:#b71c1c;box-shadow:0 4px 14px rgba(183,28,28,.35)}
 .notify-banner small{display:block;font-weight:400;opacity:.9;margin-top:2px}
@@ -98,7 +111,36 @@ input[readonly]{background:#f7f9fb}
 </style>
 </head>
 <body>
-<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none;font-size:24px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div><div class="top-right"><button class="auth-btn" id="authBtn" onclick="openAuth()">Login</button><a href="https://wa.me/237681548365" style="text-decoration:none"><button class="icon-btn">💬</button></a></div></div>
+<div class="top">
+  <img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+  <div style="display:none;font-size:24px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div>
+  <div class="top-right">
+    <button class="avatar-btn" id="avatarBtn" onclick="openMenu()" aria-label="Account">👤</button>
+    <button class="menu-btn" onclick="openMenu()" aria-label="Menu">☰</button>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this) closeMenu()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <div class="drawer-user">
+        <div class="drawer-avatar" id="drawerAvatar">👤</div>
+        <div><b id="drawerName">Welcome to CvaPay</b><small id="drawerSub">Login to save your orders</small></div>
+      </div>
+      <button class="drawer-close" onclick="closeMenu()">✕</button>
+    </div>
+    <button class="menu-item" onclick="menuGo('send')"><span class="icon">🏠</span>Send Money</button>
+    <button class="menu-item" onclick="menuGo('gift')"><span class="icon">🎁</span>Gift Cards</button>
+    <button class="menu-item" onclick="menuGo('track')"><span class="icon">📦</span>My Orders</button>
+    <button class="menu-item" onclick="closeMenu();openAuth()"><span class="icon">👤</span><span id="menuAuthText">Login / Sign Up</span></button>
+    <a class="menu-item" href="https://wa.me/237681548365" target="_blank"><span class="icon">💬</span>Support on WhatsApp</a>
+    <a class="menu-item" href="mailto:support@cvapay.online"><span class="icon">✉️</span>support@cvapay.online</a>
+    <button class="menu-item" onclick="aboutCvaPay()"><span class="icon">ℹ️</span>About CvaPay</button>
+    <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()"><span class="icon">🚪</span>Logout</button>
+    <div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW<br>Payments processed via licensed payment partners</div>
+  </div>
+</div>
+
 <div id="notifyBanner" class="notify-banner" onclick="dismissNotify()"></div>
 <div class="tabs"><button id="tabSend" class="active" onclick="showTab('send')">Send Money</button><button id="tabGift" onclick="showTab('gift')">🎁 Gift Cards</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
 
@@ -314,9 +356,24 @@ function formatPhone(p){
   if(d.length===12&&d.startsWith('237'))return '+237 '+d.slice(3);
   return p;
 }
+function openMenu(){document.getElementById('drawerOverlay').classList.add('open');}
+function closeMenu(){document.getElementById('drawerOverlay').classList.remove('open');}
+function menuGo(t){closeMenu();showTab(t);}
+function aboutCvaPay(){
+  closeMenu();
+  alert('CvaPay\n\nSend money to Nigeria from 20+ countries and sell gift cards for NGN.\n\nSupport: +237 681 548 365\nEmail: support@cvapay.online\nHours: 8am - 8pm\n\nPAY • TRANSFER • GROW');
+}
 function applyUser(){
-  const btn=document.getElementById('authBtn');
-  if(currentUser){btn.textContent='👤 '+String(currentUser.name||'Account').split(' ')[0];
+  const avatar=document.getElementById('avatarBtn');
+  const drawerAvatar=document.getElementById('drawerAvatar');
+  if(currentUser){
+    const initial=String(currentUser.name||'C').trim().charAt(0).toUpperCase();
+    avatar.textContent=initial;
+    drawerAvatar.textContent=initial;
+    document.getElementById('drawerName').textContent=currentUser.name||'CvaPay User';
+    document.getElementById('drawerSub').textContent=String(currentUser.phoneEmail).includes('@')?currentUser.phoneEmail:formatPhone(currentUser.phoneEmail);
+    document.getElementById('menuAuthText').textContent='My Account';
+    document.getElementById('menuLogout').style.display='flex';
     if(!document.getElementById('senderName').value)document.getElementById('senderName').value=currentUser.name||'';
     if(!document.getElementById('gcName').value)document.getElementById('gcName').value=currentUser.name||'';
     if(String(currentUser.phoneEmail).includes('@')){
@@ -327,7 +384,14 @@ function applyUser(){
       if(!document.getElementById('gcPhone').value)document.getElementById('gcPhone').value=formatPhone(currentUser.phoneEmail);
     }
     document.getElementById('trackHint').textContent='Showing orders saved to your account.';
-  }else btn.textContent='Login';
+  }else{
+    avatar.textContent='👤';
+    drawerAvatar.textContent='👤';
+    document.getElementById('drawerName').textContent='Welcome to CvaPay';
+    document.getElementById('drawerSub').textContent='Login to save your orders';
+    document.getElementById('menuAuthText').textContent='Login / Sign Up';
+    document.getElementById('menuLogout').style.display='none';
+  }
 }
 function openAuth(){
   document.getElementById('authOverlay').classList.add('open');
