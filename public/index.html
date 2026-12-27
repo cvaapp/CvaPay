@@ -3,6 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>CvaPay</title><meta name="description" content="CvaPay - Send money to Nigeria and sell gift cards">
 <link rel="icon" href="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CvaPay">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg">
 <script src="https://checkout.flutterwave.com/v3.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
@@ -119,6 +126,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <button class="menu-item" onclick="menuGo('gift')">Gift Cards <span>›</span></button>
 <button class="menu-item" onclick="menuGo('track')">My Orders <span>›</span></button>
 <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span><span>›</span></button>
+<button class="menu-item" id="installAppBtn" onclick="closeMenu();installApp()" style="display:none"><span>📲&nbsp; Install CvaPay App</span><span>›</span></button>
 <a class="menu-item" href="https://wa.me/237689352097" target="_blank"><span>💬&nbsp; 24/7 Support</span><span>›</span></a>
 <button class="menu-item" onclick="closeMenu();openLegal('terms')"><span>📄&nbsp; Terms &amp; Privacy</span><span>›</span></button>
 <button class="menu-item" onclick="aboutCvaPay()">About CvaPay <span>›</span></button>
@@ -564,6 +572,32 @@ async function shareReceiptImage(){try{drawReceipt(currentReceipt).toBlob(async 
 const file=new File([blob],'CvaPay-Receipt-'+currentReceipt.id+'.png',{type:'image/png'});
 if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'CvaPay Receipt'});
 else downloadReceiptImage()},'image/png')}catch(e){downloadReceiptImage()}}
+let deferredInstallPrompt=null;
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstallPrompt=e;
+  if(!isStandalone)$('installAppBtn').style.display='flex';
+});
+if(isIOS&&!isStandalone)$('installAppBtn').style.display='flex';
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;$('installAppBtn').style.display='none';
+  alert('CvaPay installed successfully');
+});
+async function installApp(){
+  if(isStandalone)return alert('CvaPay is already installed');
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const choice=await deferredInstallPrompt.userChoice;
+    if(choice.outcome==='accepted')$('installAppBtn').style.display='none';
+    deferredInstallPrompt=null;return;
+  }
+  if(isIOS)return alert('Install CvaPay:\n\n1. Tap Share button below\n2. Tap "Add to Home Screen"\n3. Tap Add');
+  alert('Open browser menu and tap "Install app" or "Add to Home Screen"');
+}
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
+}
 $('currencySelect').value=CUR;
 changeCurrency(CUR);applyUser();refreshMe();loadBanks();loadGiftCards();renderBeneficiaries();
 setInterval(loadRate,60000);
