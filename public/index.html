@@ -112,6 +112,9 @@ input[readonly]{background:#f7f9fb}
 .about-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
 .about-row:last-child{border:0}
 .about-row span{color:#888}
+.account-avatar{width:72px;height:72px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.btn-light{width:100%;margin-top:10px;padding:14px;border:0;background:#f2f4f7;color:#111;border-radius:14px;font-weight:800;font-size:15px}
+.btn-danger{width:100%;margin-top:10px;padding:14px;border:0;background:#fdecea;color:#b71c1c;border-radius:14px;font-weight:800;font-size:15px}
 </style>
 </head>
 <body>
@@ -137,7 +140,7 @@ input[readonly]{background:#f7f9fb}
     <button class="menu-item" onclick="menuGo('gift')">Gift Cards</button>
     <button class="menu-item" onclick="menuGo('track')">My Orders</button>
     <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span></button>
-    <a class="menu-item" href="https://wa.me/237681548365" target="_blank">Support on WhatsApp</a>
+    <a class="menu-item" href="https://wa.me/237689352097" target="_blank">Support on WhatsApp</a>
     <a class="menu-item" href="mailto:support@cvapay.online">support@cvapay.online</a>
     <button class="menu-item" onclick="aboutCvaPay()">About CvaPay</button>
     <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout</button>
@@ -153,13 +156,13 @@ input[readonly]{background:#f7f9fb}
       <div class="muted" style="line-height:1.6">Send money to Nigeria from 20+ countries<br>and sell gift cards for NGN.</div>
     </div>
     <div style="margin-top:16px">
-      <div class="about-row"><span>Support</span><b>+237 681 548 365</b></div>
+      <div class="about-row"><span>Support</span><b>+237 689352097</b></div>
       <div class="about-row"><span>Email</span><b>support@cvapay.online</b></div>
       <div class="about-row"><span>Hours</span><b>8am - 8pm</b></div>
       <div class="about-row"><span>Website</span><b>cvapay.online</b></div>
     </div>
-    <a href="https://wa.me/237681548365" target="_blank" style="text-decoration:none"><button class="cta">Chat Support on WhatsApp</button></a>
-    <button onclick="closeAbout()" style="width:100%;margin-top:10px;padding:12px;border:0;background:#f2f4f7;border-radius:12px;font-weight:700">Close</button>
+    <a href="https://wa.me/237689352097" target="_blank" style="text-decoration:none"><button class="cta">Chat Support on WhatsApp</button></a>
+    <button class="btn-light" onclick="closeAbout()">Close</button>
     <div class="muted">PAY • TRANSFER • GROW</div>
   </div>
 </div>
@@ -293,26 +296,29 @@ input[readonly]{background:#f7f9fb}
     <div class="muted" style="text-align:left" id="trackHint">Login to see your order history on any phone.</div>
   </div>
   <div class="card" id="trackDetailCard" style="display:none"><b id="trackDetailTitle">Order</b><div id="trackResult" style="margin-top:10px;font-size:14px;line-height:1.8"></div></div>
-  <div class="card"><div class="track-item"><span>Support</span><b>+237 681 548 365</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
+  <div class="card"><div class="track-item"><span>Support</span><b>+237 689352097</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
 </div>
 
 <div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this) closeAuth()">
   <div class="receipt">
-    <div style="text-align:center"><div style="font-size:22px;font-weight:900">Welcome to CvaPay</div><div class="muted">Login to save your details and order history</div></div>
     <div id="authForm">
+      <div style="text-align:center"><div style="font-size:22px;font-weight:900">Welcome to CvaPay</div><div class="muted">Login to save your details and order history</div></div>
       <div class="auth-tabs"><button id="authTabLogin" class="active" onclick="setAuthMode('login')">Login</button><button id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button></div>
       <div id="authNameWrap" style="display:none"><label>Full Name</label><input id="authName" placeholder="Your full name"></div>
       <label>Phone or Email</label><input id="authPhoneEmail" placeholder="Phone or you@email.com">
       <label>Password</label><input id="authPassword" type="password" placeholder="Password">
       <div class="err-box" id="authError"></div>
       <button class="cta" id="authSubmit" onclick="submitAuth()">Login</button>
+      <button class="btn-light" onclick="closeAuth()">Close</button>
     </div>
-    <div id="authLogged" style="display:none;text-align:center;margin-top:16px">
-      <div class="ok-box" style="display:block">✓ <span id="authUserText"></span></div>
+    <div id="authLogged" style="display:none;text-align:center">
+      <div class="account-avatar" id="authAvatar">C</div>
+      <div style="font-size:20px;font-weight:900;margin-top:12px" id="authNameText">CvaPay User</div>
+      <div class="muted" id="authSubText" style="font-size:14px"></div>
       <button class="cta" onclick="closeAuth();showTab('track')">View My Orders</button>
-      <button onclick="logout()" style="width:100%;margin-top:10px;padding:13px;border:0;background:#fdecea;color:#b71c1c;border-radius:12px;font-weight:800">Logout</button>
+      <button class="btn-danger" onclick="logout()">Logout</button>
+      <button class="btn-light" onclick="closeAuth()">Close</button>
     </div>
-    <button onclick="closeAuth()" style="width:100%;margin-top:10px;padding:12px;border:0;background:#f2f4f7;border-radius:12px;font-weight:700">Close</button>
   </div>
 </div>
 
@@ -328,7 +334,7 @@ input[readonly]{background:#f7f9fb}
       <button style="background:#0a1a2e;color:#fff" onclick="shareReceiptImage()">Share Image</button>
       <button style="background:#00b96f;color:#fff" onclick="downloadReceiptImage()">Download Image</button>
     </div>
-    <button onclick="closeReceipt()" style="width:100%;margin-top:10px;padding:12px;border:0;background:#f2f4f7;border-radius:12px;font-weight:700">Close</button>
+    <button class="btn-light" onclick="closeReceipt()">Close</button>
   </div>
 </div>
 
@@ -418,7 +424,11 @@ function openAuth(){
   document.getElementById('authOverlay').classList.add('open');
   document.getElementById('authForm').style.display=currentUser?'none':'block';
   document.getElementById('authLogged').style.display=currentUser?'block':'none';
-  if(currentUser)document.getElementById('authUserText').textContent=currentUser.name+' ('+currentUser.phoneEmail+')';
+  if(currentUser){
+    document.getElementById('authAvatar').textContent=String(currentUser.name||'C').trim().charAt(0).toUpperCase();
+    document.getElementById('authNameText').textContent=currentUser.name||'CvaPay User';
+    document.getElementById('authSubText').textContent=String(currentUser.phoneEmail).includes('@')?currentUser.phoneEmail:formatPhone(currentUser.phoneEmail);
+  }
 }
 function closeAuth(){document.getElementById('authOverlay').classList.remove('open');}
 function setAuthMode(m){authMode=m;document.getElementById('authTabLogin').classList.toggle('active',m==='login');document.getElementById('authTabSignup').classList.toggle('active',m==='signup');document.getElementById('authNameWrap').style.display=m==='signup'?'block':'none';document.getElementById('authSubmit').textContent=m==='signup'?'Create Account':'Login';document.getElementById('authError').style.display='none';}
@@ -697,7 +707,7 @@ async function drawReceiptImage(o){
   const boxY=y+30;x.fillStyle='#F0F9F3';x.fillRect(64,boxY,W-128,70);x.fillStyle='#0A7A42';x.font='700 26px Arial';x.textAlign='center';x.fillText('✓  Verified Transaction',W/2,boxY+44);
   const fy=H-130;x.strokeStyle='#E8EAEE';x.lineWidth=2;x.beginPath();x.moveTo(64,fy-50);x.lineTo(W-64,fy-50);x.stroke();
   x.fillStyle='#999999';x.font='24px Arial';x.textAlign='center';
-  x.fillText('CvaPay  •  support@cvapay.online  •  +237 681 548 365',W/2,fy);
+  x.fillText('CvaPay  •  support@cvapay.online  •  +237 689352097',W/2,fy);
   x.fillText('Verify at cvapay.online  •  '+(o.receiptId||o.id),W/2,fy+36);
   return c;
 }
