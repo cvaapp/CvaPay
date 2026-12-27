@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CvaPay</title><meta name="description" content="CvaPay - Send money to Nigeria and sell gift cards">
-<link rel="icon" href="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg">
+<title>CvaPay | Send Money to Nigeria & Sell Gift Cards</title>
+<meta name="description" content="CvaPay: Send money to Nigerian bank accounts from Cameroon, Ghana, UK, USA, Europe and 20+ countries. Sell gift cards for NGN. 24/7 support on WhatsApp +237 689352097 and support@cvapay.online">
+<link rel="canonical" href="https://cvapay.online/">
+<meta property="og:title" content="CvaPay | Send Money to Nigeria">
+<meta property="og:description" content="Send money to Nigerian bank accounts and sell gift cards securely. 24/7 support.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cvapay.online/">
+<meta property="og:image" content="https://i.postimg.cc/hPzsjjRb/IMG-7839.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"CvaPay","url":"https://cvapay.online","logo":"https://i.postimg.cc/hPzsjjRb/IMG-7839.png","email":"support@cvapay.online","telephone":"+237689352097","contactPoint":{"@type":"ContactPoint","telephone":"+237689352097","contactType":"customer support","availableLanguage":["English","French"],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"}},"sameAs":["https://wa.me/237689352097"]}
+</script>
+<link rel="icon" href="https://i.postimg.cc/hPzsjjRb/IMG-7839.png">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0a1a2e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -127,7 +137,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <button class="menu-item" onclick="menuGo('track')">My Orders <span>›</span></button>
 <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span><span>›</span></button>
 <button class="menu-item" id="installAppBtn" onclick="closeMenu();installApp()"><span>📲&nbsp; Install CvaPay App</span><span>›</span></button>
-<a class="menu-item" href="https://wa.me/237689352097" target="_blank"><span>💬&nbsp; 24/7 Support</span><span>›</span></button>
+<a class="menu-item" href="https://wa.me/237689352097" target="_blank"><span>💬&nbsp; 24/7 Support</span><span>›</span></a>
 <button class="menu-item" onclick="closeMenu();openLegal('terms')"><span>📄&nbsp; Terms &amp; Privacy</span><span>›</span></button>
 <button class="menu-item" onclick="aboutCvaPay()">About CvaPay <span>›</span></button>
 <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout <span>›</span></button>
@@ -291,9 +301,10 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <button style="background:#00b96f;color:#fff" onclick="downloadReceiptImage()">Download</button></div>
 <button class="btn-light" onclick="closeReceipt()">Close</button></div></div>
 
-<div class="footer">© 2026 CvaPay<br>PAY • TRANSFER • GROW<br>
+<div class="footer">© 2026 CvaPay<br>Send money to Nigerian bank accounts from 20+ countries. Sell gift cards for NGN.<br>
+24/7 Support: WhatsApp +237 689352097 • support@cvapay.online<br>
 <button onclick="openLegal('terms')">Terms</button> • <button onclick="openLegal('privacy')">Privacy</button> • <button onclick="openLegal('refund')">Refunds</button><br>
-Payments processed via licensed payment partners</div>
+Payments processed via licensed payment partners<br>PAY • TRANSFER • GROW</div>
 
 <script>
 const CUR_CONFIG={XAF:{min:100,quick:[100,10000,50000,100000],methods:"Pay by Card, Apple Pay"},GHS:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Ghana MoMo, Apple Pay"},RWF:{min:500,quick:[1000,5000,20000,50000],methods:"Pay by Card, Rwanda MoMo"},UGX:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Uganda MoMo"},USD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},GBP:{min:1,quick:[5,10,50,100],methods:"Pay by Card, UK Bank, Apple Pay"},EUR:{min:1,quick:[5,10,50,100],methods:"Pay by Card, EU Bank, Apple Pay"},AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay"},CAD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},KES:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, M-Pesa"},ZAR:{min:10,quick:[50,100,500,1000],methods:"Pay by Card, Bank, 1Voucher"},XOF:{min:100,quick:[1000,10000,50000,100000],methods:"Pay by Card, Mobile Money"},TZS:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Mobile Money"},EGP:{min:20,quick:[50,100,500,1000],methods:"Pay by Card"},ZMW:{min:10,quick:[20,50,100,500],methods:"Pay by Card"},INR:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, Apple Pay"}};
