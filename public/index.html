@@ -84,7 +84,8 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 .pill-red{background:#fdecea;color:#b71c1c}.pill-grey{background:#f2f4f7;color:#666}
 .order-amt{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #f5f5f5}
 .order-amt small{color:#999;display:block;font-size:11px}.order-amt b{font-size:15px}
-.timeline{margin-top:18px}.tl-step{display:flex;gap:12px;position:relative;padding-bottom:22px}
+#trackDetailCard{overflow:hidden}
+.timeline{margin-top:18px;margin-bottom:8px}.tl-step{display:flex;gap:12px;position:relative;padding-bottom:22px;min-height:48px}
 .tl-step:last-child{padding-bottom:0}
 .tl-step:before{content:'';position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#e8eaee}
 .tl-step:last-child:before{display:none}.tl-step.done:before{background:#00b96f}
@@ -93,8 +94,8 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 .tl-step.current .tl-dot{background:#0a1a2e;color:#fff;box-shadow:0 0 0 5px #e8eef5}
 .tl-step b{font-size:14px;display:block}.tl-step small{color:#999;font-size:12px}
 .tl-step.pending b,.tl-step.pending small{color:#bbb}
-.detail-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #f5f5f5;font-size:14px}
-.detail-row span{color:#888}.detail-row b{text-align:right;word-break:break-word}
+.detail-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #f5f5f5;font-size:14px;clear:both}
+.detail-row span{color:#888;flex-shrink:0}.detail-row b{text-align:right;word-break:break-word}
 .track-hero{background:#0a1a2e;color:#fff;border-radius:16px;padding:18px;margin-top:14px}
 .track-hero small{color:#9aa8bc}.track-hero .big{font-size:28px;font-weight:900;margin:4px 0}
 .copy-btn{border:0;background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;border-radius:20px;font-weight:700;font-size:12px}
@@ -476,11 +477,11 @@ async function fetchOrderFresh(id){const d=await(await fetch('/order/'+encodeURI
 async function syncServerOrders(){if(!currentUser)return;try{const l=await(await fetch('/my-orders',{headers:authHeaders()})).json();
 if(Array.isArray(l))l.filter(o=>['transfer','giftcard'].includes(o.type||'transfer')).slice().reverse().forEach(saveMyOrder)}catch(e){}}
 async function deleteOrder(id){
-if(!confirm('Delete order '+id+'?\n\nPaid orders in processing cannot be deleted.'))return;
+if(!confirm('Remove order '+id+' from your history?'))return;
 try{if(currentUser){const d=await(await fetch('/my-orders/'+encodeURIComponent(id),{method:'DELETE',headers:authHeaders()})).json();if(!d.success)throw new Error(d.error)}
 saveMyOrders(getMyOrders().filter(o=>o.id!==id));
 if(currentTrackId===id){$('trackDetailCard').style.display='none';currentTrackId=null}
-loadMyOrders();alert('Order deleted')}catch(e){alert(e.message)}}
+loadMyOrders();alert('Order removed')}catch(e){alert(e.message)}}
 async function loadMyOrders(){const box=$('myOrdersList');box.innerHTML='<div class="muted">Loading...</div>';await syncServerOrders();let html='';
 for(const o of getMyOrders().filter(o=>['transfer','giftcard'].includes(o.type||'transfer'))){
 let status=o.lastStatus;try{const f=await fetchOrderFresh(o.id);status=f.status;updateMyOrderStatus(o.id,f.status,f.paidAt)}catch(e){}
@@ -492,7 +493,7 @@ html+=`<div class="order-card" onclick="openTrack('${o.id}')">
 <div style="text-align:right"><small>RECEIVER GETS</small><b style="color:#0a7a42">${Number(o.amountNGN).toLocaleString()} NGN</b></div></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
 <span class="order-date">To ${o.receiverName||''}</span>
-<button class="delete-link" onclick="event.stopPropagation();deleteOrder('${o.id}')">Delete</button></div></div>`}
+<button class="delete-link" onclick="event.stopPropagation();deleteOrder('${o.id}')">${status==='payout_sent'?'Remove':'Delete'}</button></div></div>`}
 box.innerHTML=html||'<div class="muted" style="padding:16px 0">No orders yet.</div>'}
 async function trackById(){const id=$('trackIdInput').value.trim().toUpperCase();if(!id)return alert('Enter order ID');
 $('trackIdResult').innerHTML='<div class="muted">Checking...</div>';
@@ -526,7 +527,9 @@ ${timelineHtml(o)}
 <div class="detail-row"><span>Reference</span><b>${o.receiptId||'-'}</b></div></div>
 ${o.status==='payout_sent'?`<button class="cta" onclick="viewReceiptFor('${o.id}')">View Receipt</button>`:''}
 <a href="https://wa.me/237689352097?text=${encodeURIComponent('Hello CvaPay, I need help with order '+o.id)}" target="_blank" style="text-decoration:none"><button class="btn-light">💬&nbsp; Get Help With This Order</button></a>
-<button class="btn-danger" onclick="deleteOrder('${o.id}')">Delete This Order</button>`;
+${o.status==='payout_sent'
+?`<button class="btn-light" onclick="deleteOrder('${o.id}')">Remove From History</button>`
+:`<button class="btn-danger" onclick="deleteOrder('${o.id}')">Delete This Order</button>`}`;
 }catch(e){$('trackResult').textContent=e.message}}
 function showNotify(o,status){const b=$('notifyBanner');let msg='';
 if(status==='payout_sent')msg='Money Delivered';else if(status==='admin_approved')msg='Order Approved';
