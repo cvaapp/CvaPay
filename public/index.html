@@ -51,7 +51,7 @@ input[readonly]{background:#f7f9fb}
 .status-pill{padding:12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5;margin-top:12px}
 .track-item{padding:14px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between}
 .track-item:last-child{border:0}
-.footer{text-align:center;padding:18px;color:#aaa;font-size:12px}
+.footer{text-align:center;padding:18px;color:#aaa;font-size:12px;line-height:1.6}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .pay-num{display:flex;justify-content:space-between;align-items:center;background:#f7f9fb;border:1px solid #eef0f2;border-radius:12px;padding:13px 14px;margin-top:10px}
@@ -92,10 +92,28 @@ input[readonly]{background:#f7f9fb}
       <option value="GHS">🇬🇭 Ghana - GHS</option>
       <option value="RWF">🇷🇼 Rwanda - RWF</option>
       <option value="UGX">🇺🇬 Uganda - UGX</option>
+      <option value="KES">🇰🇪 Kenya - KES</option>
+      <option value="ZAR">🇿🇦 South Africa - ZAR</option>
+      <option value="XOF">🇨🇮 Côte d'Ivoire / Senegal - XOF</option>
+      <option value="TZS">🇹🇿 Tanzania - TZS</option>
+      <option value="EGP">🇪🇬 Egypt - EGP</option>
+      <option value="ZMW">🇿🇲 Zambia - ZMW</option>
       <option value="USD">🇺🇸 USA / Global - USD</option>
       <option value="GBP">🇬🇧 United Kingdom - GBP</option>
       <option value="EUR">🇪🇺 Europe - EUR</option>
+      <option value="CAD">🇨🇦 Canada - CAD</option>
       <option value="AED">🇦🇪 UAE - AED</option>
+      <option value="INR">🇮🇳 India - INR</option>
+      <option value="USD">🇷🇺 Russia - pay in USD</option>
+      <option value="USD">🇨🇳 China - pay in USD</option>
+      <option value="USD">🇯🇵 Japan - pay in USD</option>
+      <option value="USD">🇵🇰 Pakistan - pay in USD</option>
+      <option value="USD">🇧🇩 Bangladesh - pay in USD</option>
+      <option value="USD">🇵🇭 Philippines - pay in USD</option>
+      <option value="USD">🇮🇩 Indonesia - pay in USD</option>
+      <option value="USD">🇸🇬 Singapore - pay in USD</option>
+      <option value="USD">🇸🇦 Saudi Arabia - pay in USD</option>
+      <option value="USD">🇶🇦 Qatar - pay in USD</option>
     </select>
     <div class="muted" id="payMethodsText" style="text-align:left">Pay by Card, Apple Pay</div>
     <div class="rate-row" style="margin-top:16px"><div><small id="rateLabel">1 XAF =</small><div class="r"><span id="liveRate">...</span> NGN</div></div><div style="text-align:right"><span class="live">● LIVE</span><br><small id="rateUpdated" style="display:block;margin-top:4px"></small></div></div>
@@ -118,12 +136,12 @@ input[readonly]{background:#f7f9fb}
     <div class="err-box" id="verifyError"></div>
     <label>Account Name</label><input id="receiverName" placeholder="Verify account to fill" readonly>
     <button class="cta" onclick="createOrder()" id="createBtn">Continue to Payment</button>
-    <div class="muted" id="minText">Min 100 XAF • Secured by Flutterwave</div>
+    <div class="muted" id="minText">Min 100 XAF • Secure payment</div>
   </div>
 
   <div class="card" id="paySection" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
-    <div class="status-pill" style="background:#f0f9f3"><b>Pay <span id="payAmountLabel2"></span> securely.</b><br>The secure Flutterwave window will open here inside CvaPay. You will not be redirected.</div>
+    <div class="status-pill" style="background:#f0f9f3"><b>Pay <span id="payAmountLabel2"></span> securely.</b><br>The secure CvaPay payment window will open here. You will not be redirected.</div>
     <div class="pay-num"><div><small>Amount to Pay</small><br><b id="payAmountBig">0</b></div><div style="text-align:right"><small>Receiver Gets</small><br><b id="payReceiveBig" style="color:#0a7a42">0 NGN</b></div></div>
     <div class="ref-box"><div><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div><div style="font-size:24px">💳</div></div>
     <button class="cta" onclick="payWithCard()" id="payBtn">Pay Now 💳</button>
@@ -179,7 +197,7 @@ input[readonly]{background:#f7f9fb}
   </div>
 </div>
 
-<div class="footer"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:30px;width:auto;opacity:.9;border-radius:6px" onerror="this.style.display='none'"><br>© 2026 CvaPay • Send to Nigeria 🇳🇬<br>PAY • TRANSFER • GROW</div>
+<div class="footer"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:30px;width:auto;opacity:.9;border-radius:6px" onerror="this.style.display='none'"><br>© 2026 CvaPay • Send to Nigeria 🇳🇬<br>PAY • TRANSFER • GROW<br>Payments processed via licensed payment partners</div>
 
 <script>
 const CUR_CONFIG={
@@ -190,7 +208,15 @@ const CUR_CONFIG={
   USD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay",dec:2},
   GBP:{min:1,quick:[5,10,50,100],methods:"Pay by Card, UK Bank, Apple Pay",dec:2},
   EUR:{min:1,quick:[5,10,50,100],methods:"Pay by Card, EU Bank, Apple Pay",dec:2},
-  AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay",dec:2}
+  AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay",dec:2},
+  CAD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay",dec:2},
+  KES:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, M-Pesa",dec:0},
+  ZAR:{min:10,quick:[50,100,500,1000],methods:"Pay by Card, Bank, 1Voucher, Apple Pay",dec:2},
+  XOF:{min:100,quick:[1000,10000,50000,100000],methods:"Pay by Card, Mobile Money",dec:0},
+  TZS:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Mobile Money",dec:0},
+  EGP:{min:20,quick:[50,100,500,1000],methods:"Pay by Card",dec:2},
+  ZMW:{min:10,quick:[20,50,100,500],methods:"Pay by Card",dec:2},
+  INR:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, Apple Pay",dec:2}
 };
 let CUR=localStorage.getItem('cvapay_currency')||'XAF';
 if(!CUR_CONFIG[CUR])CUR='XAF';
@@ -247,17 +273,17 @@ function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localS
 function showTab(t){document.getElementById('view-send').classList.toggle('active',t==='send');document.getElementById('view-track').classList.toggle('active',t==='track');document.getElementById('tabSend').classList.toggle('active',t==='send');document.getElementById('tabTrack').classList.toggle('active',t==='track');if(t==='track')loadMyOrders();}
 function changeCurrency(c){
   CUR=c;localStorage.setItem('cvapay_currency',c);
-  document.getElementById('currencySelect').value=c;
   document.getElementById('rateLabel').textContent='1 '+c+' =';
   document.getElementById('amountCurrency').textContent=c;
   document.getElementById('payMethodsText').textContent=CUR_CONFIG[c].methods;
-  document.getElementById('minText').textContent='Min '+CUR_CONFIG[c].min.toLocaleString()+' '+c+' • Secured by Flutterwave';
+  document.getElementById('minText').textContent='Min '+CUR_CONFIG[c].min.toLocaleString()+' '+c+' • Secure payment';
   document.getElementById('quickBox').innerHTML=CUR_CONFIG[c].quick.map(v=>`<button onclick="setAmt(${v})">${v.toLocaleString()}</button>`).join('');
   document.getElementById('amountXAF').value='';
   document.getElementById('paySection').style.display='none';
   loadRate();
 }
 async function loadRate(){try{const r=await fetch('/rate?from='+CUR);const d=await r.json();if(d.rate){RATE=d.rate;document.getElementById('liveRate').textContent=fmtRate(RATE);document.getElementById('calcRate').textContent=fmtRate(RATE);if(d.updatedAt)document.getElementById('rateUpdated').textContent=new Date(d.updatedAt).toLocaleTimeString();updateCalc();}}catch(e){}}
+document.getElementById('currencySelect').value=CUR;
 changeCurrency(CUR);setInterval(loadRate,60000);applyUser();
 
 async function loadBanks(){try{const r=await fetch('/banks-ng');const banks=await r.json();allBanks=banks||[];renderBankList(allBanks.slice(0,20));}catch(e){document.getElementById('bankList').innerHTML='<div class="bank-item">Could not load banks - refresh</div>';}}
@@ -324,7 +350,7 @@ async function payWithCard(){
   if(typeof FlutterwaveCheckout!=='function')return alert('Payment is loading. Check your internet and try again.');
   const btn=document.getElementById('payBtn');const msg=document.getElementById('payMsg');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span> Opening secure payment...';
-  msg.textContent='Opening secure Flutterwave window...';
+  msg.textContent='Opening secure payment window...';
   try{
     const r=await fetch('/pay-card/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerEmail:document.getElementById('senderEmail').value.trim(),payerName:document.getElementById('senderName').value.trim(),payerPhone:document.getElementById('senderPhone').value.trim()})});
     const d=await r.json();if(!d.success)throw new Error(d.error||'Could not start payment');
