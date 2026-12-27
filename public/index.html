@@ -2,832 +2,641 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>CvaPay</title>
-<meta name="description" content="CvaPay - Send money to Nigeria and sell gift cards">
+<meta name="description" content="CvaPay - Send money to Nigeria, sell gift cards and USDT">
 <link rel="icon" href="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg">
 <script src="https://checkout.flutterwave.com/v3.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}
 button{cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #eef0f2;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.logo-img{height:48px;width:140px;object-fit:cover;object-position:left center;display:block}
-.top-right{display:flex;gap:10px;align-items:center}
-.avatar-btn{width:40px;height:40px;border-radius:50%;background:#0a1a2e;color:#fff;border:0;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.menu-btn{width:40px;height:40px;border-radius:50%;background:#f2f4f7;border:0;font-size:20px;font-weight:900;color:#0a1a2e;display:flex;align-items:center;justify-content:center}
-.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s ease}
-.drawer-overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:absolute;top:0;right:0;width:80%;max-width:320px;height:100%;background:#fff;padding:22px 20px;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .28s ease}
-.drawer-overlay.open .drawer{transform:translateX(0)}
-.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #eef0f2}
+.logo-img{height:48px;width:140px;object-fit:cover;object-position:left center}
+.top-right{display:flex;gap:10px}
+.avatar-btn,.menu-btn{width:40px;height:40px;border-radius:50%;border:0;font-weight:900;display:flex;align-items:center;justify-content:center}
+.avatar-btn{background:#0a1a2e;color:#fff}.menu-btn{background:#f2f4f7;color:#0a1a2e;font-size:20px}
+.drawer-overlay,.receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none}
+.drawer-overlay.open{display:block}
+.drawer{position:absolute;top:0;right:0;width:80%;max-width:320px;height:100%;background:#fff;padding:22px 20px;overflow-y:auto}
+.drawer-head{display:flex;justify-content:space-between;margin-bottom:18px}
 .drawer-user{display:flex;gap:12px;align-items:center}
-.drawer-avatar{width:52px;height:52px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.drawer-user b{font-size:16px;display:block;line-height:1.25}
-.drawer-user small{color:#888;font-size:13px}
-.drawer-close{width:36px;height:36px;border-radius:50%;border:0;background:#f2f4f7;font-size:18px;font-weight:900;flex-shrink:0}
-.menu-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 2px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;font-size:15px;font-weight:700;text-align:left;color:#111;text-decoration:none}
-.menu-item::after{content:'›';color:#bbb;font-size:20px;font-weight:400}
+.drawer-avatar{width:52px;height:52px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.drawer-user small{color:#888}
+.drawer-close{width:36px;height:36px;border-radius:50%;border:0;background:#f2f4f7;font-weight:900}
+.menu-item{display:flex;justify-content:space-between;width:100%;padding:16px 2px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;font-size:15px;font-weight:700;text-align:left;color:#111;text-decoration:none}
 .menu-item.danger{color:#b71c1c}
-.drawer-foot{margin-top:22px;color:#aaa;font-size:12px;line-height:1.7;text-align:center;padding-bottom:20px}
-.notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#0a7a42;color:#fff;font-weight:700;font-size:14px;line-height:1.4;box-shadow:0 4px 14px rgba(10,122,66,.35);cursor:pointer}
-.notify-banner.warn{background:#b71c1c;box-shadow:0 4px 14px rgba(183,28,28,.35)}
-.notify-banner small{display:block;font-weight:400;opacity:.9;margin-top:2px}
-.tabs{display:flex;background:#fff;margin:0 16px;margin-top:12px;border-radius:12px;padding:4px}
-.tabs button{flex:1;padding:11px 4px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:13px;color:#888}
+.drawer-foot{margin-top:22px;color:#aaa;font-size:12px;line-height:1.7;text-align:center}
+.notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#0a7a42;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.notify-banner.warn{background:#b71c1c}.notify-banner small{display:block;font-weight:400;opacity:.9}
+.tabs{display:flex;background:#fff;margin:12px 16px 0;border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:11px 2px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:12px;color:#888}
 .tabs button.active{background:#0a1a2e;color:#fff}
 .card{background:#fff;margin:14px 16px;border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
 .rate-row{display:flex;justify-content:space-between;align-items:center}
-.rate-row small{color:#888;font-size:12px}
-.rate-row .r{font-size:22px;font-weight:900}
+.rate-row small{color:#888;font-size:12px}.rate-row .r{font-size:22px;font-weight:900}
 .live{font-size:11px;background:#e6f9ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
 .amount-label{font-size:13px;color:#888;margin:18px 0 6px;text-align:center}
 .amount-box{display:flex;align-items:center;justify-content:center;gap:8px}
 .amount-box span{font-size:28px;font-weight:900}
-.amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:60px;text-align:left;color:#111;padding:0}
-.amount-box input::placeholder{color:#ccc}
+.amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:70px;color:#111;padding:0}
 .quick{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.quick button{padding:8px 14px;border-radius:20px;border:1px solid #e5e8ec;background:#fff;font-weight:700;font-size:13px}
+.quick button{padding:8px 14px;border-radius:20px;border:1px solid #e5e8ec;background:#fff;font-weight:700}
 .receive-box{background:#f0f9f3;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
 .receive-box small{color:#666}.receive-box b{font-size:20px;color:#0a7a42}
 label{font-size:12px;font-weight:700;color:#888;margin:16px 0 6px;display:block;text-transform:uppercase;letter-spacing:.4px}
 input,select{width:100%;padding:13px 14px;border:1.5px solid #e8eaee;border-radius:12px;font-size:15px;outline:none;background:#fff}
-input:focus,select:focus{border-color:#00b96f}
-input[readonly]{background:#f7f9fb}
+input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb}
 .row{display:flex;gap:10px}.row input{flex:1}
 .verify-btn{background:#0a1a2e;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;white-space:nowrap}
 .ok-box{display:none;margin-top:10px;background:#e6f9ef;padding:11px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#0a7a42}
 .err-box{display:none;margin-top:10px;background:#fdecea;padding:11px 12px;border-radius:10px;font-size:13px;color:#b71c1c}
 .cta{width:100%;padding:15px;border:0;border-radius:14px;background:#00b96f;color:#fff;font-size:16px;font-weight:800;margin-top:20px}
 .cta:disabled{background:#c2cdd6}
+.btn-light{width:100%;margin-top:10px;padding:14px;border:0;background:#f2f4f7;border-radius:14px;font-weight:800}
+.btn-danger{width:100%;margin-top:10px;padding:14px;border:0;background:#fdecea;color:#b71c1c;border-radius:14px;font-weight:800}
 .muted{font-size:12px;color:#999;text-align:center;margin-top:10px}
 .section{display:none}.section.active{display:block}
 .status-pill{padding:12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5;margin-top:12px}
-.track-item{padding:14px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between}
-.track-item:last-child{border:0}
+.track-item{padding:14px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .footer{text-align:center;padding:18px;color:#aaa;font-size:12px;line-height:1.6}
-.spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.pay-num{display:flex;justify-content:space-between;align-items:center;background:#f7f9fb;border:1px solid #eef0f2;border-radius:12px;padding:13px 14px;margin-top:10px}
-.pay-num b{font-size:17px}.pay-num small{color:#666}
-.ref-box{background:#0a1a2e;color:#fff;border-radius:12px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
-.ref-box b{font-size:15px;letter-spacing:.3px}
+.pay-num{display:flex;justify-content:space-between;background:#f7f9fb;border-radius:12px;padding:13px 14px;margin-top:10px}
+.ref-box{background:#0a1a2e;color:#fff;border-radius:12px;padding:14px;margin-top:12px}
 .bank-wrap{position:relative}
-.bank-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e8eaee;border-top:0;border-radius:0 0 12px 12px;max-height:220px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.1)}
-.bank-item{padding:12px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid #f5f5f5}
-.bank-item:last-child{border:0}
-.bank-item:active,.bank-item:hover{background:#f0f9f3}
-.receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.bank-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e8eaee;border-radius:0 0 12px 12px;max-height:220px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.bank-item{padding:12px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5}
+.receipt-overlay{z-index:100;align-items:flex-end;justify-content:center}
 .receipt-overlay.open{display:flex}
 .receipt{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow-y:auto}
-.receipt-head{text-align:center;padding-bottom:14px;border-bottom:2px dashed #e8eaee}
-.receipt-head .ok{font-size:20px;margin:8px 0 4px;color:#0a7a42;font-weight:800}
-.receipt-logo{height:48px;width:auto;border-radius:8px}
-.receipt-btns{display:flex;gap:10px;margin-top:16px}
-.receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
-.receipt-img{width:100%;border-radius:8px;border:1px solid #eee;display:block;margin-top:10px}
-.secure-row{display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:12px;color:#888;font-weight:700;flex-wrap:wrap}
+.receipt-img{width:100%;border-radius:8px;border:1px solid #eee;margin-top:10px}
+.receipt-btns{display:flex;gap:10px;margin-top:16px}.receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
 .auth-tabs{display:flex;background:#f2f4f7;border-radius:12px;padding:4px;margin-top:14px}
 .auth-tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;font-weight:800;color:#888}
 .auth-tabs button.active{background:#0a1a2e;color:#fff}
-.country-select{font-size:16px;font-weight:800;padding:14px}
-.gc-rate-list{margin-top:12px}
-.gc-rate-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
-.gc-rate-item:last-child{border:0}
-.gc-rate-item b{color:#0a7a42}
-.gc-rate-item img{width:32px;height:32px;border-radius:50%;object-fit:contain;vertical-align:middle;margin-right:10px}
-.gc-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.gc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid #e8eaee;border-radius:12px;cursor:pointer;background:#fff;min-height:62px}
+.country-select{font-size:16px;font-weight:800}
+.gc-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid #e8eaee;border-radius:12px;cursor:pointer;min-height:62px}
 .gc-pick.active{border-color:#00b96f;background:#f0f9f3}
-.gc-pick img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;flex-shrink:0}
-.gc-pick b{font-size:13px;display:block;white-space:nowrap}
-.gc-pick small{color:#0a7a42;font-weight:700;font-size:12px}
+.gc-pick img,.gc-rate-item img{width:32px;height:32px;border-radius:50%;object-fit:contain}
+.gc-pick b{font-size:13px;display:block}.gc-pick small{color:#0a7a42;font-weight:700}
+.gc-rate-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0f0f0}
+.gc-rate-item b{color:#0a7a42}.gc-rate-item img{vertical-align:middle;margin-right:10px}
 .upload-box{border:1.5px dashed #c9d4de;border-radius:12px;padding:16px;text-align:center;color:#666;font-size:13px;cursor:pointer;background:#f7f9fb}
 .upload-box img{max-width:100%;border-radius:8px;margin-top:8px}
-.how{display:flex;gap:10px;text-align:center}
-.how div{flex:1}
+.how{display:flex;gap:10px;text-align:center}.how div{flex:1}
 .how .num{width:32px;height:32px;border-radius:50%;background:#0a1a2e;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
-.how b{font-size:13px;display:block}
-.how small{color:#888;font-size:12px;line-height:1.4;display:block;margin-top:3px}
-.about-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
-.about-row:last-child{border:0}
-.about-row span{color:#888}
+.how small{color:#888;display:block;margin-top:3px}
+.about-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f0f0f0}
 .account-avatar{width:72px;height:72px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto}
-.btn-light{width:100%;margin-top:10px;padding:14px;border:0;background:#f2f4f7;color:#111;border-radius:14px;font-weight:800;font-size:15px}
-.btn-danger{width:100%;margin-top:10px;padding:14px;border:0;background:#fdecea;color:#b71c1c;border-radius:14px;font-weight:800;font-size:15px}
 </style>
 </head>
 <body>
 <div class="top">
-  <img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" alt="CvaPay" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-  <div style="display:none;font-size:24px;font-weight:900">Cva<span style="color:#00b96f">Pay</span></div>
-  <div class="top-right">
-    <button class="avatar-btn" id="avatarBtn" onclick="openMenu()" aria-label="Account">C</button>
-    <button class="menu-btn" onclick="openMenu()" aria-label="Menu">☰</button>
-  </div>
+<img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" class="logo-img" alt="CvaPay">
+<div class="top-right"><button class="avatar-btn" id="avatarBtn" onclick="openMenu()">C</button><button class="menu-btn" onclick="openMenu()">☰</button></div>
 </div>
 
-<div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this) closeMenu()">
-  <div class="drawer">
-    <div class="drawer-head">
-      <div class="drawer-user">
-        <div class="drawer-avatar" id="drawerAvatar">C</div>
-        <div><b id="drawerName">Welcome to CvaPay</b><small id="drawerSub">Login to save your orders</small></div>
-      </div>
-      <button class="drawer-close" onclick="closeMenu()">✕</button>
-    </div>
-    <button class="menu-item" onclick="menuGo('send')">Send Money</button>
-    <button class="menu-item" onclick="menuGo('gift')">Gift Cards</button>
-    <button class="menu-item" onclick="menuGo('track')">My Orders</button>
-    <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span></button>
-    <a class="menu-item" href="https://wa.me/237689352097" target="_blank">Support on WhatsApp</a>
-    <a class="menu-item" href="mailto:support@cvapay.online">support@cvapay.online</a>
-    <button class="menu-item" onclick="aboutCvaPay()">About CvaPay</button>
-    <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout</button>
-    <div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW<br>Payments processed via<br>licensed payment partners</div>
-  </div>
+<div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeMenu()">
+<div class="drawer">
+<div class="drawer-head"><div class="drawer-user"><div class="drawer-avatar" id="drawerAvatar">C</div><div><b id="drawerName">Welcome to CvaPay</b><br><small id="drawerSub">Login to save your orders</small></div></div><button class="drawer-close" onclick="closeMenu()">✕</button></div>
+<button class="menu-item" onclick="menuGo('send')">Send Money <span>›</span></button>
+<button class="menu-item" onclick="menuGo('gift')">Gift Cards <span>›</span></button>
+<button class="menu-item" onclick="menuGo('more')">USDT / Airtime / Bills <span>›</span></button>
+<button class="menu-item" onclick="menuGo('track')">My Orders <span>›</span></button>
+<button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span><span>›</span></button>
+<a class="menu-item" href="https://wa.me/237689352097" target="_blank">Support on WhatsApp <span>›</span></a>
+<a class="menu-item" href="mailto:support@cvapay.online">support@cvapay.online <span>›</span></a>
+<button class="menu-item" onclick="aboutCvaPay()">About CvaPay <span>›</span></button>
+<button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout <span>›</span></button>
+<div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW</div>
+</div></div>
+
+<div class="receipt-overlay" id="aboutOverlay" onclick="if(event.target===this)closeAbout()">
+<div class="receipt"><div style="text-align:center"><div style="font-size:20px;font-weight:900">About CvaPay</div><div class="muted">Send money to Nigeria from 20+ countries, sell gift cards and USDT.</div></div>
+<div style="margin-top:16px">
+<div class="about-row"><span>Support</span><b>+237 689352097</b></div>
+<div class="about-row"><span>Email</span><b>support@cvapay.online</b></div>
+<div class="about-row"><span>Hours</span><b>8am - 8pm</b></div>
+<div class="about-row"><span>Website</span><b>cvapay.online</b></div></div>
+<a href="https://wa.me/237689352097" target="_blank" style="text-decoration:none"><button class="cta">Chat Support</button></a>
+<button class="btn-light" onclick="closeAbout()">Close</button></div></div>
+
+<div id="notifyBanner" class="notify-banner"></div>
+<div class="tabs">
+<button id="tabSend" class="active" onclick="showTab('send')">Send</button>
+<button id="tabGift" onclick="showTab('gift')">Gift Cards</button>
+<button id="tabMore" onclick="showTab('more')">More</button>
+<button id="tabTrack" onclick="showTab('track')">Track</button>
 </div>
 
-<div class="receipt-overlay" id="aboutOverlay" onclick="if(event.target===this) closeAbout()">
-  <div class="receipt">
-    <div style="text-align:center">
-      <img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:52px;width:auto;border-radius:8px" onerror="this.style.display='none'">
-      <div style="font-size:20px;font-weight:900;margin-top:8px">About CvaPay</div>
-      <div class="muted" style="line-height:1.6">Send money to Nigeria from 20+ countries<br>and sell gift cards for NGN.</div>
-    </div>
-    <div style="margin-top:16px">
-      <div class="about-row"><span>Support</span><b>+237 689352097</b></div>
-      <div class="about-row"><span>Email</span><b>support@cvapay.online</b></div>
-      <div class="about-row"><span>Hours</span><b>8am - 8pm</b></div>
-      <div class="about-row"><span>Website</span><b>cvapay.online</b></div>
-    </div>
-    <a href="https://wa.me/237689352097" target="_blank" style="text-decoration:none"><button class="cta">Chat Support on WhatsApp</button></a>
-    <button class="btn-light" onclick="closeAbout()">Close</button>
-    <div class="muted">PAY • TRANSFER • GROW</div>
-  </div>
-</div>
-
-<div id="notifyBanner" class="notify-banner" onclick="dismissNotify()"></div>
-<div class="tabs"><button id="tabSend" class="active" onclick="showTab('send')">Send Money</button><button id="tabGift" onclick="showTab('gift')">Gift Cards</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
-
+<!-- SEND -->
 <div id="view-send" class="section active">
-  <div class="card">
-    <label style="margin-top:0">Send From</label>
-    <select id="currencySelect" class="country-select" onchange="changeCurrency(this.value)">
-      <option value="XAF">🇨🇲 Cameroon - XAF</option>
-      <option value="GHS">🇬🇭 Ghana - GHS</option>
-      <option value="RWF">🇷🇼 Rwanda - RWF</option>
-      <option value="UGX">🇺🇬 Uganda - UGX</option>
-      <option value="KES">🇰🇪 Kenya - KES</option>
-      <option value="ZAR">🇿🇦 South Africa - ZAR</option>
-      <option value="XOF">🇨🇮 Côte d'Ivoire / Senegal - XOF</option>
-      <option value="TZS">🇹🇿 Tanzania - TZS</option>
-      <option value="EGP">🇪🇬 Egypt - EGP</option>
-      <option value="ZMW">🇿🇲 Zambia - ZMW</option>
-      <option value="USD">🇺🇸 USA / Global - USD</option>
-      <option value="GBP">🇬🇧 United Kingdom - GBP</option>
-      <option value="EUR">🇪🇺 Europe - EUR</option>
-      <option value="CAD">🇨🇦 Canada - CAD</option>
-      <option value="AED">🇦🇪 UAE - AED</option>
-      <option value="INR">🇮🇳 India - INR</option>
-      <option value="USD">🇷🇺 Russia - pay in USD</option>
-      <option value="USD">🇨🇳 China - pay in USD</option>
-      <option value="USD">🇯🇵 Japan - pay in USD</option>
-      <option value="USD">🇵🇰 Pakistan - pay in USD</option>
-      <option value="USD">🇧🇩 Bangladesh - pay in USD</option>
-      <option value="USD">🇵🇭 Philippines - pay in USD</option>
-      <option value="USD">🇮🇩 Indonesia - pay in USD</option>
-      <option value="USD">🇸🇬 Singapore - pay in USD</option>
-      <option value="USD">🇸🇦 Saudi Arabia - pay in USD</option>
-      <option value="USD">🇶🇦 Qatar - pay in USD</option>
-    </select>
-    <div class="muted" id="payMethodsText" style="text-align:left">Pay by Card, Apple Pay</div>
-    <div class="rate-row" style="margin-top:16px"><div><small id="rateLabel">1 XAF =</small><div class="r"><span id="liveRate">...</span> NGN</div></div><div style="text-align:right"><span class="live">● LIVE</span><br><small id="rateUpdated" style="display:block;margin-top:4px"></small></div></div>
-    <div class="amount-label">YOU SEND</div>
-    <div class="amount-box"><span id="amountCurrency">XAF</span><input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()"></div>
-    <div class="quick" id="quickBox"></div>
-    <div class="receive-box"><div><small>RECEIVER GETS</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">...</b></div></div>
-    <label>Your Name</label><input id="senderName" placeholder="Full name">
-    <label>Your Phone</label><input id="senderPhone" placeholder="+237 ..." inputmode="tel">
-    <label>Your Email</label><input id="senderEmail" placeholder="you@email.com" type="email" autocomplete="email">
-    <label>Receiver Bank Nigeria</label>
-    <div class="bank-wrap">
-      <input id="bankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off" oninput="filterBanks()" onfocus="showBankList()">
-      <div class="bank-list" id="bankList"></div>
-    </div>
-    <div id="bankSelected" class="muted" style="text-align:left;display:none;margin-top:6px">Selected: <b id="bankSelectedName" style="color:#0a7a42"></b></div>
-    <label>Account Number</label>
-    <div class="row"><input id="receiverAccount" placeholder="10 digits" maxlength="10" inputmode="numeric"><button class="verify-btn" onclick="verifyAccount()" id="verifyBtn">Verify</button></div>
-    <div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div>
-    <div class="err-box" id="verifyError"></div>
-    <label>Account Name</label><input id="receiverName" placeholder="Verify account to fill" readonly>
-    <button class="cta" onclick="createOrder()" id="createBtn" style="opacity:.55">Continue to Payment</button>
-    <div class="muted" id="minText">Min 100 XAF • Secure payment</div>
-  </div>
-  <div class="card">
-    <b style="display:block;margin-bottom:14px">How it works</b>
-    <div class="how">
-      <div><div class="num">1</div><b>Enter amount</b><small>See live rate and receiver amount</small></div>
-      <div><div class="num">2</div><b>Pay securely</b><small>Card, Apple Pay or Mobile Money</small></div>
-      <div><div class="num">3</div><b>Receiver gets NGN</b><small>Direct to Nigerian bank account</small></div>
-    </div>
-  </div>
-  <div class="card" id="paySection" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
-    <div class="status-pill" style="background:#f0f9f3"><b>Pay <span id="payAmountLabel2"></span> securely.</b><br>The secure CvaPay payment window will open here. You will not be redirected.</div>
-    <div class="pay-num"><div><small>Amount to Pay</small><br><b id="payAmountBig">0</b></div><div style="text-align:right"><small>Receiver Gets</small><br><b id="payReceiveBig" style="color:#0a7a42">0 NGN</b></div></div>
-    <div class="ref-box"><div><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div></div>
-    <button class="cta" onclick="payWithCard()" id="payBtn">Pay Now</button>
-    <div class="secure-row"><span>Secure</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>MoMo</span></div>
-    <div class="muted" id="payMsg">Do not close this page while paying. Your bank may ask for OTP inside the secure window.</div>
-  </div>
-  <div class="card" id="paidSection" style="display:none"><div class="ok-box" style="display:block">Payment received<br><span id="paidText" style="font-weight:400"></span></div></div>
+<div class="card">
+<label style="margin-top:0">Send From</label>
+<select id="currencySelect" class="country-select" onchange="changeCurrency(this.value)">
+<option value="XAF">🇨🇲 Cameroon - XAF</option><option value="GHS">🇬🇭 Ghana - GHS</option>
+<option value="RWF">🇷🇼 Rwanda - RWF</option><option value="UGX">🇺🇬 Uganda - UGX</option>
+<option value="KES">🇰🇪 Kenya - KES</option><option value="ZAR">🇿🇦 South Africa - ZAR</option>
+<option value="XOF">🇨🇮 Côte d'Ivoire / Senegal - XOF</option><option value="TZS">🇹🇿 Tanzania - TZS</option>
+<option value="EGP">🇪🇬 Egypt - EGP</option><option value="ZMW">🇿🇲 Zambia - ZMW</option>
+<option value="USD">🇺🇸 USA / Global - USD</option><option value="GBP">🇬🇧 United Kingdom - GBP</option>
+<option value="EUR">🇪🇺 Europe - EUR</option><option value="CAD">🇨🇦 Canada - CAD</option>
+<option value="AED">🇦🇪 UAE - AED</option><option value="INR">🇮🇳 India - INR</option>
+<option value="USD">🇷🇺 Russia - pay in USD</option><option value="USD">🇨🇳 China - pay in USD</option>
+<option value="USD">🇯🇵 Japan - pay in USD</option><option value="USD">🇵🇰 Pakistan - pay in USD</option>
+<option value="USD">🇧🇩 Bangladesh - pay in USD</option><option value="USD">🇵🇭 Philippines - pay in USD</option>
+<option value="USD">🇮🇩 Indonesia - pay in USD</option><option value="USD">🇸🇬 Singapore - pay in USD</option>
+<option value="USD">🇸🇦 Saudi Arabia - pay in USD</option><option value="USD">🇶🇦 Qatar - pay in USD</option>
+</select>
+<div class="muted" id="payMethodsText" style="text-align:left"></div>
+<div class="rate-row" style="margin-top:16px"><div><small id="rateLabel">1 XAF =</small><div class="r"><span id="liveRate">...</span> NGN</div></div>
+<div style="text-align:right"><span class="live">● LIVE</span><br><small id="rateUpdated"></small></div></div>
+<div class="amount-label">YOU SEND</div>
+<div class="amount-box"><span id="amountCurrency">XAF</span><input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()"></div>
+<div class="quick" id="quickBox"></div>
+<div class="receive-box"><div><small>RECEIVER GETS</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">...</b></div></div>
+<label>Your Name</label><input id="senderName" placeholder="Full name">
+<label>Your Phone</label><input id="senderPhone" placeholder="+237 ..." inputmode="tel">
+<label>Your Email</label><input id="senderEmail" placeholder="you@email.com" type="email">
+<label>Receiver Bank Nigeria</label>
+<div class="bank-wrap"><input id="bankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="bankList"></div></div>
+<div id="bankSelected" class="muted" style="text-align:left;display:none">Selected: <b id="bankSelectedName" style="color:#0a7a42"></b></div>
+<label>Account Number</label>
+<div class="row"><input id="receiverAccount" placeholder="10 digits" maxlength="10" inputmode="numeric"><button class="verify-btn" id="verifyBtn" onclick="verifyAccount()">Verify</button></div>
+<div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div>
+<div class="err-box" id="verifyError"></div>
+<label>Account Name</label><input id="receiverName" placeholder="Verify account to fill" readonly>
+<label>Promo Code Optional</label><input id="promoCodeSend" placeholder="WELCOME">
+<button class="cta" id="createBtn" onclick="createOrder()">Continue to Payment</button>
+<div class="muted" id="minText"></div>
+</div>
+<div class="card"><b>How it works</b><div class="how" style="margin-top:14px">
+<div><div class="num">1</div><b>Enter amount</b><small>See live rate</small></div>
+<div><div class="num">2</div><b>Pay securely</b><small>Card / Apple Pay / MoMo</small></div>
+<div><div class="num">3</div><b>Receiver gets NGN</b><small>Direct to bank</small></div></div></div>
+<div class="card" id="paySection" style="display:none">
+<div style="display:flex;justify-content:space-between"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
+<div class="status-pill" style="background:#f0f9f3">Pay <b id="payAmountLabel2"></b> securely in the payment window.</div>
+<div class="pay-num"><div><small>Amount to Pay</small><br><b id="payAmountBig"></b></div><div style="text-align:right"><small>Receiver Gets</small><br><b id="payReceiveBig" style="color:#0a7a42"></b></div></div>
+<div class="ref-box"><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div>
+<button class="cta" id="payBtn" onclick="payWithCard()">Pay Now</button>
+<div class="muted" id="payMsg">Do not close while paying.</div></div>
+<div class="card" id="paidSection" style="display:none"><div class="ok-box" style="display:block">Payment received<br><span id="paidText" style="font-weight:400"></span></div></div>
 </div>
 
+<!-- GIFT -->
 <div id="view-gift" class="section">
-  <div class="card">
-    <b style="font-size:18px">Sell Gift Card</b>
-    <div class="muted" style="text-align:left">Get paid in NGN to your Nigerian bank after we verify your card. Usually within 5-30 minutes.</div>
-    <label>Select Gift Card</label>
-    <input type="hidden" id="gcBrand">
-    <div class="gc-picker" id="gcPicker">Loading cards...</div>
-    <div class="amount-label">CARD AMOUNT</div>
-    <div class="amount-box"><span>$</span><input id="gcAmount" inputmode="decimal" placeholder="0" oninput="updateGcCalc()"></div>
-    <div class="quick">
-      <button onclick="setGcAmt(10)">$10</button><button onclick="setGcAmt(25)">$25</button><button onclick="setGcAmt(50)">$50</button><button onclick="setGcAmt(100)">$100</button><button onclick="setGcAmt(200)">$200</button>
-    </div>
-    <div class="receive-box"><div><small>YOU GET</small><br><b id="gcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate per $1</small><br><b id="gcRate">...</b></div></div>
-    <label>Your Name</label><input id="gcName" placeholder="Full name">
-    <label>Your Phone</label><input id="gcPhone" placeholder="+237 ..." inputmode="tel">
-    <label>Your Email</label><input id="gcEmail" placeholder="you@email.com" type="email">
-    <label>Gift Card Code</label><input id="gcCode" placeholder="Enter code exactly as on card" autocomplete="off">
-    <label>Card Photo</label>
-    <div class="upload-box" onclick="document.getElementById('gcImageInput').click()">
-      Tap to upload clear photo of card<br><small>Front and back if possible. Do not share this code with anyone else.</small>
-      <img id="gcImagePreview" style="display:none">
-    </div>
-    <input type="file" id="gcImageInput" accept="image/*" style="display:none" onchange="handleGcImage(this)">
-    <label>Your Bank Nigeria</label>
-    <div class="bank-wrap">
-      <input id="gcBankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off" oninput="filterGcBanks()" onfocus="showGcBankList()">
-      <div class="bank-list" id="gcBankList"></div>
-    </div>
-    <div id="gcBankSelected" class="muted" style="text-align:left;display:none;margin-top:6px">Selected: <b id="gcBankSelectedName" style="color:#0a7a42"></b></div>
-    <label>Account Number</label>
-    <div class="row"><input id="gcAccount" placeholder="10 digits" maxlength="10" inputmode="numeric"><button class="verify-btn" onclick="verifyGcAccount()" id="gcVerifyBtn">Verify</button></div>
-    <div class="ok-box" id="gcVerifyBox">✓ <span id="gcVerifiedNameText"></span></div>
-    <div class="err-box" id="gcVerifyError"></div>
-    <label>Account Name</label><input id="gcReceiverName" placeholder="Verify account to fill" readonly>
-    <button class="cta" onclick="submitGiftCard()" id="gcSubmitBtn">Sell Gift Card</button>
-    <div class="muted">Min $10 • Max $1000 • Payment after verification</div>
-    <div class="status-pill">Only submit a card you own. Used, stolen or already-redeemed cards will be declined and account may be blocked.</div>
-  </div>
-  <div class="card" id="gcDoneSection" style="display:none"><div class="ok-box" style="display:block">Gift card submitted<br><span id="gcDoneText" style="font-weight:400"></span></div></div>
-  <div class="card">
-    <b>Today's Gift Card Rates</b>
-    <div class="gc-rate-list" id="gcRateList">Loading rates...</div>
-  </div>
+<div class="card">
+<b style="font-size:18px">Sell Gift Card</b>
+<div class="muted" style="text-align:left">Get NGN to Nigerian bank after verification, usually 5-30 minutes.</div>
+<label>Select Gift Card</label><input type="hidden" id="gcBrand"><div class="gc-picker" id="gcPicker">Loading...</div>
+<div class="amount-label">CARD AMOUNT</div>
+<div class="amount-box"><span>$</span><input id="gcAmount" inputmode="decimal" placeholder="0" oninput="updateGcCalc()"></div>
+<div class="quick"><button onclick="setGcAmt(10)">$10</button><button onclick="setGcAmt(25)">$25</button><button onclick="setGcAmt(50)">$50</button><button onclick="setGcAmt(100)">$100</button><button onclick="setGcAmt(200)">$200</button></div>
+<div class="receive-box"><div><small>YOU GET</small><br><b id="gcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate per $1</small><br><b id="gcRate">...</b></div></div>
+<label>Your Name</label><input id="gcName"><label>Your Phone</label><input id="gcPhone" inputmode="tel">
+<label>Your Email</label><input id="gcEmail" type="email">
+<label>Gift Card Code</label><input id="gcCode" autocomplete="off">
+<label>Card Photo</label>
+<div class="upload-box" onclick="document.getElementById('gcImageInput').click()">Tap to upload clear photo<img id="gcImagePreview" style="display:none"></div>
+<input type="file" id="gcImageInput" accept="image/*" style="display:none" onchange="handleGcImage(this)">
+<label>Your Bank Nigeria</label>
+<div class="bank-wrap"><input id="gcBankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="gcBankList"></div></div>
+<label>Account Number</label>
+<div class="row"><input id="gcAccount" maxlength="10" inputmode="numeric"><button class="verify-btn" id="gcVerifyBtn" onclick="verifyGcAccount()">Verify</button></div>
+<div class="ok-box" id="gcVerifyBox">✓ <span id="gcVerifiedNameText"></span></div>
+<div class="err-box" id="gcVerifyError"></div>
+<label>Account Name</label><input id="gcReceiverName" readonly>
+<button class="cta" id="gcSubmitBtn" onclick="submitGiftCard()">Sell Gift Card</button>
+<div class="muted">Min $10 • Max $1000</div>
+<div class="status-pill">Only submit a card you own. Used or redeemed cards will be declined.</div>
+</div>
+<div class="card" id="gcDoneSection" style="display:none"><div class="ok-box" style="display:block">Gift card submitted<br><span id="gcDoneText" style="font-weight:400"></span></div></div>
+<div class="card"><b>Today's Gift Card Rates</b><div id="gcRateList" style="margin-top:8px">Loading...</div></div>
 </div>
 
+<!-- MORE -->
+<div id="view-more" class="section">
+<div class="card">
+<b style="font-size:18px">More Services</b>
+<div class="muted" style="text-align:left">USDT, Airtime, Data and Bills.</div>
+<label>Service</label>
+<select id="svcType" onchange="svcChange()"><option value="usdt">Sell USDT</option><option value="airtime">Airtime Nigeria</option><option value="data">Data Nigeria</option><option value="bill">Pay Bill DSTV / Electricity</option></select>
+<div class="receive-box"><div><small id="svcRateLabel">USDT RATE</small><br><b id="svcRate">Loading...</b></div></div>
+<label>Your Name</label><input id="svcName"><label>Your Phone</label><input id="svcPhone" inputmode="tel">
+<label id="svcAmountLabel">Amount USDT</label><input id="svcAmount" inputmode="decimal" placeholder="0" oninput="svcCalc()">
+<div class="receive-box"><div><small>YOU GET / VALUE</small><br><b id="svcReceive">0 NGN</b></div></div>
+<div id="svcBankWrap">
+<label>Your Bank Nigeria</label>
+<div class="bank-wrap"><input id="svcBankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="svcBankList"></div></div>
+<label>Account Number</label>
+<div class="row"><input id="svcAccount" maxlength="10" inputmode="numeric"><button class="verify-btn" id="svcVerifyBtn" onclick="verifySvcAccount()">Verify</button></div>
+<div class="ok-box" id="svcVerifyBox">✓ <span id="svcVerifiedName"></span></div>
+<label>Account Name</label><input id="svcReceiverName" readonly></div>
+<div id="svcPhoneWrap" style="display:none">
+<label>Network</label><select id="svcNetwork"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select>
+<label>Phone Number Nigeria</label><input id="svcTargetPhone" inputmode="tel"></div>
+<div id="svcBillWrap" style="display:none">
+<label>Provider</label><select id="svcProvider"><option>DSTV</option><option>GOTV</option><option>Startimes</option><option>Electricity Prepaid</option><option>Electricity Postpaid</option></select>
+<label>Smartcard / Meter Number</label><input id="svcSmartcard"></div>
+<button class="cta" id="svcBtn" onclick="submitService()">Continue</button>
+<div class="status-pill" id="svcDone" style="display:none"></div>
+</div>
+
+<div class="card"><b>Track by Order ID</b>
+<label>Order ID</label><div class="row"><input id="trackIdInput" placeholder="CVA... / GC... / USDT..."><button class="verify-btn" onclick="trackById()">Track</button></div>
+<div id="trackIdResult" style="margin-top:10px;line-height:1.7"></div></div>
+
+<div class="card"><b>Saved Beneficiaries</b><div id="beneficiaryList"></div>
+<button class="btn-light" onclick="saveCurrentBeneficiary()">Save Current Receiver from Send</button></div>
+
+<div class="card"><b>Promo, Referral & Rate Alert</b>
+<label>Promo Code</label><div class="row"><input id="promoInput" placeholder="WELCOME"><button class="verify-btn" onclick="checkPromo()">Check</button></div>
+<div class="muted" id="promoResult" style="text-align:left"></div>
+<label>My Referral Link</label><div class="row"><input id="referralLink" readonly placeholder="Login first"><button class="verify-btn" onclick="loadReferral()">Get</button></div>
+<label>Rate Alert Contact</label><input id="alertContact" placeholder="WhatsApp or email">
+<label>Target Rate 1 XAF = ? NGN</label><input id="alertTarget" inputmode="decimal" placeholder="2.30">
+<button class="btn-light" onclick="submitRateAlert()">Save Rate Alert</button></div>
+
+<div class="card"><b>Wallet, Virtual Card & Agent</b>
+<div class="track-item"><span>Wallet Balance</span><b id="walletBalance">Login to view</b></div>
+<button class="btn-light" onclick="loadWallet()">Refresh Wallet</button>
+<button class="btn-light" onclick="joinWaitlist('virtual-card')">Join Virtual USD Card Waitlist</button>
+<button class="btn-light" onclick="joinWaitlist('agent')">Become CvaPay Agent</button></div>
+</div>
+
+<!-- TRACK -->
 <div id="view-track" class="section">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">My Orders</b><button onclick="loadMyOrders()" style="border:0;background:#f2f4f7;padding:7px 12px;border-radius:20px;font-weight:700">Refresh</button></div>
-    <div id="myOrdersList" style="margin-top:12px"></div>
-    <div class="muted" style="text-align:left" id="trackHint">Login to see your order history on any phone.</div>
-  </div>
-  <div class="card" id="trackDetailCard" style="display:none"><b id="trackDetailTitle">Order</b><div id="trackResult" style="margin-top:10px;font-size:14px;line-height:1.8"></div></div>
-  <div class="card"><div class="track-item"><span>Support</span><b>+237 689352097</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>My Orders</b><button onclick="loadMyOrders()" style="border:0;background:#f2f4f7;padding:7px 12px;border-radius:20px;font-weight:700">Refresh</button></div>
+<div id="myOrdersList" style="margin-top:12px"></div><div class="muted" style="text-align:left" id="trackHint">Login to see history on any phone.</div></div>
+<div class="card" id="trackDetailCard" style="display:none"><b id="trackDetailTitle"></b><div id="trackResult" style="margin-top:10px;line-height:1.8"></div></div>
+<div class="card"><div class="track-item"><span>Support</span><b>+237 689352097</b></div><div class="track-item"><span>Email</span><b>support@cvapay.online</b></div><div class="track-item"><span>Hours</span><b>8am - 8pm</b></div></div>
 </div>
 
-<div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this) closeAuth()">
-  <div class="receipt">
-    <div id="authForm">
-      <div style="text-align:center"><div style="font-size:22px;font-weight:900">Welcome to CvaPay</div><div class="muted">Login to save your details and order history</div></div>
-      <div class="auth-tabs"><button id="authTabLogin" class="active" onclick="setAuthMode('login')">Login</button><button id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button></div>
-      <div id="authNameWrap" style="display:none"><label>Full Name</label><input id="authName" placeholder="Your full name"></div>
-      <label>Phone or Email</label><input id="authPhoneEmail" placeholder="Phone or you@email.com">
-      <label>Password</label><input id="authPassword" type="password" placeholder="Password">
-      <div class="err-box" id="authError"></div>
-      <button class="cta" id="authSubmit" onclick="submitAuth()">Login</button>
-      <button class="btn-light" onclick="closeAuth()">Close</button>
-    </div>
-    <div id="authLogged" style="display:none;text-align:center">
-      <div class="account-avatar" id="authAvatar">C</div>
-      <div style="font-size:20px;font-weight:900;margin-top:12px" id="authNameText">CvaPay User</div>
-      <div class="muted" id="authSubText" style="font-size:14px"></div>
-      <button class="cta" onclick="closeAuth();showTab('track')">View My Orders</button>
-      <button class="btn-danger" onclick="logout()">Logout</button>
-      <button class="btn-light" onclick="closeAuth()">Close</button>
-    </div>
-  </div>
-</div>
+<!-- AUTH -->
+<div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()">
+<div class="receipt">
+<div id="authForm">
+<div style="text-align:center"><div style="font-size:22px;font-weight:900">Welcome to CvaPay</div><div class="muted">Login to save details and orders</div></div>
+<div class="auth-tabs"><button id="authTabLogin" class="active" onclick="setAuthMode('login')">Login</button><button id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button></div>
+<div id="authNameWrap" style="display:none"><label>Full Name</label><input id="authName"></div>
+<label>Phone or Email</label><input id="authPhoneEmail">
+<label>Password</label><input id="authPassword" type="password">
+<div class="err-box" id="authError"></div>
+<button class="cta" id="authSubmit" onclick="submitAuth()">Login</button>
+<button class="btn-light" onclick="closeAuth()">Close</button></div>
+<div id="authLogged" style="display:none;text-align:center">
+<div class="account-avatar" id="authAvatar">C</div>
+<div style="font-size:20px;font-weight:900;margin-top:12px" id="authNameText"></div>
+<div class="muted" id="authSubText"></div>
+<button class="cta" onclick="closeAuth();showTab('track')">View My Orders</button>
+<button class="btn-danger" onclick="logout()">Logout</button>
+<button class="btn-light" onclick="closeAuth()">Close</button></div>
+</div></div>
 
-<div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this) closeReceipt()">
-  <div class="receipt" id="receiptContent">
-    <div class="receipt-head">
-      <img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" class="receipt-logo" alt="CvaPay" onerror="this.style.display='none'">
-      <div class="ok">Transaction Receipt</div>
-      <div class="muted" id="receiptDate"></div>
-    </div>
-    <img id="receiptImagePreview" class="receipt-img" alt="Receipt image">
-    <div class="receipt-btns">
-      <button style="background:#0a1a2e;color:#fff" onclick="shareReceiptImage()">Share Image</button>
-      <button style="background:#00b96f;color:#fff" onclick="downloadReceiptImage()">Download Image</button>
-    </div>
-    <button class="btn-light" onclick="closeReceipt()">Close</button>
-  </div>
-</div>
+<!-- RECEIPT -->
+<div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()">
+<div class="receipt">
+<div style="text-align:center"><b style="color:#0a7a42;font-size:20px">Transaction Receipt</b><div class="muted" id="receiptDate"></div></div>
+<img id="receiptImagePreview" class="receipt-img">
+<div class="receipt-btns"><button style="background:#0a1a2e;color:#fff" onclick="shareReceiptImage()">Share Image</button>
+<button style="background:#00b96f;color:#fff" onclick="downloadReceiptImage()">Download</button></div>
+<button class="btn-light" onclick="closeReceipt()">Close</button>
+</div></div>
 
-<div class="footer"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:30px;width:auto;opacity:.9;border-radius:6px" onerror="this.style.display='none'"><br>© 2026 CvaPay • Send to Nigeria<br>PAY • TRANSFER • GROW<br>Payments processed via licensed payment partners</div>
+<div class="footer">© 2026 CvaPay • Send to Nigeria<br>PAY • TRANSFER • GROW<br>Payments processed via licensed payment partners</div>
 
 <script>
 const CUR_CONFIG={
-  XAF:{min:100,quick:[100,10000,50000,100000],methods:"Pay by Card, Apple Pay",dec:0},
-  GHS:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Ghana MoMo, Apple Pay",dec:2},
-  RWF:{min:500,quick:[1000,5000,20000,50000],methods:"Pay by Card, Rwanda MoMo",dec:0},
-  UGX:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Uganda MoMo",dec:0},
-  USD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay",dec:2},
-  GBP:{min:1,quick:[5,10,50,100],methods:"Pay by Card, UK Bank, Apple Pay",dec:2},
-  EUR:{min:1,quick:[5,10,50,100],methods:"Pay by Card, EU Bank, Apple Pay",dec:2},
-  AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay",dec:2},
-  CAD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay",dec:2},
-  KES:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, M-Pesa",dec:0},
-  ZAR:{min:10,quick:[50,100,500,1000],methods:"Pay by Card, Bank, 1Voucher, Apple Pay",dec:2},
-  XOF:{min:100,quick:[1000,10000,50000,100000],methods:"Pay by Card, Mobile Money",dec:0},
-  TZS:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Mobile Money",dec:0},
-  EGP:{min:20,quick:[50,100,500,1000],methods:"Pay by Card",dec:2},
-  ZMW:{min:10,quick:[20,50,100,500],methods:"Pay by Card",dec:2},
-  INR:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, Apple Pay",dec:2}
-};
-let CUR=localStorage.getItem('cvapay_currency')||'XAF';
-if(!CUR_CONFIG[CUR])CUR='XAF';
-let RATE=0, currentOrder=null, verified=false, verifiedBankName="";
-let allBanks=[], selectedBankCode="", selectedBankName="";
-let gcCards=[], gcVerified=false, gcSelectedBankCode="", gcSelectedBankName="", gcImageData="";
-let currentReceipt=null, currentReceiptImageUrl=null, logoImgCache=null;
-let authMode='login', currentUser=null;
-try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null');}catch(e){}
-const LOGO_URL="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg";
-function fmtRate(r){
-  r=Number(r);
-  if(Number.isInteger(r))return r.toLocaleString();
-  if(r>=10)return r.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-  return r.toFixed(4);
-}
-function fitAmountInput(el){
-  const len=Math.max(1,(el.value||'0').length);
-  el.style.width=Math.min(220,Math.max(34,len*23))+'px';
-}
-function authHeaders(){const t=localStorage.getItem('cvapay_token');return t?{'Authorization':'Bearer '+t}:{};}
-function formatPhone(p){
-  const d=String(p).replace(/\D/g,'');
-  if(d.length===9&&d.startsWith('6'))return '+237 '+d;
-  if(d.length===12&&d.startsWith('237'))return '+237 '+d.slice(3);
-  return p;
-}
-function openMenu(){document.getElementById('drawerOverlay').classList.add('open');}
-function closeMenu(){document.getElementById('drawerOverlay').classList.remove('open');}
-function menuGo(t){closeMenu();showTab(t);}
-function aboutCvaPay(){closeMenu();document.getElementById('aboutOverlay').classList.add('open');}
-function closeAbout(){document.getElementById('aboutOverlay').classList.remove('open');}
-function applyUser(){
-  const avatar=document.getElementById('avatarBtn');
-  const drawerAvatar=document.getElementById('drawerAvatar');
-  if(currentUser){
-    const initial=String(currentUser.name||'C').trim().charAt(0).toUpperCase();
-    avatar.textContent=initial;
-    drawerAvatar.textContent=initial;
-    document.getElementById('drawerName').textContent=currentUser.name||'CvaPay User';
-    document.getElementById('drawerSub').textContent=String(currentUser.phoneEmail).includes('@')?currentUser.phoneEmail:formatPhone(currentUser.phoneEmail);
-    document.getElementById('menuAuthText').textContent='My Account';
-    document.getElementById('menuLogout').style.display='flex';
-    if(!document.getElementById('senderName').value)document.getElementById('senderName').value=currentUser.name||'';
-    if(!document.getElementById('gcName').value)document.getElementById('gcName').value=currentUser.name||'';
-    if(String(currentUser.phoneEmail).includes('@')){
-      if(!document.getElementById('senderEmail').value)document.getElementById('senderEmail').value=currentUser.phoneEmail;
-      if(!document.getElementById('gcEmail').value)document.getElementById('gcEmail').value=currentUser.phoneEmail;
-    }else{
-      if(!document.getElementById('senderPhone').value)document.getElementById('senderPhone').value=formatPhone(currentUser.phoneEmail);
-      if(!document.getElementById('gcPhone').value)document.getElementById('gcPhone').value=formatPhone(currentUser.phoneEmail);
-    }
-    document.getElementById('trackHint').textContent='Showing orders saved to your account.';
-  }else{
-    avatar.textContent='C';
-    drawerAvatar.textContent='C';
-    document.getElementById('drawerName').textContent='Welcome to CvaPay';
-    document.getElementById('drawerSub').textContent='Login to save your orders';
-    document.getElementById('menuAuthText').textContent='Login / Sign Up';
-    document.getElementById('menuLogout').style.display='none';
-  }
-}
-function openAuth(){
-  document.getElementById('authOverlay').classList.add('open');
-  document.getElementById('authForm').style.display=currentUser?'none':'block';
-  document.getElementById('authLogged').style.display=currentUser?'block':'none';
-  if(currentUser){
-    document.getElementById('authAvatar').textContent=String(currentUser.name||'C').trim().charAt(0).toUpperCase();
-    document.getElementById('authNameText').textContent=currentUser.name||'CvaPay User';
-    document.getElementById('authSubText').textContent=String(currentUser.phoneEmail).includes('@')?currentUser.phoneEmail:formatPhone(currentUser.phoneEmail);
-  }
-}
-function closeAuth(){document.getElementById('authOverlay').classList.remove('open');}
-function setAuthMode(m){authMode=m;document.getElementById('authTabLogin').classList.toggle('active',m==='login');document.getElementById('authTabSignup').classList.toggle('active',m==='signup');document.getElementById('authNameWrap').style.display=m==='signup'?'block':'none';document.getElementById('authSubmit').textContent=m==='signup'?'Create Account':'Login';document.getElementById('authError').style.display='none';}
-async function submitAuth(){
-  const name=document.getElementById('authName').value.trim();
-  const phoneEmail=document.getElementById('authPhoneEmail').value.trim().toLowerCase();
-  const password=document.getElementById('authPassword').value;
-  const err=document.getElementById('authError');err.style.display='none';
-  if(!phoneEmail||!password||(authMode==='signup'&&!name)){err.textContent='Fill all fields';err.style.display='block';return;}
-  const btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Please wait...';
-  try{
-    let d;
-    if(authMode==='signup'){
-      let r=await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phoneEmail,password})});
-      d=await r.json();if(!d.success)throw new Error(d.error||'Signup failed');
-      r=await fetch('/auth/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail,code:d.autoFillCode})});
-      d=await r.json();if(!d.success)throw new Error(d.error||'Verification failed');
-    }else{
-      const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail,password})});
-      d=await r.json();if(!d.success)throw new Error(d.error||'Login failed');
-    }
-    currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));localStorage.setItem('cvapay_token',d.token);
-    applyUser();closeAuth();alert('Welcome '+d.user.name);loadMyOrders();
-  }catch(e){err.textContent=e.message;err.style.display='block';}
-  btn.disabled=false;btn.textContent=authMode==='signup'?'Create Account':'Login';
-}
-function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth();}
-
+XAF:{min:100,quick:[100,10000,50000,100000],methods:"Pay by Card, Apple Pay"},
+GHS:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Ghana MoMo, Apple Pay"},
+RWF:{min:500,quick:[1000,5000,20000,50000],methods:"Pay by Card, Rwanda MoMo"},
+UGX:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Uganda MoMo"},
+USD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},
+GBP:{min:1,quick:[5,10,50,100],methods:"Pay by Card, UK Bank, Apple Pay"},
+EUR:{min:1,quick:[5,10,50,100],methods:"Pay by Card, EU Bank, Apple Pay"},
+AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay"},
+CAD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},
+KES:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, M-Pesa"},
+ZAR:{min:10,quick:[50,100,500,1000],methods:"Pay by Card, Bank, 1Voucher"},
+XOF:{min:100,quick:[1000,10000,50000,100000],methods:"Pay by Card, Mobile Money"},
+TZS:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Mobile Money"},
+EGP:{min:20,quick:[50,100,500,1000],methods:"Pay by Card"},
+ZMW:{min:10,quick:[20,50,100,500],methods:"Pay by Card"},
+INR:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, Apple Pay"}};
+let CUR=localStorage.getItem('cvapay_currency')||'XAF';if(!CUR_CONFIG[CUR])CUR='XAF';
+let RATE=0,currentOrder=null,verified=false,allBanks=[],selectedBankCode='',selectedBankName='';
+let gcCards=[],gcVerified=false,gcSelectedBankCode='',gcSelectedBankName='',gcImageData='';
+let svcBankCode='',svcBankName='',svcVerified=false,usdtRate=1300;
+let authMode='login',currentUser=null,currentReceipt=null,currentReceiptImageUrl=null;
+try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null')}catch(e){}
+const refParam=new URLSearchParams(location.search).get('ref');if(refParam)localStorage.setItem('cvapay_ref',refParam);
+function $(id){return document.getElementById(id)}
+function fmtRate(r){r=Number(r);if(Number.isInteger(r))return r.toLocaleString();if(r>=10)return r.toFixed(2);return r.toFixed(4)}
+function fit(el){el.style.width=Math.min(220,Math.max(50,Math.max(1,(el.value||'0').length)*23))+'px'}
+function authHeaders(){const t=localStorage.getItem('cvapay_token');return t?{Authorization:'Bearer '+t}:{}}
+function formatPhone(p){const d=String(p).replace(/\D/g,'');if(d.length===9&&d[0]==='6')return '+237 '+d;if(d.length===12&&d.startsWith('237'))return '+237 '+d.slice(3);return p}
+function openMenu(){$('drawerOverlay').classList.add('open')}
+function closeMenu(){$('drawerOverlay').classList.remove('open')}
+function menuGo(t){closeMenu();showTab(t)}
+function aboutCvaPay(){closeMenu();$('aboutOverlay').classList.add('open')}
+function closeAbout(){$('aboutOverlay').classList.remove('open')}
 function showTab(t){
-  ['send','gift','track'].forEach(x=>{
-    const el=document.getElementById('view-'+x);
-    el.classList.toggle('active',t===x);
-    el.style.display=t===x?'block':'none';
-  });
-  document.getElementById('tabSend').classList.toggle('active',t==='send');
-  document.getElementById('tabGift').classList.toggle('active',t==='gift');
-  document.getElementById('tabTrack').classList.toggle('active',t==='track');
-  window.scrollTo({top:0,behavior:'instant'});
-  if(t==='track')loadMyOrders();
-  if(t==='gift')loadGiftCards();
+['send','gift','more','track'].forEach(x=>{const el=$('view-'+x);el.classList.toggle('active',t===x);el.style.display=t===x?'block':'none'});
+$('tabSend').classList.toggle('active',t==='send');$('tabGift').classList.toggle('active',t==='gift');
+$('tabMore').classList.toggle('active',t==='more');$('tabTrack').classList.toggle('active',t==='track');
+window.scrollTo(0,0);if(t==='track')loadMyOrders();if(t==='gift')loadGiftCards();if(t==='more')loadServices();
 }
-function changeCurrency(c){
-  CUR=c;localStorage.setItem('cvapay_currency',c);
-  document.getElementById('rateLabel').textContent='1 '+c+' =';
-  document.getElementById('amountCurrency').textContent=c;
-  document.getElementById('payMethodsText').textContent=CUR_CONFIG[c].methods;
-  document.getElementById('minText').textContent='Min '+CUR_CONFIG[c].min.toLocaleString()+' '+c+' • Secure payment';
-  document.getElementById('quickBox').innerHTML=CUR_CONFIG[c].quick.map(v=>`<button onclick="setAmt(${v})">${v.toLocaleString()}</button>`).join('');
-  document.getElementById('amountXAF').value='';
-  document.getElementById('paySection').style.display='none';
-  loadRate();updateCalc();
+function applyUser(){
+if(currentUser){const i=String(currentUser.name||'C').charAt(0).toUpperCase();
+$('avatarBtn').textContent=i;$('drawerAvatar').textContent=i;$('drawerName').textContent=currentUser.name||'CvaPay User';
+$('drawerSub').textContent=String(currentUser.phoneEmail).includes('@')?currentUser.phoneEmail:formatPhone(currentUser.phoneEmail);
+$('menuAuthText').textContent='My Account';$('menuLogout').style.display='flex';
+['senderName','gcName','svcName'].forEach(id=>{if(!$(id).value)$(id).value=currentUser.name||''});
+if(String(currentUser.phoneEmail).includes('@')){['senderEmail','gcEmail'].forEach(id=>{if(!$(id).value)$(id).value=currentUser.phoneEmail})}
+else{['senderPhone','gcPhone','svcPhone'].forEach(id=>{if(!$(id).value)$(id).value=formatPhone(currentUser.phoneEmail)})}
+$('trackHint').textContent='Showing orders saved to your account.';
+}else{$('avatarBtn').textContent='C';$('drawerAvatar').textContent='C';$('drawerName').textContent='Welcome to CvaPay';
+$('drawerSub').textContent='Login to save your orders';$('menuAuthText').textContent='Login / Sign Up';$('menuLogout').style.display='none'}
 }
-async function loadRate(){try{const r=await fetch('/rate?from='+CUR);const d=await r.json();if(d.rate){RATE=d.rate;document.getElementById('liveRate').textContent=fmtRate(RATE);document.getElementById('calcRate').textContent=fmtRate(RATE);if(d.updatedAt)document.getElementById('rateUpdated').textContent='Updated '+new Date(d.updatedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});updateCalc();}}catch(e){}}
-document.getElementById('currencySelect').value=CUR;
-changeCurrency(CUR);setInterval(loadRate,60000);applyUser();
+function openAuth(){$('authOverlay').classList.add('open');$('authForm').style.display=currentUser?'none':'block';$('authLogged').style.display=currentUser?'block':'none';
+if(currentUser){$('authAvatar').textContent=String(currentUser.name||'C').charAt(0).toUpperCase();$('authNameText').textContent=currentUser.name;$('authSubText').textContent=currentUser.phoneEmail}}
+function closeAuth(){$('authOverlay').classList.remove('open')}
+function setAuthMode(m){authMode=m;$('authTabLogin').classList.toggle('active',m==='login');$('authTabSignup').classList.toggle('active',m==='signup');$('authNameWrap').style.display=m==='signup'?'block':'none';$('authSubmit').textContent=m==='signup'?'Create Account':'Login';$('authError').style.display='none'}
+async function submitAuth(){
+const name=$('authName').value.trim(),phoneEmail=$('authPhoneEmail').value.trim().toLowerCase(),password=$('authPassword').value;
+const err=$('authError');err.style.display='none';
+if(!phoneEmail||!password||(authMode==='signup'&&!name)){err.textContent='Fill all fields';err.style.display='block';return}
+const btn=$('authSubmit');btn.disabled=true;btn.textContent='Please wait...';
+try{let d;
+if(authMode==='signup'){
+let r=await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phoneEmail,password,referral:localStorage.getItem('cvapay_ref')||''})});
+d=await r.json();if(!d.success)throw new Error(d.error);
+r=await fetch('/auth/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail,code:d.autoFillCode})});
+d=await r.json();if(!d.success)throw new Error(d.error);
+}else{const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail,password})});d=await r.json();if(!d.success)throw new Error(d.error)}
+currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));localStorage.setItem('cvapay_token',d.token);
+applyUser();closeAuth();alert('Welcome '+d.user.name);loadMyOrders();
+}catch(e){err.textContent=e.message;err.style.display='block'}
+btn.disabled=false;btn.textContent=authMode==='signup'?'Create Account':'Login';
+}
+function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth()}
 
-const GC_LOGOS={
-  "PaysafeCard":"paysafecard.com","Steam":"store.steampowered.com","Apple (iTunes)":"apple.com",
-  "Vanilla":"vanillagift.com","Razer Gold":"razer.com","CVS Pharmacy":"cvs.com",
-  "Dollar General":"dollargeneral.com","Macys":"macys.com","Chime":"chime.com",
-  "Footlocker":"footlocker.com","Xbox":"xbox.com","Google Play":"play.google.com",
-  "Sephora":"sephora.com","Visa":"visa.com"
-};
-function gcLogo(name){return 'https://www.google.com/s2/favicons?domain='+(GC_LOGOS[name]||'google.com')+'&sz=128';}
-function gcDisplay(name){return name.replace('Apple (iTunes)','Apple');}
-function selectGcBrand(name){
-  document.getElementById('gcBrand').value=name;
-  document.querySelectorAll('.gc-pick').forEach(el=>el.classList.toggle('active',el.dataset.brand===name));
-  updateGcCalc();
-}
-async function loadGiftCards(){
-  try{
-    const r=await fetch('/giftcards');gcCards=await r.json();
-    const current=document.getElementById('gcBrand').value||gcCards[0]?.name;
-    document.getElementById('gcPicker').innerHTML=gcCards.map(c=>`<div class="gc-pick ${c.name===current?'active':''}" data-brand="${c.name}" onclick="selectGcBrand('${c.name.replace(/'/g,"\\'")}')"><img src="${gcLogo(c.name)}" onerror="this.style.display='none'"><div><b>${gcDisplay(c.name)}</b><small>₦${c.rate.toLocaleString()}/$1</small></div></div>`).join('');
-    document.getElementById('gcBrand').value=current;
-    document.getElementById('gcRateList').innerHTML=gcCards.map(c=>`<div class="gc-rate-item"><span><img src="${gcLogo(c.name)}" onerror="this.style.display='none'">${gcDisplay(c.name)}</span><b>₦${c.rate.toLocaleString()} / $1</b></div>`).join('');
-    updateGcCalc();
-  }catch(e){document.getElementById('gcRateList').textContent='Could not load rates';}
-}
-loadGiftCards();
-function setGcAmt(v){document.getElementById('gcAmount').value=v;updateGcCalc();}
-function updateGcCalc(){
-  fitAmountInput(document.getElementById('gcAmount'));
-  const brand=document.getElementById('gcBrand').value;
-  const card=gcCards.find(c=>c.name===brand);
-  const amt=Number(document.getElementById('gcAmount').value||0);
-  document.getElementById('gcRate').textContent=card?'₦'+card.rate.toLocaleString():'...';
-  document.getElementById('gcReceive').textContent=card?Math.floor(amt*card.rate).toLocaleString()+' NGN':'0 NGN';
-}
-function handleGcImage(input){
-  const file=input.files[0];if(!file)return;
-  const img=new Image();
-  img.onload=function(){
-    const canvas=document.createElement('canvas');
-    const scale=Math.min(1,1000/img.width);
-    canvas.width=img.width*scale;canvas.height=img.height*scale;
-    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    gcImageData=canvas.toDataURL('image/jpeg',0.75);
-    const prev=document.getElementById('gcImagePreview');
-    prev.src=gcImageData;prev.style.display='block';
-  };
-  img.src=URL.createObjectURL(file);
-}
+function changeCurrency(c){CUR=c;localStorage.setItem('cvapay_currency',c);
+$('rateLabel').textContent='1 '+c+' =';$('amountCurrency').textContent=c;
+$('payMethodsText').textContent=CUR_CONFIG[c].methods;
+$('minText').textContent='Min '+CUR_CONFIG[c].min.toLocaleString()+' '+c+' • Secure payment';
+$('quickBox').innerHTML=CUR_CONFIG[c].quick.map(v=>`<button onclick="setAmt(${v})">${v.toLocaleString()}</button>`).join('');
+$('amountXAF').value='';$('paySection').style.display='none';loadRate();updateCalc()}
+async function loadRate(){try{const r=await fetch('/rate?from='+CUR);const d=await r.json();if(d.rate){RATE=d.rate;$('liveRate').textContent=fmtRate(RATE);$('calcRate').textContent=fmtRate(RATE);if(d.updatedAt)$('rateUpdated').textContent='Updated '+new Date(d.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});updateCalc()}}catch(e){}}
+function setAmt(v){$('amountXAF').value=v;updateCalc()}
+function updateCalc(){fit($('amountXAF'));const amt=Number($('amountXAF').value||0);$('calcReceive').textContent=Math.floor(amt*RATE).toLocaleString()+' NGN'}
 
-async function loadBanks(){try{const r=await fetch('/banks-ng');const banks=await r.json();allBanks=banks||[];renderBankList(allBanks.slice(0,20));renderGcBankList(allBanks.slice(0,20));}catch(e){document.getElementById('bankList').innerHTML='<div class="bank-item">Could not load banks - refresh</div>';}}
-loadBanks();
-function renderBankList(list){const box=document.getElementById('bankList');if(!list.length){box.innerHTML='<div class="bank-item">No bank found</div>';return;}box.innerHTML=list.map(b=>`<div class="bank-item" onclick="selectBank('${b.code}','${b.name.replace(/'/g,"")}')">${b.name}</div>`).join('');}
-function filterBanks(){const q=document.getElementById('bankSearch').value.trim().toLowerCase();selectedBankCode="";selectedBankName="";verifiedBankName="";document.getElementById('bankSelected').style.display='none';resetVerify();if(!q){renderBankList(allBanks.slice(0,20));showBankList();return;}renderBankList(allBanks.filter(b=>b.name.toLowerCase().includes(q)).slice(0,20));showBankList();}
-function showBankList(){document.getElementById('bankList').style.display='block';}
-function hideBankList(){setTimeout(()=>{document.getElementById('bankList').style.display='none';},200);}
-document.getElementById('bankSearch').addEventListener('blur',hideBankList);
-function selectBank(code,name){selectedBankCode=code;selectedBankName=name;verifiedBankName=name;document.getElementById('bankSearch').value=name;document.getElementById('bankSelectedName').textContent=name;document.getElementById('bankSelected').style.display='block';document.getElementById('bankList').style.display='none';resetVerify();}
-function resetVerify(){verified=false;document.getElementById('verifyBox').style.display='none';document.getElementById('receiverName').value='';document.getElementById('receiverAccount').readOnly=false;document.getElementById('verifyError').style.display='none';}
-function renderGcBankList(list){const box=document.getElementById('gcBankList');if(!list.length){box.innerHTML='<div class="bank-item">No bank found</div>';return;}box.innerHTML=list.map(b=>`<div class="bank-item" onclick="selectGcBank('${b.code}','${b.name.replace(/'/g,"")}')">${b.name}</div>`).join('');}
-function filterGcBanks(){const q=document.getElementById('gcBankSearch').value.trim().toLowerCase();gcSelectedBankCode="";gcSelectedBankName="";document.getElementById('gcBankSelected').style.display='none';resetGcVerify();if(!q){renderGcBankList(allBanks.slice(0,20));showGcBankList();return;}renderGcBankList(allBanks.filter(b=>b.name.toLowerCase().includes(q)).slice(0,20));showGcBankList();}
-function showGcBankList(){document.getElementById('gcBankList').style.display='block';}
-document.getElementById('gcBankSearch').addEventListener('blur',()=>setTimeout(()=>{document.getElementById('gcBankList').style.display='none';},200));
-function selectGcBank(code,name){gcSelectedBankCode=code;gcSelectedBankName=name;document.getElementById('gcBankSearch').value=name;document.getElementById('gcBankSelectedName').textContent=name;document.getElementById('gcBankSelected').style.display='block';document.getElementById('gcBankList').style.display='none';resetGcVerify();}
-function resetGcVerify(){gcVerified=false;document.getElementById('gcVerifyBox').style.display='none';document.getElementById('gcReceiverName').value='';document.getElementById('gcAccount').readOnly=false;document.getElementById('gcVerifyError').style.display='none';}
-function setAmt(v){document.getElementById('amountXAF').value=v;updateCalc();}
-function updateCalc(){
-  fitAmountInput(document.getElementById('amountXAF'));
-  const amt=Number(document.getElementById('amountXAF').value||0);
-  document.getElementById('calcReceive').textContent=Math.floor(amt*RATE).toLocaleString()+' NGN';
-  document.getElementById('createBtn').style.opacity=amt>=CUR_CONFIG[CUR].min?'1':'.55';
+/* Banks: one system for send/gift/service */
+function setupBank(inputId,listId,onSelect){
+const input=$(inputId),list=$(listId);
+function render(banks){list.innerHTML=banks.length?banks.slice(0,20).map(b=>`<div class="bank-item" data-code="${b.code}" data-name="${b.name.replace(/"/g,'')}">${b.name}</div>`).join(''):'<div class="bank-item">No bank found</div>';
+list.querySelectorAll('.bank-item[data-code]').forEach(el=>el.onclick=()=>{input.value=el.dataset.name;list.style.display='none';onSelect(el.dataset.code,el.dataset.name)})}
+input.oninput=()=>{onSelect('','');const q=input.value.trim().toLowerCase();render(allBanks.filter(b=>b.name.toLowerCase().includes(q)));list.style.display='block'};
+input.onfocus=()=>{render(allBanks);list.style.display='block'};
+input.onblur=()=>setTimeout(()=>list.style.display='none',200);
 }
-
-async function verifyAccount(){
-  const acc=document.getElementById('receiverAccount').value.trim();
-  const err=document.getElementById('verifyError');err.style.display='none';
-  if(!selectedBankCode)return alert('Search and select bank first - type e.g. OPAY');
-  if(acc.length!==10)return alert('Enter 10 digits');
-  const btn=document.getElementById('verifyBtn');btn.innerHTML='<span class="spin"></span>';btn.disabled=true;
-  try{
-    const r=await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc,account_bank:selectedBankCode})});
-    const d=await r.json();
-    if(d.success){verified=true;document.getElementById('receiverName').value=d.account_name;document.getElementById('verifiedNameText').textContent=d.account_name;document.getElementById('verifyBox').style.display='block';document.getElementById('receiverAccount').readOnly=true;}
-    else{err.textContent=d.error||'Not found';err.style.display='block';}
-  }catch(e){err.textContent='Try again';err.style.display='block';}
-  btn.textContent='Verify';btn.disabled=false;
+async function loadBanks(){try{const r=await fetch('/banks-ng');allBanks=await r.json()||[]}catch(e){allBanks=[]}
+setupBank('bankSearch','bankList',(code,name)=>{selectedBankCode=code;selectedBankName=name;verified=false;$('verifyBox').style.display='none';$('receiverName').value='';$('receiverAccount').readOnly=false;
+if(code){$('bankSelectedName').textContent=name;$('bankSelected').style.display='block'}else $('bankSelected').style.display='none'});
+setupBank('gcBankSearch','gcBankList',(code,name)=>{gcSelectedBankCode=code;gcSelectedBankName=name;gcVerified=false;$('gcVerifyBox').style.display='none';$('gcReceiverName').value='';$('gcAccount').readOnly=false});
+setupBank('svcBankSearch','svcBankList',(code,name)=>{svcBankCode=code;svcBankName=name;svcVerified=false;$('svcVerifyBox').style.display='none';$('svcReceiverName').value='';$('svcAccount').readOnly=false});
 }
-async function verifyGcAccount(){
-  const acc=document.getElementById('gcAccount').value.trim();
-  const err=document.getElementById('gcVerifyError');err.style.display='none';
-  if(!gcSelectedBankCode)return alert('Search and select bank first - type e.g. OPAY');
-  if(acc.length!==10)return alert('Enter 10 digits');
-  const btn=document.getElementById('gcVerifyBtn');btn.innerHTML='<span class="spin"></span>';btn.disabled=true;
-  try{
-    const r=await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc,account_bank:gcSelectedBankCode})});
-    const d=await r.json();
-    if(d.success){gcVerified=true;document.getElementById('gcReceiverName').value=d.account_name;document.getElementById('gcVerifiedNameText').textContent=d.account_name;document.getElementById('gcVerifyBox').style.display='block';document.getElementById('gcAccount').readOnly=true;}
-    else{err.textContent=d.error||'Not found';err.style.display='block';}
-  }catch(e){err.textContent='Try again';err.style.display='block';}
-  btn.textContent='Verify';btn.disabled=false;
-}
-
-async function submitGiftCard(){
-  const senderName=document.getElementById('gcName').value.trim();
-  const senderPhone=document.getElementById('gcPhone').value.trim();
-  const senderEmail=document.getElementById('gcEmail').value.trim();
-  const cardBrand=document.getElementById('gcBrand').value;
-  const amountUSD=Number(document.getElementById('gcAmount').value);
-  const cardCode=document.getElementById('gcCode').value.trim();
-  const receiverName=document.getElementById('gcReceiverName').value.trim();
-  const receiverAccount=document.getElementById('gcAccount').value.trim();
-  if(!senderName)return alert('Enter your name');
-  if(!senderPhone)return alert('Enter your phone');
-  if(!cardBrand)return alert('Select gift card');
-  if(!amountUSD||amountUSD<10)return alert('Minimum gift card is $10');
-  if(!cardCode||cardCode.length<6)return alert('Enter gift card code');
-  if(!gcImageData)return alert('Upload clear photo of the card');
-  if(!gcSelectedBankCode)return alert('Search and select bank first');
-  if(!gcVerified||!receiverName)return alert('Verify account first');
-  if(!confirm(`Sell $${amountUSD} ${cardBrand}?\nYou will get ${document.getElementById('gcReceive').textContent} after verification.\n\nDo not use or share this card after submitting.`))return;
-  const btn=document.getElementById('gcSubmitBtn');btn.disabled=true;btn.textContent='Submitting...';
-  try{
-    const r=await fetch('/giftcard/create',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({senderName,senderPhone,senderEmail,cardBrand,amountUSD,cardCode,cardImage:gcImageData,receiverName,receiverAccount,receiverBankCode:gcSelectedBankCode,receiverBankName:gcSelectedBankName,verifiedName:receiverName})});
-    const d=await r.json();if(!d.success)throw new Error(d.error||'Failed');
-    saveMyOrder(d.order);
-    document.getElementById('gcDoneText').textContent=d.order.id+' - $'+amountUSD+' '+cardBrand+' submitted. We are verifying your card. You will get '+d.order.amountNGN.toLocaleString()+' NGN to '+receiverName+' after approval. Track it in Track tab.';
-    document.getElementById('gcDoneSection').style.display='block';
-    document.getElementById('gcDoneSection').scrollIntoView({behavior:'smooth'});
-    document.getElementById('gcCode').value='';gcImageData='';document.getElementById('gcImagePreview').style.display='none';
-    checkForUpdates();
-  }catch(e){alert(e.message);}
-  btn.disabled=false;btn.textContent='Sell Gift Card';
-}
+async function resolveBank(acc,code){const r=await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc,account_bank:code})});const d=await r.json();if(!d.success)throw new Error(d.error||'Not found');return d.account_name}
+async function verifyAccount(){const acc=$('receiverAccount').value.trim();$('verifyError').style.display='none';
+if(!selectedBankCode)return alert('Search and select bank first');if(acc.length!==10)return alert('Enter 10 digits');
+const btn=$('verifyBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+try{const name=await resolveBank(acc,selectedBankCode);verified=true;$('receiverName').value=name;$('verifiedNameText').textContent=name;$('verifyBox').style.display='block';$('receiverAccount').readOnly=true}
+catch(e){$('verifyError').textContent=e.message;$('verifyError').style.display='block'}btn.disabled=false;btn.textContent='Verify'}
+async function verifyGcAccount(){const acc=$('gcAccount').value.trim();$('gcVerifyError').style.display='none';
+if(!gcSelectedBankCode)return alert('Search and select bank first');if(acc.length!==10)return alert('Enter 10 digits');
+const btn=$('gcVerifyBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+try{const name=await resolveBank(acc,gcSelectedBankCode);gcVerified=true;$('gcReceiverName').value=name;$('gcVerifiedNameText').textContent=name;$('gcVerifyBox').style.display='block';$('gcAccount').readOnly=true}
+catch(e){$('gcVerifyError').textContent=e.message;$('gcVerifyError').style.display='block'}btn.disabled=false;btn.textContent='Verify'}
+async function verifySvcAccount(){const acc=$('svcAccount').value.trim();
+if(!svcBankCode)return alert('Search and select bank first');if(acc.length!==10)return alert('Enter 10 digits');
+const btn=$('svcVerifyBtn');btn.disabled=true;btn.textContent='...';
+try{const name=await resolveBank(acc,svcBankCode);svcVerified=true;$('svcReceiverName').value=name;$('svcVerifiedName').textContent=name;$('svcVerifyBox').style.display='block';$('svcAccount').readOnly=true}
+catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Verify'}
 
 async function createOrder(){
-  const senderName=document.getElementById('senderName').value.trim();
-  const senderPhone=document.getElementById('senderPhone').value.trim();
-  const senderEmail=document.getElementById('senderEmail').value.trim();
-  const receiverName=document.getElementById('receiverName').value.trim();
-  const receiverAccount=document.getElementById('receiverAccount').value.trim();
-  const amountSend=Number(document.getElementById('amountXAF').value);
-  if(!senderName)return alert('Enter your name');
-  if(!senderPhone)return alert('Enter your phone');
-  if(!senderEmail||!senderEmail.includes('@'))return alert('Enter a valid email for payment');
-  if(!selectedBankCode)return alert('Search and select bank first');
-  if(!verified||!receiverName)return alert('Verify account first');
-  if(!amountSend||amountSend<CUR_CONFIG[CUR].min)return alert('Minimum '+CUR_CONFIG[CUR].min+' '+CUR);
-  const btn=document.getElementById('createBtn');btn.disabled=true;btn.textContent='Please wait...';
-  try{
-    const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode:selectedBankCode,receiverBankName:selectedBankName,currency:CUR,amountSend,verifiedName:receiverName})});
-    const d=await r.json();if(!d.success)throw new Error(d.error||'Failed');
-    currentOrder=d.order;saveMyOrder(currentOrder);
-    const cur=currentOrder.currency||'XAF', amt=currentOrder.amountSend||currentOrder.amountXAF;
-    document.getElementById('payOrderId').textContent=currentOrder.id;
-    document.getElementById('payOrderSummary').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';
-    document.getElementById('payAmountLabel2').textContent=Number(amt).toLocaleString()+' '+cur;
-    document.getElementById('payAmountBig').textContent=Number(amt).toLocaleString()+' '+cur;
-    document.getElementById('payReceiveBig').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';
-    document.getElementById('payRef').textContent=currentOrder.id;
-    document.getElementById('paidSection').style.display='none';
-    document.getElementById('paySection').style.display='block';
-    document.getElementById('paySection').scrollIntoView({behavior:'smooth'});
-  }catch(e){alert(e.message);}
-  btn.disabled=false;btn.textContent='Continue to Payment';
-}
-
+const senderName=$('senderName').value.trim(),senderPhone=$('senderPhone').value.trim(),senderEmail=$('senderEmail').value.trim();
+const receiverName=$('receiverName').value.trim(),receiverAccount=$('receiverAccount').value.trim(),amountSend=Number($('amountXAF').value);
+if(!senderName)return alert('Enter your name');if(!senderPhone)return alert('Enter your phone');
+if(!senderEmail.includes('@'))return alert('Enter valid email');if(!selectedBankCode)return alert('Select bank');
+if(!verified||!receiverName)return alert('Verify account first');
+if(!amountSend||amountSend<CUR_CONFIG[CUR].min)return alert('Minimum '+CUR_CONFIG[CUR].min+' '+CUR);
+const btn=$('createBtn');btn.disabled=true;btn.textContent='Please wait...';
+try{const r=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},
+body:JSON.stringify({senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode:selectedBankCode,receiverBankName:selectedBankName,currency:CUR,amountSend,verifiedName:receiverName,promoCode:$('promoCodeSend').value.trim().toUpperCase(),referralCode:localStorage.getItem('cvapay_ref')||''})});
+const d=await r.json();if(!d.success)throw new Error(d.error);currentOrder=d.order;saveMyOrder(currentOrder);
+const amt=currentOrder.amountSend||currentOrder.amountXAF;
+$('payOrderId').textContent=currentOrder.id;$('payOrderSummary').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';
+$('payAmountLabel2').textContent=Number(amt).toLocaleString()+' '+CUR;$('payAmountBig').textContent=Number(amt).toLocaleString()+' '+CUR;
+$('payReceiveBig').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';$('payRef').textContent=currentOrder.id;
+$('paidSection').style.display='none';$('paySection').style.display='block';$('paySection').scrollIntoView({behavior:'smooth'});
+}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue to Payment'}
 async function payWithCard(){
-  if(!currentOrder)return alert('Create an order first');
-  if(typeof FlutterwaveCheckout!=='function')return alert('Payment is loading. Check your internet and try again.');
-  const btn=document.getElementById('payBtn');const msg=document.getElementById('payMsg');
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Opening secure payment...';
-  msg.textContent='Opening secure payment window...';
-  try{
-    const r=await fetch('/pay-card/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerEmail:document.getElementById('senderEmail').value.trim(),payerName:document.getElementById('senderName').value.trim(),payerPhone:document.getElementById('senderPhone').value.trim()})});
-    const d=await r.json();if(!d.success)throw new Error(d.error||'Could not start payment');
-    FlutterwaveCheckout({...d.config,
-      callback:async function(response){
-        msg.textContent='Verifying your payment...';btn.innerHTML='<span class="spin"></span> Verifying payment...';
-        try{
-          const vr=await fetch('/pay-card/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,transaction_id:response.transaction_id})});
-          const vd=await vr.json();if(!vd.success)throw new Error(vd.error||'Payment verification failed');
-          currentOrder=vd.order;updateMyOrderStatus(currentOrder.id,currentOrder.status,currentOrder.paidAt);
-          document.getElementById('paySection').style.display='none';
-          document.getElementById('paidText').textContent=currentOrder.id+' - '+Number(currentOrder.amountSend||currentOrder.amountXAF).toLocaleString()+' '+(currentOrder.currency||'XAF')+' received. Paying out '+currentOrder.amountNGN.toLocaleString()+' NGN to '+currentOrder.receiverName+'.';
-          document.getElementById('paidSection').style.display='block';
-          document.getElementById('paidSection').scrollIntoView({behavior:'smooth'});checkForUpdates();
-        }catch(e){alert(e.message);msg.textContent='Payment was not verified. Check Track tab before paying again.';}
-        btn.disabled=false;btn.textContent='Pay Now';
-      },
-      onclose:function(){btn.disabled=false;btn.textContent='Pay Now';msg.textContent='Payment window closed. If you already paid, check Track tab before paying again.';}
-    });
-  }catch(e){alert(e.message);btn.disabled=false;btn.textContent='Pay Now';msg.textContent='Could not open payment. Please try again.';}
-}
+if(!currentOrder)return alert('Create order first');
+if(typeof FlutterwaveCheckout!=='function')return alert('Payment loading, try again');
+const btn=$('payBtn'),msg=$('payMsg');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Opening...';
+try{const r=await fetch('/pay-card/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerEmail:$('senderEmail').value.trim(),payerName:$('senderName').value.trim(),payerPhone:$('senderPhone').value.trim()})});
+const d=await r.json();if(!d.success)throw new Error(d.error);
+FlutterwaveCheckout({...d.config,
+callback:async function(response){msg.textContent='Verifying...';
+try{const vr=await fetch('/pay-card/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,transaction_id:response.transaction_id})});
+const vd=await vr.json();if(!vd.success)throw new Error(vd.error);currentOrder=vd.order;updateMyOrderStatus(currentOrder.id,currentOrder.status,currentOrder.paidAt);
+$('paySection').style.display='none';$('paidText').textContent=currentOrder.id+' received. Paying '+currentOrder.amountNGN.toLocaleString()+' NGN to '+currentOrder.receiverName;
+$('paidSection').style.display='block';checkForUpdates();
+}catch(e){alert(e.message);msg.textContent='Check Track before paying again'}btn.disabled=false;btn.textContent='Pay Now'},
+onclose:function(){btn.disabled=false;btn.textContent='Pay Now';msg.textContent='Window closed. If you paid, check Track first.'}});
+}catch(e){alert(e.message);btn.disabled=false;btn.textContent='Pay Now'}}
 
-function loadLogo(){return new Promise((resolve)=>{if(logoImgCache)return resolve(logoImgCache);const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{logoImgCache=img;resolve(img);};img.onerror=()=>resolve(null);img.src=LOGO_URL;});}
-function fitText(x,text,maxWidth,font){x.font=font;let t=String(text);while(x.measureText(t).width>maxWidth&&t.length>4){t=t.slice(0,-2);}return t.length<String(text).length?t.slice(0,-1)+'..':t;}
-async function drawReceiptImage(o){
-  const cur=o.currency||'XAF', amt=o.amountSend||o.amountXAF;
-  const logo=await loadLogo();const W=1080,H=1680;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  x.fillStyle='#FFFFFF';x.fillRect(0,0,W,H);x.fillStyle='#0A1A2E';x.fillRect(0,0,W,250);
-  if(logo){x.fillStyle='#FFFFFF';x.beginPath();x.roundRect(54,52,440,146,20);x.fill();const iw=400,ih=400*(logo.height/logo.width);x.drawImage(logo,74,52+(146-ih)/2,iw,ih);}
-  else{x.fillStyle='#FFFFFF';x.font='900 52px Arial';x.textAlign='left';x.fillText('CvaPay',64,110);}
-  x.textAlign='right';x.fillStyle='#FFFFFF';x.font='700 28px Arial';x.fillText('TRANSACTION',W-64,110);
-  x.fillStyle='#9AA8BC';x.font='26px Arial';x.fillText('RECEIPT',W-64,150);
-  x.fillStyle='#9AA8BC';x.font='22px Arial';x.fillText('PAY • TRANSFER • GROW',W-64,190);
-  x.fillStyle='#C9A227';x.fillRect(0,250,W,6);
-  x.fillStyle='#0A7A42';x.font='900 30px Arial';x.textAlign='left';x.fillText('●  SUCCESSFUL',64,330);
-  x.fillStyle='#666666';x.font='26px Arial';x.textAlign='right';
-  const d=new Date(o.paidAt||o.createdAt);
-  x.fillText(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+'  •  '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),W-64,330);
-  x.textAlign='center';x.fillStyle='#888888';x.font='26px Arial';x.fillText('AMOUNT RECEIVED',W/2,400);
-  x.fillStyle='#0A1A2E';x.font='900 78px Arial';x.fillText(Number(o.amountNGN).toLocaleString()+' NGN',W/2,490);
-  x.fillStyle='#666666';x.font='28px Arial';
-  x.fillText(o.type==='giftcard'?('From  $'+Number(amt).toLocaleString()+' '+(o.cardBrand||'Gift Card')+'  •  Rate  ₦'+fmtRate(Number(o.rate))+'/$1'):('From  '+Number(amt).toLocaleString()+' '+cur+'  •  Rate  1 '+cur+' = '+fmtRate(Number(o.rate))+' NGN'),W/2,538);
-  x.strokeStyle='#E8EAEE';x.setLineDash([10,10]);x.lineWidth=2;x.beginPath();x.moveTo(64,580);x.lineTo(W-64,580);x.stroke();x.setLineDash([]);
-  x.textAlign='left';x.fillStyle='#0A1A2E';x.font='900 28px Arial';x.fillText('TRANSACTION DETAILS',64,635);
-  const rows=[['Reference',o.receiptId||'-'],['Order ID',o.id],['Sender Name',o.senderName],['Sender Phone',o.senderPhone],['Beneficiary',o.receiverName],['Beneficiary Bank',o.receiverBankName||o.receiverBankCode],['Account Number',o.receiverAccount],['Payment Method',o.type==='giftcard'?('Gift Card - '+(o.cardBrand||'')):(o.payMethod||'Card')],['Exchange Rate',o.type==='giftcard'?('₦'+fmtRate(Number(o.rate))+' per $1'):('1 '+cur+' = '+fmtRate(Number(o.rate))+' NGN')],['Amount Sent',o.type==='giftcard'?('$'+Number(amt).toLocaleString()):(Number(amt).toLocaleString()+' '+cur)],['Fee','0 NGN  •  Included in rate'],['Status','PAID  •  Completed']];
-  let y=685;
-  rows.forEach(([k,v],i)=>{if(i%2===0){x.fillStyle='#F7F8FA';x.fillRect(64,y-32,W-128,58);}x.fillStyle='#7A8695';x.font='26px Arial';x.textAlign='left';x.fillText(k.toUpperCase(),84,y+6);x.fillStyle='#0A1A2E';x.font='700 28px Arial';x.textAlign='right';x.fillText(fitText(x,v,520,'700 28px Arial'),W-84,y+6);y+=58;});
-  x.save();x.translate(W-210,660);x.rotate(-0.18);x.strokeStyle='#0A7A42';x.lineWidth=4;x.setLineDash([6,4]);x.strokeRect(-130,-48,260,96);x.fillStyle='#0A7A42';x.font='900 44px Arial';x.textAlign='center';x.fillText('PAID',0,15);x.restore();
-  const boxY=y+30;x.fillStyle='#F0F9F3';x.fillRect(64,boxY,W-128,70);x.fillStyle='#0A7A42';x.font='700 26px Arial';x.textAlign='center';x.fillText('✓  Verified Transaction',W/2,boxY+44);
-  const fy=H-130;x.strokeStyle='#E8EAEE';x.lineWidth=2;x.beginPath();x.moveTo(64,fy-50);x.lineTo(W-64,fy-50);x.stroke();
-  x.fillStyle='#999999';x.font='24px Arial';x.textAlign='center';
-  x.fillText('CvaPay  •  support@cvapay.online  •  +237 689352097',W/2,fy);
-  x.fillText('Verify at cvapay.online  •  '+(o.receiptId||o.id),W/2,fy+36);
-  return c;
-}
-async function openReceipt(o){currentReceipt=o;document.getElementById('receiptDate').textContent=new Date(o.paidAt||o.createdAt).toLocaleString();const canvas=await drawReceiptImage(o);currentReceiptImageUrl=canvas.toDataURL('image/png');document.getElementById('receiptImagePreview').src=currentReceiptImageUrl;document.getElementById('receiptOverlay').classList.add('open');}
-function closeReceipt(){document.getElementById('receiptOverlay').classList.remove('open');}
-async function shareReceiptImage(){if(!currentReceipt)return;try{const canvas=await drawReceiptImage(currentReceipt);canvas.toBlob(async(blob)=>{const file=new File([blob],`CvaPay-Receipt-${currentReceipt.id}.png`,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'CvaPay Receipt',text:'My CvaPay receipt'});return;}catch(e){}}downloadReceiptImage();},'image/png');}catch(e){downloadReceiptImage();}}
-function downloadReceiptImage(){if(!currentReceiptImageUrl)return;const a=document.createElement('a');a.href=currentReceiptImageUrl;a.download=`CvaPay-Receipt-${currentReceipt.id}.png`;a.click();}
+/* Gift cards */
+const GC_LOGOS={"PaysafeCard":"paysafecard.com","Steam":"store.steampowered.com","Apple (iTunes)":"apple.com","Vanilla":"vanillagift.com","Razer Gold":"razer.com","CVS Pharmacy":"cvs.com","Dollar General":"dollargeneral.com","Macys":"macys.com","Chime":"chime.com","Footlocker":"footlocker.com","Xbox":"xbox.com","Google Play":"play.google.com","Sephora":"sephora.com","Visa":"visa.com"};
+function gcLogo(n){return 'https://www.google.com/s2/favicons?domain='+(GC_LOGOS[n]||'google.com')+'&sz=128'}
+function gcDisplay(n){return n.replace('Apple (iTunes)','Apple')}
+function selectGcBrand(name){$('gcBrand').value=name;document.querySelectorAll('.gc-pick').forEach(el=>el.classList.toggle('active',el.dataset.brand===name));updateGcCalc()}
+async function loadGiftCards(){try{const r=await fetch('/giftcards');gcCards=await r.json();
+const cur=$('gcBrand').value||gcCards[0]?.name;
+$('gcPicker').innerHTML=gcCards.map(c=>`<div class="gc-pick ${c.name===cur?'active':''}" data-brand="${c.name}" onclick="selectGcBrand(this.dataset.brand)"><img src="${gcLogo(c.name)}" onerror="this.style.display='none'"><div><b>${gcDisplay(c.name)}</b><small>₦${c.rate.toLocaleString()}/$1</small></div></div>`).join('');
+$('gcBrand').value=cur;
+$('gcRateList').innerHTML=gcCards.map(c=>`<div class="gc-rate-item"><span><img src="${gcLogo(c.name)}" onerror="this.style.display='none'">${gcDisplay(c.name)}</span><b>₦${c.rate.toLocaleString()} / $1</b></div>`).join('');
+updateGcCalc()}catch(e){$('gcRateList').textContent='Could not load rates'}}
+function setGcAmt(v){$('gcAmount').value=v;updateGcCalc()}
+function updateGcCalc(){fit($('gcAmount'));const card=gcCards.find(c=>c.name===$('gcBrand').value);const amt=Number($('gcAmount').value||0);
+$('gcRate').textContent=card?'₦'+card.rate.toLocaleString():'...';$('gcReceive').textContent=card?Math.floor(amt*card.rate).toLocaleString()+' NGN':'0 NGN'}
+function handleGcImage(input){const file=input.files[0];if(!file)return;const img=new Image();
+img.onload=function(){const canvas=document.createElement('canvas');const s=Math.min(1,1000/img.width);
+canvas.width=img.width*s;canvas.height=img.height*s;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+gcImageData=canvas.toDataURL('image/jpeg',.75);$('gcImagePreview').src=gcImageData;$('gcImagePreview').style.display='block'};
+img.src=URL.createObjectURL(file)}
+async function submitGiftCard(){
+const senderName=$('gcName').value.trim(),senderPhone=$('gcPhone').value.trim(),senderEmail=$('gcEmail').value.trim();
+const cardBrand=$('gcBrand').value,amountUSD=Number($('gcAmount').value),cardCode=$('gcCode').value.trim();
+const receiverName=$('gcReceiverName').value.trim(),receiverAccount=$('gcAccount').value.trim();
+if(!senderName||!senderPhone)return alert('Enter name and phone');if(!cardBrand)return alert('Select card');
+if(!amountUSD||amountUSD<10)return alert('Minimum $10');if(cardCode.length<6)return alert('Enter card code');
+if(!gcImageData)return alert('Upload card photo');if(!gcVerified)return alert('Verify bank first');
+if(!confirm(`Sell $${amountUSD} ${cardBrand} for ${$('gcReceive').textContent}?`))return;
+const btn=$('gcSubmitBtn');btn.disabled=true;btn.textContent='Submitting...';
+try{const r=await fetch('/giftcard/create',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},
+body:JSON.stringify({senderName,senderPhone,senderEmail,cardBrand,amountUSD,cardCode,cardImage:gcImageData,receiverName,receiverAccount,receiverBankCode:gcSelectedBankCode,receiverBankName:gcSelectedBankName,verifiedName:receiverName})});
+const d=await r.json();if(!d.success)throw new Error(d.error);saveMyOrder(d.order);
+$('gcDoneText').textContent=d.order.id+' submitted. You will get '+d.order.amountNGN.toLocaleString()+' NGN after approval.';
+$('gcDoneSection').style.display='block';$('gcDoneSection').scrollIntoView({behavior:'smooth'});
+$('gcCode').value='';gcImageData='';$('gcImagePreview').style.display='none';checkForUpdates();
+}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Sell Gift Card'}
 
-let trackPollTimer=null,currentTrackId=null,lastNotifiedStatus={};
-try{lastNotifiedStatus=JSON.parse(localStorage.getItem('cvapay_last_status')||'{}');}catch(e){lastNotifiedStatus={};}
-function saveLastStatus(){localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotifiedStatus));}
-function showNotify(order,newStatus){
-  const banner=document.getElementById('notifyBanner');let msg='',sub='',isWarn=false;
-  if(newStatus==='admin_approved'){msg='Order Approved';sub=`${order.id} approved. Paying out ${Number(order.amountNGN).toLocaleString()} NGN now. Tap to view.`;}
-  else if(newStatus==='payout_sent'){msg='Money Sent';sub=`${order.id} - ${Number(order.amountNGN).toLocaleString()} NGN sent. Tap to view receipt.`;}
-  else if(newStatus==='paid_card'){msg='Payment Received';sub=`${order.id} - We received your payment. Paying out now.`;}
-  else if(newStatus==='giftcard_pending'){msg='Gift Card Submitted';sub=`${order.id} - Verifying your card. Tap to track.`;}
-  else if(newStatus==='payment_not_received'){msg='Declined';sub=`${order.id} - ${order.declineReason||'Please check and try again.'} Tap to view.`;isWarn=true;}
-  else return;
-  banner.className='notify-banner'+(isWarn?' warn':'');
-  banner.innerHTML=msg+'<small>'+sub+'</small><small>Tap to view Track</small>';
-  banner.style.display='block';
-  banner.onclick=()=>{dismissNotify();showTab('track');openTrack(order.id);};
-  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
-  setTimeout(()=>{if(banner.style.display==='block')banner.style.display='none';},15000);
-}
-function dismissNotify(){document.getElementById('notifyBanner').style.display='none';}
-async function checkForUpdates(){
-  const list=getMyOrders();if(!list.length)return;
-  for(const o of list){
-    try{
-      const fresh=await fetchOrderFresh(o.id);
-      const old=lastNotifiedStatus[o.id]||o.lastStatus||'waiting_payment';
-      updateMyOrderStatus(o.id,fresh.status,fresh.paidAt);
-      if(fresh.status!==old){
-        lastNotifiedStatus[o.id]=fresh.status;saveLastStatus();showNotify(fresh,fresh.status);
-        if(document.getElementById('view-track').classList.contains('active'))loadMyOrdersSilent();
-        if(currentTrackId===o.id)refreshTrackDetail(o.id);
-      }
-    }catch(e){}
-  }
-}
+/* More services */
+async function loadServices(){try{const r=await fetch('/services');const d=await r.json();usdtRate=d.usdtRate||1300;svcChange()}catch(e){}}
+function svcChange(){const t=$('svcType').value;
+$('svcBankWrap').style.display=t==='usdt'?'block':'none';
+$('svcPhoneWrap').style.display=(t==='airtime'||t==='data')?'block':'none';
+$('svcBillWrap').style.display=t==='bill'?'block':'none';
+$('svcAmountLabel').textContent=t==='usdt'?'Amount USDT':'Amount NGN';
+$('svcRateLabel').textContent=t==='usdt'?'USDT RATE':'SERVICE';
+$('svcRate').textContent=t==='usdt'?'₦'+Number(usdtRate).toLocaleString()+' / USDT':'Manual fulfilment';svcCalc()}
+function svcCalc(){const t=$('svcType').value,amt=Number($('svcAmount').value||0);
+$('svcReceive').textContent=(t==='usdt'?Math.floor(amt*usdtRate):amt).toLocaleString()+' NGN'}
+async function submitService(){
+const type=$('svcType').value,senderName=$('svcName').value.trim(),senderPhone=$('svcPhone').value.trim(),amount=Number($('svcAmount').value);
+if(!senderName||!senderPhone)return alert('Enter name and phone');if(!amount)return alert('Enter amount');
+if(type==='usdt'&&!svcVerified)return alert('Verify bank first');
+const body={type,senderName,senderPhone,amount,receiverName:$('svcReceiverName').value.trim(),receiverAccount:$('svcAccount').value.trim(),
+receiverBankCode:svcBankCode,receiverBankName:svcBankName,verifiedName:$('svcReceiverName').value.trim(),
+network:$('svcNetwork').value,phone:$('svcTargetPhone').value.trim(),provider:$('svcProvider').value,
+smartcard:$('svcSmartcard').value.trim(),meter:$('svcSmartcard').value.trim()};
+const btn=$('svcBtn');btn.disabled=true;btn.textContent='Submitting...';
+try{const r=await fetch('/service/create',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body)});
+const d=await r.json();if(!d.success)throw new Error(d.error);saveMyOrder(d.order);
+const box=$('svcDone');box.style.display='block';
+box.innerHTML='<b>Order '+d.order.id+' created</b><br>'+d.instructions+'<br><a href="https://wa.me/237689352097?text='+encodeURIComponent('Hello CvaPay, my order is '+d.order.id)+'" target="_blank">Continue on WhatsApp</a>';
+box.scrollIntoView({behavior:'smooth'});checkForUpdates();
+}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue'}
+async function trackById(){const id=$('trackIdInput').value.trim();if(!id)return alert('Enter order ID');
+$('trackIdResult').textContent='Checking...';
+try{const r=await fetch('/track/'+encodeURIComponent(id));const d=await r.json();if(!d.success)throw new Error(d.error);
+const o=d.order;$('trackIdResult').innerHTML='<b>'+o.id+'</b> - '+statusLabel(o.status)+'<br>'+Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||'')+' → '+Number(o.amountNGN).toLocaleString()+' NGN<br>Receiver: '+(o.receiverName||'')+(o.status==='payout_sent'?'<br><button class="btn-light" onclick="viewReceiptFor(\''+o.id+'\')">View Receipt</button>':'');
+}catch(e){$('trackIdResult').textContent=e.message}}
+function getBeneficiaries(){try{return JSON.parse(localStorage.getItem('cvapay_beneficiaries')||'[]')}catch(e){return[]}}
+function renderBeneficiaries(){const list=getBeneficiaries();
+$('beneficiaryList').innerHTML=list.length?list.map((b,i)=>`<div class="track-item"><span><b>${b.name}</b><br><small>${b.bankName} • ${b.account}</small></span><button onclick="useBeneficiary(${i})" style="border:0;background:#f0f9f3;color:#0a7a42;padding:8px 12px;border-radius:20px;font-weight:800">Use</button></div>`).join(''):'<div class="muted" style="text-align:left">No saved beneficiary yet.</div>'}
+async function saveCurrentBeneficiary(){
+const name=$('receiverName').value.trim(),account=$('receiverAccount').value.trim();
+if(!name||!account||!selectedBankCode)return alert('First verify receiver on Send tab');
+const b={name,account,bankCode:selectedBankCode,bankName:selectedBankName};const list=getBeneficiaries();
+if(!list.find(x=>x.account===account&&x.bankCode===selectedBankCode))list.unshift(b);
+localStorage.setItem('cvapay_beneficiaries',JSON.stringify(list.slice(0,20)));renderBeneficiaries();
+if(currentUser){try{await fetch('/beneficiaries',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(b)})}catch(e){}}
+alert('Beneficiary saved')}
+function useBeneficiary(i){const b=getBeneficiaries()[i];if(!b)return;showTab('send');
+selectedBankCode=b.bankCode;selectedBankName=b.bankName;$('bankSearch').value=b.bankName;
+$('bankSelectedName').textContent=b.bankName;$('bankSelected').style.display='block';
+$('receiverAccount').value=b.account;$('receiverName').value=b.name;$('verifiedNameText').textContent=b.name;
+$('verifyBox').style.display='block';verified=true}
+async function checkPromo(){const code=$('promoInput').value.trim().toUpperCase();
+try{const r=await fetch('/promo/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+const d=await r.json();if(!d.success)throw new Error(d.error);
+$('promoCodeSend').value=code;$('promoResult').textContent='Promo applied: +'+d.bonusPerUnit+' NGN per unit, max 5000 NGN.';
+}catch(e){$('promoResult').textContent=e.message}}
+async function loadReferral(){if(!currentUser)return alert('Login first');
+const r=await fetch('/referral/my-code',{headers:authHeaders()});const d=await r.json();if(d.success)$('referralLink').value=d.link}
+async function submitRateAlert(){const r=await fetch('/rate-alert',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({contact:$('alertContact').value.trim(),currency:'XAF',targetRate:Number($('alertTarget').value)})});
+const d=await r.json();alert(d.success?'Rate alert saved':d.error)}
+async function loadWallet(){if(!currentUser)return alert('Login first');
+const r=await fetch('/wallet',{headers:authHeaders()});const d=await r.json();
+$('walletBalance').textContent=Number(d.balanceNGN||0).toLocaleString()+' NGN'}
+async function joinWaitlist(feature){const name=currentUser?currentUser.name:prompt('Your name');
+const contact=currentUser?currentUser.phoneEmail:prompt('Phone or email');if(!contact)return;
+const r=await fetch('/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature,name,contact})});
+const d=await r.json();alert(d.success?'Added to waitlist':d.error)}
+
+/* Orders / Track / Receipt */
+function getMyOrders(){try{return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]')}catch(e){return[]}}
+function saveMyOrders(l){localStorage.setItem('cvapay_my_orders',JSON.stringify(l.slice(0,50)))}
+let lastNotified={};try{lastNotified=JSON.parse(localStorage.getItem('cvapay_last_status')||'{}')}catch(e){}
+function saveMyOrder(o){const l=getMyOrders();if(!l.find(x=>x.id===o.id)){l.unshift({id:o.id,type:o.type||'transfer',cardBrand:o.cardBrand||'',currency:o.currency||'XAF',amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,receiverName:o.receiverName,createdAt:o.createdAt||new Date().toISOString(),paidAt:o.paidAt||null,lastStatus:o.status});saveMyOrders(l);lastNotified[o.id]=o.status;localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotified))}}
+function updateMyOrderStatus(id,status,paidAt){const l=getMyOrders();l.forEach(o=>{if(o.id===id){o.lastStatus=status;if(paidAt)o.paidAt=paidAt}});saveMyOrders(l)}
+function statusLabel(s){return{waiting_payment:'Waiting for payment',waiting_card_payment:'Payment window opened',giftcard_pending:'Verifying gift card',service_pending:'Processing service',admin_approved:'Approved - Paying out',paid_card:'Payment received - Paying out',payout_sent:'Sent',completed:'Completed',payment_not_received:'Declined'}[s]||s}
+function statusColor(s){if(['payout_sent','paid_card','admin_approved','completed'].includes(s))return'#0a7a42';if(s==='payment_not_received')return'#b71c1c';return'#888'}
+async function fetchOrderFresh(id){const r=await fetch('/order/'+id,{cache:'no-store'});const d=await r.json();if(d.error)throw new Error(d.error);return d}
+async function syncServerOrders(){if(!currentUser)return;try{const r=await fetch('/my-orders',{headers:authHeaders()});const l=await r.json();if(Array.isArray(l))l.slice().reverse().forEach(saveMyOrder)}catch(e){}}
+async function loadMyOrders(){const box=$('myOrdersList');box.innerHTML='Loading...';await syncServerOrders();
+let list=getMyOrders();let html='';
+for(const o of list){let label=statusLabel(o.lastStatus),color=statusColor(o.lastStatus),extra='';
+try{const f=await fetchOrderFresh(o.id);label=statusLabel(f.status);color=statusColor(f.status);updateMyOrderStatus(o.id,f.status,f.paidAt);
+if(f.declineReason)extra=`<div style="color:#b71c1c;font-size:12px">${f.declineReason}</div>`;
+if(f.status==='payout_sent')extra+=`<button onclick="event.stopPropagation();viewReceiptFor('${o.id}')" style="margin-top:8px;padding:7px 14px;border:0;border-radius:20px;background:#00b96f;color:#fff;font-weight:700">View Receipt</button>`;
+}catch(e){}
+const left=o.type==='giftcard'?`$${Number(o.amountSend).toLocaleString()} ${o.cardBrand||''}`:`${Number(o.amountSend||o.amountXAF).toLocaleString()} ${o.currency||''}`;
+html+=`<div onclick="openTrack('${o.id}')" style="padding:12px 0;border-bottom:1px solid #f0f0f0;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${o.id}</b><span style="color:${color};font-weight:700;font-size:13px">${label}</span></div><div style="color:#666;font-size:13px;margin-top:4px">${left} → ${Number(o.amountNGN).toLocaleString()} NGN • ${o.receiverName||''}</div>${extra}</div>`}
+box.innerHTML=html||'<div class="muted" style="padding:16px 0">No orders yet.</div>'}
+let trackTimer=null,currentTrackId=null;
+async function openTrack(id){currentTrackId=id;showTab('track');$('trackDetailCard').style.display='block';$('trackDetailTitle').textContent=id;
+await refreshTrackDetail(id);if(trackTimer)clearInterval(trackTimer);
+trackTimer=setInterval(()=>{if(currentTrackId)refreshTrackDetail(currentTrackId)},5000);
+$('trackDetailCard').scrollIntoView({behavior:'smooth'})}
+async function refreshTrackDetail(id){try{const o=await fetchOrderFresh(id);updateMyOrderStatus(id,o.status,o.paidAt);
+$('trackResult').innerHTML='<b>Status:</b> <span style="color:'+statusColor(o.status)+'">'+statusLabel(o.status)+'</span><br>'+
+Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||'')+' → '+Number(o.amountNGN).toLocaleString()+' NGN<br>'+
+'Receiver: '+(o.receiverName||'')+'<br>Bank: '+(o.receiverBankName||'')+' '+(o.receiverAccount||'')+
+(o.declineReason?'<br><span style="color:#b71c1c">'+o.declineReason+'</span>':'')+
+(o.status==='payout_sent'?'<br><button class="btn-light" onclick="viewReceiptFor(\''+o.id+'\')">View Receipt</button>':'');
+}catch(e){$('trackResult').textContent=e.message}}
+function showNotify(o,status){const b=$('notifyBanner');let msg='';
+if(status==='payout_sent')msg='Money Sent';else if(status==='admin_approved')msg='Order Approved';
+else if(status==='paid_card')msg='Payment Received';else if(status==='completed')msg='Service Completed';
+else if(status==='payment_not_received')msg='Declined';else return;
+b.className='notify-banner'+(status==='payment_not_received'?' warn':'');
+b.innerHTML=msg+'<small>'+o.id+' - '+Number(o.amountNGN).toLocaleString()+' NGN. Tap to view.</small>';
+b.style.display='block';b.onclick=()=>{b.style.display='none';openTrack(o.id)};
+try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+setTimeout(()=>b.style.display='none',15000)}
+async function checkForUpdates(){for(const o of getMyOrders()){try{const f=await fetchOrderFresh(o.id);
+const old=lastNotified[o.id]||o.lastStatus;updateMyOrderStatus(o.id,f.status,f.paidAt);
+if(f.status!==old){lastNotified[o.id]=f.status;localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotified));showNotify(f,f.status)}
+}catch(e){}}}
 setInterval(checkForUpdates,5000);
-function getMyOrders(){try{return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]');}catch(e){return[];}}
-function saveMyOrders(list){localStorage.setItem('cvapay_my_orders',JSON.stringify(list.slice(0,50)));}
-function saveMyOrder(order){const list=getMyOrders();if(!list.find(o=>o.id===order.id)){list.unshift({id:order.id,type:order.type||'transfer',cardBrand:order.cardBrand||'',currency:order.currency||'XAF',amountSend:order.amountSend||order.amountXAF,amountXAF:order.amountXAF,amountNGN:order.amountNGN,receiverName:order.receiverName,receiverAccount:order.receiverAccount,createdAt:order.createdAt||new Date().toISOString(),paidAt:order.paidAt||null,lastStatus:order.status||'waiting_payment'});saveMyOrders(list);lastNotifiedStatus[order.id]=order.status||'waiting_payment';saveLastStatus();}}
-function updateMyOrderStatus(orderId,status,paidAt){const list=getMyOrders();let changed=false;list.forEach(o=>{if(o.id===orderId){o.lastStatus=status;if(paidAt)o.paidAt=paidAt;changed=true;}});if(changed)saveMyOrders(list);}
-function shouldKeepOrder(o,now){const created=new Date(o.createdAt||Date.now()).getTime();if(['payout_sent','admin_approved','paid_card','giftcard_pending'].includes(o.lastStatus)){const base=o.paidAt?new Date(o.paidAt).getTime():created;return(now-base)<30*24*60*60*1000;}return currentUser?(now-created)<7*24*60*60*1000:(now-created)<2*60*1000;}
-function pruneMyOrders(){const now=Date.now();const kept=getMyOrders().filter(o=>shouldKeepOrder(o,now));saveMyOrders(kept);return kept;}
-function statusLabel(s){const m={waiting_payment:'Waiting for payment',waiting_card_payment:'Payment window opened',giftcard_pending:'Verifying gift card',admin_approved:'Approved - Paying out',paid_card:'Payment received - Paying out',payout_sent:'Sent',payment_not_received:'Declined'};return m[s]||s;}
-function statusColor(s){if(s==='payout_sent'||s==='paid_card'||s==='admin_approved')return'#0a7a42';if(s==='payment_not_received')return'#b71c1c';return'#888';}
-async function fetchOrderFresh(orderId){const r=await fetch('/order/'+orderId,{cache:'no-store'});const d=await r.json();if(d.error)throw new Error(d.error);return d;}
-async function syncServerOrders(){
-  if(!currentUser)return;
-  try{const r=await fetch('/my-orders',{headers:authHeaders()});const list=await r.json();
-    if(Array.isArray(list))list.slice().reverse().forEach(o=>saveMyOrder(o));
-  }catch(e){}
-}
-function orderRowHtml(o,label,color,decline,receiptBtn){
-  const cur=o.currency||'XAF', amt=o.amountSend||o.amountXAF;
-  const left=o.type==='giftcard'?`$${Number(amt).toLocaleString()} ${o.cardBrand||''}`:`${Number(amt).toLocaleString()} ${cur}`;
-  return `<div onclick="openTrack('${o.id}')" style="padding:12px 0;border-bottom:1px solid #f0f0f0;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:10px"><b>${o.id}</b><span style="color:${color};font-weight:700;font-size:13px;text-align:right">${label}</span></div><div style="color:#666;font-size:13px;margin-top:4px">${left} → ${Number(o.amountNGN).toLocaleString()} NGN • ${o.receiverName}</div>${decline}${receiptBtn}</div>`;
-}
-async function loadMyOrders(){
-  const box=document.getElementById('myOrdersList');box.innerHTML='Loading...';
-  await syncServerOrders();
-  let list=getMyOrders();
-  for(const o of list){try{const f=await fetchOrderFresh(o.id);updateMyOrderStatus(o.id,f.status,f.paidAt);}catch(e){}}
-  list=pruneMyOrders();
-  if(!list.length){box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>'+(currentUser?'Your orders will appear here.':'Login or create an order first.')+'</div>';return;}
-  let html='';
-  for(const o of list){
-    let label='Waiting',color='#888',decline='',receiptBtn='';
-    try{const f=await fetchOrderFresh(o.id);label=statusLabel(f.status);color=statusColor(f.status);if(f.declineReason)decline=`<div style="color:#b71c1c;font-size:12px;margin-top:4px">${f.declineReason}</div>`;if(f.status==='payout_sent')receiptBtn=`<button onclick="event.stopPropagation();viewReceiptFor('${o.id}')" style="margin-top:8px;padding:7px 14px;border:0;border-radius:20px;background:#00b96f;color:#fff;font-weight:700;font-size:12px">View Receipt</button>`;}catch(e){}
-    html+=orderRowHtml(o,label,color,decline,receiptBtn);
-  }
-  box.innerHTML=html;
-}
-async function viewReceiptFor(orderId){const o=await fetchOrderFresh(orderId);openReceipt(o);}
-async function openTrack(orderId){
-  if(trackPollTimer)clearInterval(trackPollTimer);
-  currentTrackId=orderId;showTab('track');
-  document.getElementById('trackDetailCard').style.display='block';
-  document.getElementById('trackDetailTitle').textContent=orderId;
-  await refreshTrackDetail(orderId);
-  trackPollTimer=setInterval(()=>{if(currentTrackId)refreshTrackDetail(currentTrackId);},5000);
-  document.getElementById('trackDetailCard').scrollIntoView({behavior:'smooth'});
-}
-async function refreshTrackDetail(orderId){
-  const box=document.getElementById('trackResult');
-  try{
-    const o=await fetchOrderFresh(orderId);
-    updateMyOrderStatus(orderId,o.status,o.paidAt);loadMyOrdersSilent();
-    const cur=o.currency||'XAF', amt=o.amountSend||o.amountXAF;
-    const retryBtn=o.status==='payment_not_received'&&o.type!=='giftcard'?`<br><button onclick="retryOrder('${o.id}')" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#0a1a2e;color:#fff;font-weight:800">Pay Again</button>`:'';
-    const receiptBtn=o.status==='payout_sent'?`<br><button onclick="viewReceiptFor('${o.id}')" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:12px;background:#00b96f;color:#fff;font-weight:800">View Receipt Image</button>`:'';
-    const sentLine=o.type==='giftcard'?`$${Number(amt).toLocaleString()} ${o.cardBrand||''}`:`${Number(amt).toLocaleString()} ${cur}`;
-    const rateLine=o.type==='giftcard'?`₦${fmtRate(Number(o.rate))} per $1`:`1 ${cur} = ${fmtRate(Number(o.rate))} NGN`;
-    box.innerHTML=`<b>Status:</b> <span style="color:${statusColor(o.status)}">${statusLabel(o.status)}</span><br><b>Sent:</b> ${sentLine} → <b>Gets:</b> ${o.amountNGN?.toLocaleString()} NGN<br><b>Receiver:</b> ${o.receiverName} - ${o.receiverAccount}<br><b>Rate:</b> ${rateLine}${o.declineReason?`<br><span style="color:#b71c1c"><b>Reason:</b> ${o.declineReason}</span>`:''}${o.receiptId?`<br><b>Receipt:</b> ${o.receiptId}`:''}${retryBtn}${receiptBtn}`;
-  }catch(e){box.innerHTML='Error: '+e.message;}
-}
-async function loadMyOrdersSilent(){
-  const box=document.getElementById('myOrdersList');if(!box)return;
-  const list=pruneMyOrders();
-  if(!list.length){box.innerHTML='<div class="muted" style="padding:16px 0">No orders yet.<br>Your orders will appear here automatically.</div>';return;}
-  let html='';
-  for(const o of list){
-    let label='Waiting',color='#888',decline='',receiptBtn='';
-    try{const f=await fetchOrderFresh(o.id);label=statusLabel(f.status);color=statusColor(f.status);if(f.declineReason)decline=`<div style="color:#b71c1c;font-size:12px;margin-top:4px">${f.declineReason}</div>`;if(f.status==='payout_sent')receiptBtn=`<button onclick="event.stopPropagation();viewReceiptFor('${o.id}')" style="margin-top:8px;padding:7px 14px;border:0;border-radius:20px;background:#00b96f;color:#fff;font-weight:700;font-size:12px">View Receipt</button>`;}catch(e){}
-    html+=orderRowHtml(o,label,color,decline,receiptBtn);
-  }
-  box.innerHTML=html;
-}
-function retryOrder(orderId){
-  showTab('send');
-  const saved=getMyOrders().find(o=>o.id===orderId);
-  if(saved){if(saved.currency)changeCurrency(saved.currency);document.getElementById('amountXAF').value=saved.amountSend||saved.amountXAF;updateCalc();}
-  alert('Please create the order again and pay. Do not pay twice if your bank already debited you, contact support first.');
-}
-setInterval(()=>{if(document.getElementById('view-track').classList.contains('active'))loadMyOrdersSilent();},30000);
+async function viewReceiptFor(id){openReceipt(await fetchOrderFresh(id))}
+function drawReceipt(o){const c=document.createElement('canvas');c.width=1080;c.height=1400;const x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,1080,1400);x.fillStyle='#0a1a2e';x.fillRect(0,0,1080,220);
+x.fillStyle='#fff';x.font='900 64px Arial';x.fillText('CvaPay',64,110);
+x.font='26px Arial';x.fillStyle='#9aa8bc';x.fillText('PAY • TRANSFER • GROW',64,165);
+x.fillStyle='#0a7a42';x.font='900 34px Arial';x.fillText('● SUCCESSFUL',64,300);
+x.fillStyle='#888';x.font='28px Arial';x.fillText('AMOUNT RECEIVED',64,370);
+x.fillStyle='#0a1a2e';x.font='900 76px Arial';x.fillText(Number(o.amountNGN).toLocaleString()+' NGN',64,460);
+const rows=[['Reference',o.receiptId||'-'],['Order ID',o.id],['Sender',o.senderName||'-'],['Sender Phone',o.senderPhone||'-'],
+['Beneficiary',o.receiverName||'-'],['Bank',o.receiverBankName||'-'],['Account',o.receiverAccount||'-'],
+['Amount Sent',Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||'')],
+['Rate',fmtRate(Number(o.rate||0))],['Method',o.payMethod||'Card'],['Status','PAID']];
+let y=560;rows.forEach(([k,v],i)=>{if(i%2===0){x.fillStyle='#f7f8fa';x.fillRect(64,y-34,952,60)}
+x.fillStyle='#7a8695';x.font='26px Arial';x.fillText(k.toUpperCase(),84,y+6);
+x.fillStyle='#0a1a2e';x.font='700 28px Arial';x.textAlign='right';x.fillText(String(v).slice(0,34),996,y+6);x.textAlign='left';y+=62});
+x.fillStyle='#999';x.font='24px Arial';x.textAlign='center';
+x.fillText('CvaPay • support@cvapay.online • +237 689352097',540,1320);return c}
+function openReceipt(o){currentReceipt=o;$('receiptDate').textContent=new Date(o.paidAt||o.createdAt).toLocaleString();
+currentReceiptImageUrl=drawReceipt(o).toDataURL('image/png');$('receiptImagePreview').src=currentReceiptImageUrl;
+$('receiptOverlay').classList.add('open')}
+function closeReceipt(){$('receiptOverlay').classList.remove('open')}
+function downloadReceiptImage(){if(!currentReceiptImageUrl)return;const a=document.createElement('a');a.href=currentReceiptImageUrl;a.download='CvaPay-Receipt-'+currentReceipt.id+'.png';a.click()}
+async function shareReceiptImage(){try{drawReceipt(currentReceipt).toBlob(async blob=>{
+const file=new File([blob],'CvaPay-Receipt-'+currentReceipt.id+'.png',{type:'image/png'});
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'CvaPay Receipt'});
+else downloadReceiptImage()},'image/png')}catch(e){downloadReceiptImage()}}
+
+/* Init */
+$('currencySelect').value=CUR;
+changeCurrency(CUR);applyUser();loadBanks();loadGiftCards();loadServices();renderBeneficiaries();
+setInterval(loadRate,60000);
 </script>
 </body>
 </html>
