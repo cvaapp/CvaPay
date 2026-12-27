@@ -126,7 +126,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <button class="menu-item" onclick="menuGo('gift')">Gift Cards <span>›</span></button>
 <button class="menu-item" onclick="menuGo('track')">My Orders <span>›</span></button>
 <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span><span>›</span></button>
-<button class="menu-item" id="installAppBtn" onclick="closeMenu();installApp()" style="display:none"><span>📲&nbsp; Install CvaPay App</span><span>›</span></button>
+<button class="menu-item" id="installAppBtn" onclick="closeMenu();installApp()"><span>📲&nbsp; Install CvaPay App</span><span>›</span></button>
 <a class="menu-item" href="https://wa.me/237689352097" target="_blank"><span>💬&nbsp; 24/7 Support</span><span>›</span></a>
 <button class="menu-item" onclick="closeMenu();openLegal('terms')"><span>📄&nbsp; Terms &amp; Privacy</span><span>›</span></button>
 <button class="menu-item" onclick="aboutCvaPay()">About CvaPay <span>›</span></button>
@@ -575,11 +575,11 @@ else downloadReceiptImage()},'image/png')}catch(e){downloadReceiptImage()}}
 let deferredInstallPrompt=null;
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(isStandalone){$('installAppBtn').style.display='none'}else{$('installAppBtn').style.display='flex'}
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredInstallPrompt=e;
   if(!isStandalone)$('installAppBtn').style.display='flex';
 });
-if(isIOS&&!isStandalone)$('installAppBtn').style.display='flex';
 window.addEventListener('appinstalled',()=>{
   deferredInstallPrompt=null;$('installAppBtn').style.display='none';
   alert('CvaPay installed successfully');
