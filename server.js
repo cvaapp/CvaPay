@@ -9,7 +9,7 @@ require('dotenv').config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({limit:'8mb'}));
 
 const PORT = process.env.PORT || 10000;
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
@@ -40,6 +40,24 @@ const CURRENCIES = {
   EGP:{name:"Egypt",flag:"🇪🇬",min:20,quick:[50,100,500,1000],options:"card"},
   ZMW:{name:"Zambia",flag:"🇿🇲",min:10,quick:[20,50,100,500],options:"card"},
   INR:{name:"India",flag:"🇮🇳",min:50,quick:[100,500,1000,5000],options:"card,applepay"}
+};
+
+// Gift card buying rates: source rate minus 50 NGN margin, per 1 USD
+const GIFTCARDS = {
+  "PaysafeCard":1405,
+  "Steam":1375,
+  "Apple (iTunes)":1329,
+  "Vanilla":1215,
+  "Razer Gold":1196,
+  "CVS Pharmacy":1120,
+  "Dollar General":1120,
+  "Macys":1120,
+  "Chime":1071,
+  "Footlocker":1031,
+  "Xbox":1025,
+  "Google Play":1004,
+  "Sephora":945,
+  "Visa":856
 };
 
 function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_SECRET,{expiresIn:'30d'});}
@@ -134,6 +152,7 @@ async function sendWhatsApp(msg){
 
 app.get('/health', (req,res)=>res.json({ok:true,db:!!pool,orders:orders.length,users:users.length,rates}));
 app.get('/currencies', (req,res)=>res.json(Object.entries(CURRENCIES).map(([code,c])=>({code,...c,rate:rates[code]||null,marketRate:marketRates[code]||null}))));
+app.get('/giftcards', (req,res)=>res.json(Object.entries(GIFTCARDS).map(([name,rate])=>({name,rate}))));
 app.get('/rate', (req,res)=>{
   const from = String(req.query.from||"XAF").toUpperCase();
   if(!CURRENCIES[from]) return res.status(400).json({error:"Currency not enabled"});
@@ -211,10 +230,29 @@ app.post('/create-order', async (req,res)=>{
   const rate=rates[currency];
   const amountNGN=Math.floor(amountSend*rate);
   const finalReceiverName=(verifiedName||receiverName).trim();
-  const order={id:"CVA"+Date.now(),receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payerPhone:"",payMethod:"Card",flwTxRef:"",flwId:""};
+  const order={id:"CVA"+Date.now(),type:"transfer",receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payerPhone:"",payMethod:"Card",flwTxRef:"",flwId:""};
   orders.push(order); await saveOrder(order);
   sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountSend} ${currency}\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${rate}\nWaiting for payment.`);
   res.json({success:true,order});
+});
+
+app.post('/giftcard/create', async (req,res)=>{
+  const {senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode,receiverBankName,verifiedName,cardBrand,cardCode,cardImage}=req.body;
+  const amountSend=Number(req.body.amountUSD);
+  const owner=authUser(req);
+  if(!GIFTCARDS[cardBrand]) return res.status(400).json({error:"Card not accepted"});
+  if(!amountSend||amountSend<10) return res.status(400).json({error:"Minimum gift card is $10"});
+  if(amountSend>1000) return res.status(400).json({error:"Maximum gift card is $1000 per order"});
+  if(!cardCode||String(cardCode).trim().length<6) return res.status(400).json({error:"Enter gift card code"});
+  if(!receiverAccount||!receiverBankCode||!receiverName) return res.status(400).json({error:"Verify your bank account first"});
+  const rate=GIFTCARDS[cardBrand];
+  const amountNGN=Math.floor(amountSend*rate);
+  const finalReceiverName=(verifiedName||receiverName).trim();
+  const order={id:"GC"+Date.now(),type:"giftcard",receiptId:"RCP-"+Date.now().toString().slice(-8),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency:"USD",amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"giftcard_pending",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Gift Card",cardBrand,cardCode:String(cardCode).trim(),cardImage:cardImage||"",flwTxRef:"",flwId:""};
+  orders.push(order); await saveOrder(order);
+  sendWhatsApp(`GIFT CARD ORDER ${order.id}\n${senderName} (${senderPhone})\n${cardBrand} $${amountSend} @ ${rate} = ${amountNGN} NGN\nReceiver: ${finalReceiverName} - ${receiverAccount}\nCheck card in admin, approve to pay.`);
+  const safe={...order}; delete safe.cardCode; delete safe.cardImage;
+  res.json({success:true,order:safe});
 });
 
 app.post('/pay-card/init', async (req,res)=>{
@@ -253,13 +291,14 @@ app.get('/my-orders', (req,res)=>{
   const u=authUser(req); if(!u) return res.status(401).json({error:"Login first"});
   const key=u.phoneEmail.toLowerCase(); const digits=key.replace(/\D/g,'');
   const mine=orders.filter(o=>o.owner===key || (o.senderEmail||'').toLowerCase()===key || (digits.length>=9 && String(o.senderPhone||'').replace(/\D/g,'').endsWith(digits.slice(-9))));
-  res.json(mine.slice().reverse());
+  res.json(mine.slice().reverse().map(o=>{const s={...o};delete s.cardCode;delete s.cardImage;return s;}));
 });
 
 app.get('/payment-status/:orderId', (req,res)=>{
   const order=orders.find(o=>o.id===req.params.orderId);
   if(!order) return res.status(404).json({error:"Not found"});
-  res.json({status:order.status,order});
+  const safe={...order}; delete safe.cardCode; delete safe.cardImage;
+  res.json({status:order.status,order:safe});
 });
 
 app.post('/webhook/flutterwave', async (req,res)=>{
@@ -283,7 +322,8 @@ async function doPayout(order,res){
     await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
     order.status="payout_sent"; order.paidAt=new Date().toISOString(); await saveOrder(order);
     sendWhatsApp(`PAYOUT SENT Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
-    res.json({success:true,order});
+    const safe={...order}; delete safe.cardCode; delete safe.cardImage;
+    res.json({success:true,order:safe});
   }catch(e){ res.status(500).json({error:"Payout failed",details:e.response?.data||e.message}); }
 }
 app.post('/admin-confirm', requireAdmin, async (req,res)=>{
@@ -326,7 +366,7 @@ app.post('/admin/rate', requireAdmin, (req,res)=>{
 app.get('/order/:id', (req,res)=>{
   const o=orders.find(x=>x.id===req.params.id);
   if(!o) return res.status(404).json({error:"Order not found"});
-  res.json({id:o.id,receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod});
+  res.json({id:o.id,type:o.type||"transfer",cardBrand:o.cardBrand||"",receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod});
 });
 
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
