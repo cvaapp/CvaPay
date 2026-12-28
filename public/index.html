@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CvaPay | Send Money to Nigeria & Sell Gift Cards</title>
 <meta name="description" content="CvaPay: Send money to Nigerian bank accounts from Cameroon, Ghana, UK, USA, Europe and 20+ countries. Sell gift cards for NGN. 24/7 support on WhatsApp +237 689352097 and support@cvapay.online">
 <link rel="canonical" href="https://cvapay.online/">
@@ -16,7 +16,7 @@
 <script src="https://checkout.flutterwave.com/v3.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#f7faf8;color:#111;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:86px}button{cursor:pointer}
+body{background:#f7faf8;color:#111;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}button{cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #e8eaee}
 .logo-img{height:48px;width:140px;object-fit:cover;object-position:left center}.top-right{display:flex;gap:10px}
 .avatar-btn,.menu-btn{width:40px;height:40px;border-radius:50%;border:0;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
@@ -119,7 +119,9 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .hero{margin-top:16px;border-radius:24px;padding:22px;color:#fff;background:linear-gradient(135deg,#00b96f,#078a52);position:relative;overflow:hidden}
 .hero:after{content:'';position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:36px solid rgba(255,255,255,.14)}
 .hero-icon{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.hero h3{font-size:23px}.hero p{opacity:.92;margin:5px 0 18px}
+.hero h3{font-size:23px}.hero p{opacity:.92;margin:5px 0 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ng-pill{display:inline-flex;overflow:hidden;border-radius:6px;border:1px solid rgba(255,255,255,.7);width:30px;height:20px;flex-shrink:0}
+.ng-pill i{flex:1}.ng-pill i:nth-child(1),.ng-pill i:nth-child(3){background:#008751}.ng-pill i:nth-child(2){background:#fff}
 .hero button{position:relative;z-index:1;border:0;background:#fff;color:#0a1a2e;padding:12px 20px;border-radius:24px;font-weight:900}
 .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0;text-align:center}
 .quick-actions button{border:0;background:none;font-weight:700;font-size:12px;color:#222}
@@ -131,11 +133,15 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .gc-home-card{background:#fff;border:1px solid #e8eaee;border-radius:18px;padding:16px;cursor:pointer}
 .gc-home-card .art{height:82px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:#f4f6f8}
 .gc-home-card .art img{width:54px;height:54px;object-fit:contain}
+.art-apple{background:linear-gradient(135deg,#eef1f5,#dfe6ee)!important}
+.art-google{background:linear-gradient(135deg,#0a1a2e,#3b2d6b)!important}
+.art-steam{background:linear-gradient(135deg,#171a21,#2a475e)!important}
+.art-xbox{background:linear-gradient(135deg,#107c10,#0a4d0a)!important}
 .gc-home-card small{display:inline-block;margin-top:7px;background:#e6f7ef;color:#0a7a42;padding:4px 8px;border-radius:12px;font-weight:800}
 .trust-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .trust-card{background:#fff;border:1px solid #e8eaee;border-radius:18px;padding:16px}
 .trust-card small{color:#888;display:block;margin-top:4px}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:#fff;border-top:1px solid #e8eaee;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px 12px;z-index:60}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:#fff;border-top:1px solid #e8eaee;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(12px + env(safe-area-inset-bottom));z-index:60}
 .bottom-nav button{border:0;background:none;color:#888;font-size:11px;font-weight:800}
 .bottom-nav span{display:flex;justify-content:center;margin-bottom:3px}
 .bottom-nav button.active{color:#00b96f}
@@ -188,7 +194,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <div class="home-head"><div><small id="homeGreeting">Hello, Welcome back</small><h2>Send Money</h2></div>
 <button class="bell" onclick="showTab('track')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div>
 <div class="hero"><div class="hero-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#078a52" stroke-width="2.2"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg></div><h3>Send Money Abroad</h3>
-<p>To Nigeria 🇳🇬 • Fast, easy, secure</p>
+<p>To Nigeria <span class="ng-pill"><i></i><i></i><i></i></span> Fast, easy, secure</p>
 <button onclick="showTab('send')">Send Now →</button></div>
 <div class="quick-actions">
 <button onclick="showTab('send')"><span class="qa-icon qa-green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Send</button>
@@ -197,10 +203,10 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button onclick="openMenu()"><span class="qa-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0a1a2e"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>More</button></div>
 <div class="home-title"><b>Sell Gift Cards</b><button onclick="showTab('gift')">See all ›</button></div>
 <div class="gc-home">
-<div class="gc-home-card" onclick="openGiftBrand('Apple (iTunes)')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=apple.com&sz=128" alt="Apple"></div><b>Apple Gift Card</b><br><small>Sell for NGN</small></div>
-<div class="gc-home-card" onclick="openGiftBrand('Google Play')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=play.google.com&sz=128" alt="Google Play"></div><b>Google Play</b><br><small>Sell for NGN</small></div>
-<div class="gc-home-card" onclick="openGiftBrand('Steam')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=128" alt="Steam"></div><b>Steam</b><br><small>Sell for NGN</small></div>
-<div class="gc-home-card" onclick="openGiftBrand('Xbox')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=xbox.com&sz=128" alt="Xbox"></div><b>Xbox</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Apple (iTunes)')"><div class="art art-apple"><img src="https://www.google.com/s2/favicons?domain=apple.com&sz=128" alt="Apple"></div><b>Apple Gift Card</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Google Play')"><div class="art art-google"><img src="https://www.google.com/s2/favicons?domain=play.google.com&sz=128" alt="Google Play"></div><b>Google Play</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Steam')"><div class="art art-steam"><img src="https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=128" alt="Steam"></div><b>Steam</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Xbox')"><div class="art art-xbox"><img src="https://www.google.com/s2/favicons?domain=xbox.com&sz=128" alt="Xbox"></div><b>Xbox</b><br><small>Sell for NGN</small></div>
 </div>
 <div class="trust-row">
 <div class="trust-card"><b>Secure Transfers</b><small>Safe & reliable every time</small></div>
