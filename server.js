@@ -297,4 +297,4 @@ rates.XAF=newRate;liveRate=newRate;liveRateUpdatedAt=new Date().toISOString();li
 res.json({success:true,rate:liveRate})});
 
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-loadData().then(()=>app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`)));
+loadData().then(()=>app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`))); 
