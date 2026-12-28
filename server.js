@@ -1,5 +1,6 @@
 const express=require('express');const cors=require('cors');const path=require('path');
 const axios=require('axios');const bcrypt=require('bcryptjs');const jwt=require('jsonwebtoken');
+const crypto=require('crypto');
 const {Pool}=require('pg');require('dotenv').config();
 const app=express();app.use(cors());app.use(express.json({limit:'8mb'}));
 const PORT=process.env.PORT||10000;
@@ -8,7 +9,8 @@ const FLW_PUBLIC=process.env.FLUTTERWAVE_PUBLIC_KEY;
 const MARGIN_NGN=Math.min(Math.max(parseFloat(process.env.MARGIN_NGN||"0.03"),0),0.10);
 const MARGIN_PCT=0.013;
 const ADMIN_PASSWORD=process.env.ADMIN_PASSWORD;
-const JWT_SECRET=process.env.JWT_SECRET||'change-me';
+const JWT_SECRET=process.env.JWT_SECRET||crypto.randomBytes(32).toString('hex');
+if(!process.env.JWT_SECRET)console.log('[WARN] JWT_SECRET not set in Render, logins will reset on restart');
 const CALLMEBOT_APIKEY=process.env.CALLMEBOT_APIKEY||"";
 const ADMIN_WHATSAPP=process.env.ADMIN_WHATSAPP||"237689352097";
 const TELEGRAM_BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN||"";
@@ -52,7 +54,8 @@ console.log(`[DB] orders=${orders.length} users=${users.length}`);
 }catch(e){console.log('[DB LOAD]',e.message)}}
 setInterval(()=>orders.forEach(saveOrder),30000);
 function requireAdmin(req,res,next){const pwd=req.headers['x-admin-password']||req.body?.adminPassword||req.body?.adminKey;
-if(ADMIN_PASSWORD&&pwd===ADMIN_PASSWORD)return next();return res.status(401).json({error:"Unauthorized - Admin only"})}
+if(ADMIN_PASSWORD&&pwd&&pwd.length===ADMIN_PASSWORD.length&&crypto.timingSafeEqual(Buffer.from(pwd),Buffer.from(ADMIN_PASSWORD)))return next();
+return res.status(401).json({error:"Unauthorized - Admin only"})}
 app.get('/admin.html',(req,res)=>res.status(404).send('Not found'));
 app.get('/admin',(req,res)=>res.status(404).send('Not found'));
 app.use(express.static(path.join(__dirname,'public')));
@@ -95,6 +98,7 @@ res.json({success:true,phoneEmail,message:"Code sent",autoFillCode:code})});
 app.post('/auth/verify',async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),code=String(req.body.code||"").trim(),o=otps[phoneEmail];
 if(!o||o.code!==code)return res.status(400).json({error:"Wrong code"});
+if(Date.now()-o.time>10*60*1000){delete otps[phoneEmail];return res.status(400).json({error:"Code expired, sign up again"})}
 const user={name:o.name,phoneEmail,password:await bcrypt.hash(o.password,10),profileImage:'',beneficiaries:[]};
 users.push(user);await saveUser(user);delete otps[phoneEmail];
 sendWhatsApp(`New CvaPay User: ${o.name} (${phoneEmail})`);
@@ -167,7 +171,7 @@ res.json({success:true,order:safeOrder(order)})});
 app.post('/pay-card/init',async(req,res)=>{
 const{orderId,payerEmail,payerName,payerPhone}=req.body,order=orders.find(o=>o.id===orderId);
 if(!order)return res.status(404).json({error:"Order not found"});
-if(order.status==="payout_sent"||order.status==="paid_card")return res.status(400).json({error:"Order already paid"});
+if(!["waiting_payment","waiting_card_payment"].includes(order.status))return res.status(400).json({error:"Order cannot be paid now: "+order.status});
 if(!FLW_PUBLIC)return res.status(500).json({error:"FLUTTERWAVE_PUBLIC_KEY not set in Render"});
 const currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF,tx_ref=order.id+'-'+Date.now();
 order.flwTxRef=tx_ref;order.status="waiting_card_payment";await saveOrder(order);
@@ -195,7 +199,7 @@ const u=authUser(req);if(!u)return res.status(401).json({error:"Login first"});
 const idx=orders.findIndex(o=>o.id===req.params.id);
 if(idx===-1)return res.status(404).json({error:"Order not found"});
 if(!myOrdersFor(u).find(o=>o.id===req.params.id))return res.status(403).json({error:"This order is not yours"});
-if(['paid_card','admin_approved'].includes(orders[idx].status))return res.status(400).json({error:"Paid order in processing cannot be deleted. Contact support."});
+if(['paid_card','admin_approved','payout_processing','payout_sent'].includes(orders[idx].status))return res.status(400).json({error:"Paid order in processing cannot be deleted. Contact support."});
 orders.splice(idx,1);
 if(pool){try{await pool.query(`delete from app_orders where id=$1`,[req.params.id])}catch(e){}}
 res.json({success:true,message:"Order deleted"})});
@@ -219,31 +223,42 @@ if(!o)return res.status(404).json({error:"Order not found"});
 res.json({id:o.id,type:o.type||"transfer",cardBrand:o.cardBrand||"",receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod})});
 
 app.post('/webhook/flutterwave',async(req,res)=>{try{const data=req.body?.data;
-if(data?.status==="successful"&&data?.tx_ref){const order=orders.find(o=>o.flwTxRef===data.tx_ref);
-if(order&&order.status!=="paid_card"&&order.status!=="payout_sent"){order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=data.id;await saveOrder(order);
-sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}. Pay ${order.amountNGN} NGN to ${order.receiverName} now.`)}}
+if(data?.status==="successful"&&data?.tx_ref&&data?.id){
+const order=orders.find(o=>o.flwTxRef===data.tx_ref);
+if(order&&order.status!=="paid_card"&&order.status!=="payout_sent"){
+const r=await axios.get(`https://api.flutterwave.com/v3/transactions/${data.id}/verify`,{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
+const d=r.data?.data,currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF;
+if(d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency){
+order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;await saveOrder(order);
+sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}. Pay ${order.amountNGN} NGN to ${order.receiverName} now.`)}}}
 res.json({ok:true})}catch(e){res.json({ok:true})}});
 
 async function doPayout(order,res){
+if(order.status==="payout_processing")return res.status(409).json({error:"Payout already processing, wait"});
 if(order.status!=="paid_card"&&order.status!=="admin_approved")return res.status(400).json({error:"Order not paid yet: "+order.status});
 if(!order.verifiedManually&&!order.verifiedViaFlutterwave)return res.status(400).json({error:"SAFETY BLOCK: Verify account first"});
+const prevStatus=order.status;
+order.status="payout_processing";await saveOrder(order);
 try{await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
 order.status="payout_sent";order.paidAt=new Date().toISOString();await saveOrder(order);
 sendWhatsApp(`PAYOUT SENT Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName}`);
 res.json({success:true,order:safeOrder(order)});
-}catch(e){res.status(500).json({error:"Payout failed",details:e.response?.data||e.message})}}
+}catch(e){order.status=prevStatus;await saveOrder(order);
+res.status(500).json({error:"Payout failed",details:e.response?.data||e.message})}}
 app.post('/admin-confirm',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
 app.post('/admin/mark-paid',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
 app.post('/admin-manual-verify',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
 o.verifiedManually=true;o.verifiedName=req.body.verifiedName||"Verified manually";if(req.body.verifiedName)o.receiverName=req.body.verifiedName;
 await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
 app.post('/admin/approve',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
-if(o.status==="payout_sent")return res.status(400).json({error:"Already paid"});
+if(o.status!=="giftcard_pending")return res.status(400).json({error:"Only pending gift cards can be approved. Current: "+o.status});
 o.status="admin_approved";await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
-app.post('/admin/decline',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
-o.status="payment_not_received";o.declineReason=req.body.reason||"Payment not received.";await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
-app.post('/admin-decline',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
-o.status="payment_not_received";o.declineReason=req.body.reason||"Payment not received.";await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
+function declineOrder(req,res){const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
+if(["payout_sent","payout_processing","paid_card"].includes(o.status))return res.status(400).json({error:"Cannot decline a paid order: "+o.status});
+o.status="payment_not_received";o.declineReason=req.body.reason||"Payment not received.";
+saveOrder(o);res.json({success:true,order:safeOrder(o)})}
+app.post('/admin/decline',requireAdmin,declineOrder);
+app.post('/admin-decline',requireAdmin,declineOrder);
 app.get('/admin/orders',requireAdmin,(req,res)=>res.json([...orders].reverse()));
 app.get('/orders',requireAdmin,(req,res)=>res.json([...orders].reverse()));
 app.post('/admin/rate',requireAdmin,(req,res)=>{const newRate=parseFloat(req.body.rate);
