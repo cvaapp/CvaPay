@@ -54,7 +54,7 @@ function publicUser(u){return{name:u.name,phoneEmail:u.phoneEmail,profileImage:u
 function maskAccount(a){a=String(a||'');return a.length>4?'******'+a.slice(-4):a}
 
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}}):null;
-let orders=[],users=[],otps={};
+let orders=[],users=[],otps={},resetOtps={};
 async function saveOrder(order){if(!pool||!order)return;try{await pool.query(`insert into app_orders(id,data,status,updated_at) values($1,$2,$3,now()) on conflict(id) do update set data=$2,status=$3,updated_at=now()`,[order.id,JSON.stringify(order),order.status])}catch(e){console.log('[DB SAVE ORDER]',e.message)}}
 async function saveUser(u){if(!pool||!u)return;try{await pool.query(`insert into app_users(phone_email,name,password,profile_image,beneficiaries) values($1,$2,$3,$4,$5) on conflict(phone_email) do update set name=$2,password=$3,profile_image=$4,beneficiaries=$5`,[u.phoneEmail,u.name,u.password,u.profileImage||'',JSON.stringify(u.beneficiaries||[])])}catch(e){console.log('[DB SAVE USER]',e.message)}}
 async function loadData(){if(!pool)return;try{
@@ -93,8 +93,14 @@ try{await axios.get(`https://api.callmebot.com/whatsapp.php?phone=${ADMIN_WHATSA
 async function sendOtpEmail(email,code){
 await axios.post('https://api.resend.com/emails',
 {from:EMAIL_FROM,to:[email],subject:'Your CvaPay code: '+code,
-html:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto"><div style="background:#0a1a2e;color:#fff;padding:24px;border-radius:14px 14px 0 0"><h1 style="margin:0">CvaPay</h1><p style="color:#9aa8bc;margin:6px 0 0">PAY • TRANSFER • GROW</p></div><div style="border:1px solid #e8eaee;border-top:0;padding:24px;border-radius:0 0 14px 14px"><h2>Verify your email</h2><p>Your verification code is:</p><h1 style="letter-spacing:8px;color:#0a7a42">${code}</h1><p>Expires in 10 minutes. If you did not sign up, ignore this email.</p><p style="color:#888;font-size:13px">Need help? WhatsApp +237 689352097 or support@cvapay.online</p></div></div>`},
+html:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto"><div style="background:#0a1a2e;color:#fff;padding:24px;border-radius:14px 14px 0 0"><h1 style="margin:0">CvaPay</h1><p style="color:#9aa8bc;margin:6px 0 0">PAY • TRANSFER • GROW</p></div><div style="border:1px solid #e8eaee;border-top:0;padding:24px;border-radius:0 0 14px 14px"><h2>Your CvaPay code</h2><p>Your code is:</p><h1 style="letter-spacing:8px;color:#0a7a42">${code}</h1><p>Expires in 10 minutes. If you did not request this, ignore this email.</p><p style="color:#888;font-size:13px">Need help? WhatsApp +237 689352097 or support@cvapay.online</p></div></div>`},
 {headers:{Authorization:`Bearer ${RESEND_API_KEY}`},timeout:10000})}
+async function sendWelcomeEmail(user){
+if(!RESEND_API_KEY||!user.phoneEmail.includes('@'))return;
+try{await axios.post('https://api.resend.com/emails',
+{from:EMAIL_FROM,to:[user.phoneEmail],subject:'Welcome to CvaPay 🎉',
+html:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto"><div style="background:#0a1a2e;color:#fff;padding:24px;border-radius:14px 14px 0 0"><h1 style="margin:0">CvaPay</h1><p style="color:#9aa8bc;margin:6px 0 0">PAY • TRANSFER • GROW</p></div><div style="border:1px solid #e8eaee;border-top:0;padding:24px;border-radius:0 0 14px 14px"><h2 style="color:#0a7a42;margin-top:0">Welcome, ${user.name} 🎉</h2><p>Your CvaPay account is ready. You can now send money to Nigerian bank accounts and sell gift cards securely.</p><p style="text-align:center;margin:24px 0"><a href="https://cvapay.online" style="background:#00b96f;color:#fff;text-decoration:none;padding:14px 28px;border-radius:12px;font-weight:bold">Open CvaPay</a></p><p style="color:#888;font-size:13px">Need help? WhatsApp +237 689352097 or support@cvapay.online</p></div></div>`},
+{headers:{Authorization:`Bearer ${RESEND_API_KEY}`},timeout:10000})}catch(e){console.log('[WELCOME EMAIL]',e.message)}}
 async function sendTxEmail(order,subject,heading,message){
 if(!RESEND_API_KEY||!order||!order.senderEmail||!order.senderEmail.includes('@'))return;
 const amt=Number(order.amountSend||order.amountXAF).toLocaleString();
@@ -153,6 +159,7 @@ return res.status(400).json({error:"Wrong code"})}
 if(users.find(u=>u.phoneEmail===phoneEmail))return res.status(400).json({error:"Account already exists. Please Sign In."});
 const user={name:o.name,phoneEmail,password:await bcrypt.hash(o.password,10),profileImage:'',beneficiaries:[]};
 users.push(user);await saveUser(user);delete otps[phoneEmail];
+sendWelcomeEmail(user);
 sendWhatsApp(`New CvaPay User: ${o.name} (${phoneEmail})`);
 res.json({success:true,token:signUser(user),user:publicUser(user)})});
 app.post('/auth/login',rateLimit(20),async(req,res)=>{
@@ -163,6 +170,27 @@ const ok=u.password.startsWith('$2')?await bcrypt.compare(password,u.password):u
 if(!ok)return res.status(400).json({error:"Wrong phone/email or password"});
 if(!u.password.startsWith('$2')){u.password=await bcrypt.hash(password,10);await saveUser(u)}
 res.json({success:true,token:signUser(u),user:publicUser(u)})});
+app.post('/auth/forgot',rateLimit(10),async(req,res)=>{
+const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
+const u=users.find(x=>x.phoneEmail===phoneEmail);
+if(!u||!phoneEmail.includes('@')||!RESEND_API_KEY)return res.json({success:true,message:"If this email has an account, a code has been sent."});
+const code=String(crypto.randomInt(100000,1000000));
+resetOtps[phoneEmail]={code,time:Date.now(),tries:0};
+try{await sendOtpEmail(phoneEmail,code)}catch(e){console.log('[RESET EMAIL]',e.response?.data||e.message);return res.status(500).json({error:"Could not send code. Try again."})}
+res.json({success:true,message:"If this email has an account, a code has been sent."})});
+app.post('/auth/reset',rateLimit(20),async(req,res)=>{
+const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
+const code=String(req.body.code||"").trim(),password=req.body.password||"";
+if(password.length<6)return res.status(400).json({error:"Password must be at least 6 characters"});
+const o=resetOtps[phoneEmail];
+if(!o)return res.status(400).json({error:"No code requested. Tap Forgot Password again."});
+if(Date.now()-o.time>10*60*1000){delete resetOtps[phoneEmail];return res.status(400).json({error:"Code expired, request a new one"})}
+if(o.code!==code){o.tries++;if(o.tries>=5)delete resetOtps[phoneEmail];
+return res.status(400).json({error:"Wrong code"})}
+const u=users.find(x=>x.phoneEmail===phoneEmail);
+if(!u)return res.status(404).json({error:"Account not found"});
+u.password=await bcrypt.hash(password,10);await saveUser(u);delete resetOtps[phoneEmail];
+res.json({success:true,message:"Password changed. Please login."})});
 app.get('/auth/me',(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
 res.json({success:true,user:publicUser(u)})});
