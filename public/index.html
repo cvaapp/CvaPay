@@ -115,28 +115,29 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .home-wrap{padding:16px}
 .home-head{display:flex;justify-content:space-between;align-items:center}
 .home-head small{color:#888}.home-head h2{font-size:24px;color:#0a1a2e}
-.bell{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e8eaee;font-size:18px}
+.bell{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e8eaee;display:flex;align-items:center;justify-content:center}
 .hero{margin-top:16px;border-radius:24px;padding:22px;color:#fff;background:linear-gradient(135deg,#00b96f,#078a52);position:relative;overflow:hidden}
 .hero:after{content:'';position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:36px solid rgba(255,255,255,.14)}
-.hero-icon{width:52px;height:52px;border-radius:50%;background:#fff;color:#078a52;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;margin-bottom:16px}
+.hero-icon{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
 .hero h3{font-size:23px}.hero p{opacity:.92;margin:5px 0 18px}
 .hero button{position:relative;z-index:1;border:0;background:#fff;color:#0a1a2e;padding:12px 20px;border-radius:24px;font-weight:900}
 .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0;text-align:center}
 .quick-actions button{border:0;background:none;font-weight:700;font-size:12px;color:#222}
-.qa-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#111;background:#eef1f5}
-.qa-green{background:#00b96f;color:#fff}.qa-navy{background:#0a1a2e;color:#fff}.qa-light{background:#e6f7ef}
+.qa-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 7px;display:flex!important;align-items:center;justify-content:center;background:#eef1f5}
+.qa-green{background:#00b96f}.qa-navy{background:#0a1a2e}.qa-light{background:#e6f7ef}
 .home-title{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
 .home-title button{border:0;background:none;color:#0a7a42;font-weight:800}
 .gc-home{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gc-home-card{background:#fff;border:1px solid #e8eaee;border-radius:18px;padding:16px;cursor:pointer}
-.gc-home-card .art{height:82px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:12px;background:#f4f6f8}
+.gc-home-card .art{height:82px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:#f4f6f8}
+.gc-home-card .art img{width:54px;height:54px;object-fit:contain}
 .gc-home-card small{display:inline-block;margin-top:7px;background:#e6f7ef;color:#0a7a42;padding:4px 8px;border-radius:12px;font-weight:800}
 .trust-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .trust-card{background:#fff;border:1px solid #e8eaee;border-radius:18px;padding:16px}
 .trust-card small{color:#888;display:block;margin-top:4px}
 .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:#fff;border-top:1px solid #e8eaee;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px 12px;z-index:60}
 .bottom-nav button{border:0;background:none;color:#888;font-size:11px;font-weight:800}
-.bottom-nav span{display:block;font-size:21px;margin-bottom:3px}
+.bottom-nav span{display:flex;justify-content:center;margin-bottom:3px}
 .bottom-nav button.active{color:#00b96f}
 </style></head>
 <body>
@@ -150,9 +151,9 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="menu-item" onclick="menuGo('gift')">Gift Cards <span>›</span></button>
 <button class="menu-item" onclick="menuGo('track')">My Orders <span>›</span></button>
 <button class="menu-item" onclick="closeMenu();openAuth()"><span id="menuAuthText">Login / Sign Up</span><span>›</span></button>
-<button class="menu-item" onclick="closeMenu();installApp()"><span>📲&nbsp; Install CvaPay App</span><span>›</span></button>
-<a class="menu-item" href="https://wa.me/237689352097" target="_blank"><span>💬&nbsp; 24/7 Support</span><span>›</span></a>
-<button class="menu-item" onclick="closeMenu();openLegal('terms')"><span>📄&nbsp; Terms &amp; Privacy</span><span>›</span></button>
+<button class="menu-item" onclick="closeMenu();installApp()"><span>Install CvaPay App</span><span>›</span></button>
+<a class="menu-item" href="https://wa.me/237689352097" target="_blank"><span>24/7 Support</span><span>›</span></a>
+<button class="menu-item" onclick="closeMenu();openLegal('terms')"><span>Terms &amp; Privacy</span><span>›</span></button>
 <button class="menu-item" onclick="aboutCvaPay()">About CvaPay <span>›</span></button>
 <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout <span>›</span></button>
 <div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW</div></div></div>
@@ -166,11 +167,11 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <a class="support-tile" href="https://wa.me/237689352097" target="_blank"><span class="icon">💬</span><b>WhatsApp</b><small>Chat with support</small></a>
 <a class="support-tile" href="mailto:support@cvapay.online"><span class="icon">✉️</span><b>Email</b><small>Send us a message</small></a></div>
 <div style="margin-top:10px">
-<button class="legal-item" onclick="openLegal('terms')"><span>📄&nbsp; Terms of Service</span><span>›</span></button>
-<button class="legal-item" onclick="openLegal('privacy')"><span>🔒&nbsp; Privacy Policy</span><span>›</span></button>
-<button class="legal-item" onclick="openLegal('refund')"><span>↩️&nbsp; Refund Policy</span><span>›</span></button>
-<button class="legal-item" onclick="openLegal('aml')"><span>🛡️&nbsp; Compliance &amp; AML</span><span>›</span></button>
-<button class="legal-item" onclick="openLegal('fees')"><span>💱&nbsp; Rates &amp; Fees</span><span>›</span></button></div>
+<button class="legal-item" onclick="openLegal('terms')"><span>Terms of Service</span><span>›</span></button>
+<button class="legal-item" onclick="openLegal('privacy')"><span>Privacy Policy</span><span>›</span></button>
+<button class="legal-item" onclick="openLegal('refund')"><span>Refund Policy</span><span>›</span></button>
+<button class="legal-item" onclick="openLegal('aml')"><span>Compliance &amp; AML</span><span>›</span></button>
+<button class="legal-item" onclick="openLegal('fees')"><span>Rates &amp; Fees</span><span>›</span></button></div>
 <button class="btn-light" onclick="closeAbout()">Close</button>
 <div class="muted">CvaPay • Version 1.0<br>PAY • TRANSFER • GROW</div></div></div>
 
@@ -185,31 +186,31 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 
 <div id="view-home" class="section"><div class="home-wrap">
 <div class="home-head"><div><small id="homeGreeting">Hello, Welcome back</small><h2>Send Money</h2></div>
-<button class="bell" onclick="showTab('track')">🔔</button></div>
-<div class="hero"><div class="hero-icon">⇄</div><h3>Send Money Abroad</h3>
+<button class="bell" onclick="showTab('track')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div>
+<div class="hero"><div class="hero-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#078a52" stroke-width="2.2"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg></div><h3>Send Money Abroad</h3>
 <p>To Nigeria 🇳🇬 • Fast, easy, secure</p>
 <button onclick="showTab('send')">Send Now →</button></div>
 <div class="quick-actions">
-<button onclick="showTab('send')"><span class="qa-icon qa-green">→</span>Send</button>
-<button onclick="showTab('gift')"><span class="qa-icon qa-navy">▭</span>Gift Cards</button>
-<button onclick="showTab('track')"><span class="qa-icon qa-light">▤</span>Transfer</button>
-<button onclick="openMenu()"><span class="qa-icon">•••</span>More</button></div>
+<button onclick="showTab('send')"><span class="qa-icon qa-green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Send</button>
+<button onclick="showTab('gift')"><span class="qa-icon qa-navy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg></span>Gift Cards</button>
+<button onclick="showTab('track')"><span class="qa-icon qa-light"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a7a42" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>History</button>
+<button onclick="openMenu()"><span class="qa-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0a1a2e"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>More</button></div>
 <div class="home-title"><b>Sell Gift Cards</b><button onclick="showTab('gift')">See all ›</button></div>
 <div class="gc-home">
-<div class="gc-home-card" onclick="openGiftBrand('Apple (iTunes)')"><div class="art">🍎</div><b>Apple Gift Card</b><br><small>Sell for NGN</small></div>
-<div class="gc-home-card" onclick="openGiftBrand('Google Play')"><div class="art">▶️</div><b>Google Play</b><br><small>Sell for NGN</small></div>
-<div class="gc-home-card" onclick="openGiftBrand('Steam')"><div class="art">🎮</div><b>Steam</b><br><small>Sell for NGN</small></div>
-<div class="gc-home-card" onclick="openGiftBrand('Xbox')"><div class="art">🕹️</div><b>Xbox</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Apple (iTunes)')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=apple.com&sz=128" alt="Apple"></div><b>Apple Gift Card</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Google Play')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=play.google.com&sz=128" alt="Google Play"></div><b>Google Play</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Steam')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=128" alt="Steam"></div><b>Steam</b><br><small>Sell for NGN</small></div>
+<div class="gc-home-card" onclick="openGiftBrand('Xbox')"><div class="art"><img src="https://www.google.com/s2/favicons?domain=xbox.com&sz=128" alt="Xbox"></div><b>Xbox</b><br><small>Sell for NGN</small></div>
 </div>
 <div class="trust-row">
-<div class="trust-card">🛡️ <b>Secure Transfers</b><small>Safe & reliable every time</small></div>
-<a class="trust-card" style="text-decoration:none;color:#111" href="https://wa.me/237689352097" target="_blank">💬 <b>24/7 Support</b><small>We're here to help you</small></a>
+<div class="trust-card"><b>Secure Transfers</b><small>Safe & reliable every time</small></div>
+<a class="trust-card" style="text-decoration:none;color:#111" href="https://wa.me/237689352097" target="_blank"><b>24/7 Support</b><small>We're here to help you</small></a>
 </div></div></div>
 <nav class="bottom-nav">
-<button id="nav-home" onclick="showTab('home')"><span>⌂</span>Home</button>
-<button id="nav-send" onclick="showTab('send')"><span>⇄</span>Transfer</button>
-<button id="nav-gift" onclick="showTab('gift')"><span>▦</span>Gift Cards</button>
-<button id="nav-profile" onclick="openAuth()"><span>○</span>Profile</button>
+<button id="nav-home" onclick="showTab('home')"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</button>
+<button id="nav-send" onclick="showTab('send')"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg></span>Transfer</button>
+<button id="nav-gift" onclick="showTab('gift')"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg></span>Gift Cards</button>
+<button id="nav-profile" onclick="openAuth()"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>Profile</button>
 </nav>
 
 <div id="view-send" class="section"><div class="card">
@@ -307,7 +308,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <div id="authPhoneWrap"><label>Phone or Email</label><input id="authPhoneEmail" autocomplete="email"></div>
 <div id="authPasswordWrap"><label id="authPasswordLabel">Password</label><input id="authPassword" type="password" autocomplete="current-password"></div>
 <div id="authCodeWrap" style="display:none">
-<div class="ok-box" style="display:block;text-align:center;padding:16px">✉️ Verification code sent to your email<br><span style="font-weight:400" id="authCodeSentTo"></span><br><span style="font-weight:400">Check your inbox and spam folder. Code expires in 10 minutes.</span></div>
+<div class="ok-box" style="display:block;text-align:center;padding:16px">Verification code sent to your email<br><span style="font-weight:400" id="authCodeSentTo"></span><br><span style="font-weight:400">Check your inbox and spam folder. Code expires in 10 minutes.</span></div>
 <label>Verification Code</label>
 <input id="authCode" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
 <button class="btn-light" id="resendCodeBtn" onclick="resendCode()">Resend Code</button></div>
@@ -646,12 +647,12 @@ ${timelineHtml(o)}
 <div class="detail-row"><span>Date</span><b>${shortDate(o.createdAt)}</b></div>
 <div class="detail-row"><span>Reference</span><b>${o.receiptId||'-'}</b></div></div>
 ${o.status==='payout_sent'?`<button class="cta" onclick="viewReceiptFor('${o.id}')">View Receipt</button>`:''}
-<a href="https://wa.me/237689352097?text=${encodeURIComponent('Hello CvaPay, I need help with order '+o.id)}" target="_blank" style="text-decoration:none"><button class="btn-light">💬&nbsp; Get Help With This Order</button></a>
+<a href="https://wa.me/237689352097?text=${encodeURIComponent('Hello CvaPay, I need help with order '+o.id)}" target="_blank" style="text-decoration:none"><button class="btn-light">Get Help With This Order</button></a>
 ${o.status==='payout_sent'?`<button class="btn-light" onclick="deleteOrder('${o.id}')">Remove From History</button>`:`<button class="btn-danger" onclick="deleteOrder('${o.id}')">Delete This Order</button>`}`;
 }catch(e){$('trackResult').textContent=e.message}}
 function showNotify(o,status){const b=$('notifyBanner');let msg='';
-if(status==='payout_sent')msg='✅ Money Delivered';else if(status==='admin_approved')msg='✅ Order Approved';
-else if(status==='paid_card')msg='✅ Payment Received';else if(status==='payment_not_received')msg='❌ Order Declined';else return;
+if(status==='payout_sent')msg='Money Delivered';else if(status==='admin_approved')msg='Order Approved';
+else if(status==='paid_card')msg='Payment Received';else if(status==='payment_not_received')msg='Order Declined';else return;
 b.className='notify-banner'+(status==='payment_not_received'?' warn':'');
 b.innerHTML=msg+'<small>'+o.id+' • '+Number(o.amountNGN).toLocaleString()+' NGN to '+titleCase(o.receiverName||'')+' — tap to view</small>';
 b.style.display='block';b.onclick=()=>{b.style.display='none';openTrack(o.id)};
@@ -668,7 +669,7 @@ x.fillStyle='#ffffff';x.fillRect(0,0,800,1000);
 x.fillStyle='#0a1a2e';x.fillRect(0,0,800,180);
 x.fillStyle='#ffffff';x.font='bold 54px Arial';x.fillText('CvaPay',50,85);
 x.fillStyle='#9aa8bc';x.font='24px Arial';x.fillText('PAY • TRANSFER • GROW',50,130);
-x.fillStyle='#0a7a42';x.font='bold 40px Arial';x.fillText('Money Delivered ✓',50,260);
+x.fillStyle='#0a7a42';x.font='bold 40px Arial';x.fillText('Money Delivered',50,260);
 x.fillStyle='#111111';x.font='bold 64px Arial';x.fillText(Number(o.amountNGN).toLocaleString()+' NGN',50,350);
 const sent=o.type==='giftcard'?('$'+Number(o.amountSend).toLocaleString()+' '+(o.cardBrand||'')):(Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||''));
 const rows=[['Order ID',o.id],['You Sent',sent],['Receiver',titleCase(o.receiverName||'-')],['Bank',titleCase(o.receiverBankName||'-')],['Account',o.receiverAccount||'-'],['Rate',fmtRate(Number(o.rate||0))],['Date',shortDate(o.paidAt||o.createdAt)],['Reference',o.receiptId||'-'],['Status','Delivered']];
