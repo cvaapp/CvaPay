@@ -20,7 +20,6 @@ const TELEGRAM_CHAT_ID=process.env.TELEGRAM_CHAT_ID||"";
 const RESEND_API_KEY=process.env.RESEND_API_KEY||"";
 const EMAIL_FROM=process.env.EMAIL_FROM||"CvaPay <onboarding@resend.dev>";
 
-// Simple rate limit: max attempts per IP per 15 min
 const attempts={};
 function rateLimit(max){return(req,res,next)=>{
 const key=req.ip+req.path,now=Date.now();
@@ -120,7 +119,6 @@ try{await sendOtpEmail(phoneEmail,code);
 return res.json({success:true,phoneEmail,message:"Code sent to your email"});
 }catch(e){console.log('[OTP EMAIL]',e.response?.data||e.message);
 return res.status(500).json({error:"Could not send email code. Try again."})}}
-// Phone signup or email not configured yet: keep old flow so frontend does not break
 res.json({success:true,phoneEmail,message:"Code sent",autoFillCode:code})});
 app.post('/auth/verify',rateLimit(20),async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),code=String(req.body.code||"").trim(),o=otps[phoneEmail];
@@ -222,7 +220,6 @@ sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}\n${amount} ${currency}\nPay ${
 res.json({success:true,status:order.status,order:safeOrder(order)});
 }catch(e){res.status(500).json({error:"Verification failed",details:e.response?.data?.message||e.message})}});
 
-// Only orders created while logged in belong to the account. No phone matching.
 function myOrdersFor(u){return orders.filter(o=>o.owner===u.phoneEmail.toLowerCase())}
 app.get('/my-orders',(req,res)=>{const u=authUser(req);if(!u)return res.status(401).json({error:"Login first"});
 res.json(myOrdersFor(u).slice().reverse().map(safeOrder))});
