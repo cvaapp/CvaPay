@@ -16,107 +16,107 @@
 <script src="https://checkout.flutterwave.com/v3.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#f2f4f7;color:#111;max-width:480px;margin:0 auto;min-height:100vh}button{cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #eef0f2}
+body{background:#f4f6f8;color:#111;max-width:480px;margin:0 auto;min-height:100vh}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #e8eaee}
 .logo-img{height:48px;width:140px;object-fit:cover;object-position:left center}.top-right{display:flex;gap:10px}
 .avatar-btn,.menu-btn{width:40px;height:40px;border-radius:50%;border:0;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
 .avatar-btn{background:#0a1a2e;color:#fff}.avatar-btn img{width:100%;height:100%;object-fit:cover}
-.menu-btn{background:#f2f4f7;color:#0a1a2e;font-size:20px}
+.menu-btn{background:#eef1f5;color:#0a1a2e;font-size:20px}
 .drawer-overlay,.receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none}
 .drawer-overlay.open{display:block}.drawer{position:absolute;top:0;right:0;width:80%;max-width:320px;height:100%;background:#fff;padding:22px 20px;overflow-y:auto}
 .drawer-head{display:flex;justify-content:space-between;margin-bottom:18px}.drawer-user{display:flex;gap:12px;align-items:center}
 .drawer-avatar{width:52px;height:52px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .drawer-avatar img{width:100%;height:100%;object-fit:cover}.drawer-user small{color:#888}
-.drawer-close{width:36px;height:36px;border-radius:50%;border:0;background:#f2f4f7;font-weight:900}
-.menu-item{display:flex;justify-content:space-between;width:100%;padding:16px 2px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;font-size:15px;font-weight:700;text-align:left;color:#111;text-decoration:none}
-.menu-item.danger{color:#b71c1c}.drawer-foot{margin-top:22px;color:#aaa;font-size:12px;line-height:1.7;text-align:center}
-.notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#0a7a42;color:#fff;font-weight:700;cursor:pointer}
-.notify-banner.warn{background:#b71c1c}.notify-banner small{display:block;font-weight:400;opacity:.9}
+.drawer-close{width:36px;height:36px;border-radius:50%;border:0;background:#eef1f5;font-weight:900}
+.menu-item{display:flex;justify-content:space-between;width:100%;padding:16px 2px;border:0;border-bottom:1px solid #eef1f5;background:#fff;font-size:15px;font-weight:700;text-align:left;color:#111;text-decoration:none}
+.menu-item.danger{color:#c0392b}.drawer-foot{margin-top:22px;color:#aaa;font-size:12px;line-height:1.7;text-align:center}
+.notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#00b96f;color:#fff;font-weight:700;cursor:pointer}
+.notify-banner.warn{background:#e63946}.notify-banner small{display:block;font-weight:400;opacity:.9}
 .tabs{display:flex;background:#fff;margin:12px 16px 0;border-radius:12px;padding:4px}
 .tabs button{flex:1;padding:11px 2px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:13px;color:#888}
 .tabs button.active{background:#0a1a2e;color:#fff}
 .card{background:#fff;margin:14px 16px;border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
 .rate-row{display:flex;justify-content:space-between;align-items:center}.rate-row small{color:#888;font-size:12px}.rate-row .r{font-size:22px;font-weight:900}
-.live{font-size:11px;background:#e6f9ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
+.live{font-size:11px;background:#e6f7ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
 .amount-label{font-size:13px;color:#888;margin:18px 0 6px;text-align:center}
 .amount-box{display:flex;align-items:center;justify-content:center;gap:8px}.amount-box span{font-size:28px;font-weight:900}
 .amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:70px;padding:0}
 .quick{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.quick button{padding:8px 14px;border-radius:20px;border:1px solid #e5e8ec;background:#fff;font-weight:700}
-.receive-box{background:#f0f9f3;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.quick button{padding:8px 14px;border-radius:20px;border:1px solid #e8eaee;background:#fff;font-weight:700}
+.receive-box{background:#e6f7ef;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
 .receive-box small{color:#666}.receive-box b{font-size:20px;color:#0a7a42}
 label{font-size:12px;font-weight:700;color:#888;margin:16px 0 6px;display:block;text-transform:uppercase;letter-spacing:.4px}
 input,select{width:100%;padding:13px 14px;border:1.5px solid #e8eaee;border-radius:12px;font-size:15px;outline:none;background:#fff}
-input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb}
+input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8}
 .row{display:flex;gap:10px}.row input{flex:1}
 .verify-btn{background:#0a1a2e;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;white-space:nowrap}
-.ok-box{display:none;margin-top:10px;background:#e6f9ef;padding:11px 12px;border-radius:10px;font-weight:700;color:#0a7a42}
-.err-box{display:none;margin-top:10px;background:#fdecea;padding:11px 12px;border-radius:10px;font-size:13px;color:#b71c1c}
+.ok-box{display:none;margin-top:10px;background:#e6f7ef;padding:11px 12px;border-radius:10px;font-weight:700;color:#0a7a42}
+.err-box{display:none;margin-top:10px;background:#fdecea;padding:11px 12px;border-radius:10px;font-size:13px;color:#c0392b}
 .cta{width:100%;padding:15px;border:0;border-radius:14px;background:#00b96f;color:#fff;font-size:16px;font-weight:800;margin-top:20px}
-.btn-light{width:100%;margin-top:10px;padding:14px;border:0;background:#f2f4f7;border-radius:14px;font-weight:800}
-.btn-danger{width:100%;margin-top:10px;padding:14px;border:0;background:#fdecea;color:#b71c1c;border-radius:14px;font-weight:800}
+.btn-light{width:100%;margin-top:10px;padding:14px;border:0;background:#eef1f5;border-radius:14px;font-weight:800}
+.btn-danger{width:100%;margin-top:10px;padding:14px;border:0;background:#fdecea;color:#c0392b;border-radius:14px;font-weight:800}
 .muted{font-size:12px;color:#999;text-align:center;margin-top:10px}
 .section{display:none}.section.active{display:block}
-.status-pill{padding:12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5;margin-top:12px}
+.status-pill{padding:12px;border-radius:10px;background:#f4f6f8;font-size:14px;line-height:1.5;margin-top:12px}
 .footer{text-align:center;padding:18px;color:#aaa;font-size:12px;line-height:1.6}
 .footer button{border:0;background:none;color:#888;font-weight:700;font-size:12px}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.pay-num{display:flex;justify-content:space-between;background:#f7f9fb;border-radius:12px;padding:13px 14px;margin-top:10px}
+.pay-num{display:flex;justify-content:space-between;background:#f4f6f8;border-radius:12px;padding:13px 14px;margin-top:10px}
 .ref-box{background:#0a1a2e;color:#fff;border-radius:12px;padding:14px;margin-top:12px}
 .bank-wrap{position:relative}.bank-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e8eaee;border-radius:0 0 12px 12px;max-height:220px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.1)}
-.bank-item{padding:12px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5}
+.bank-item{padding:12px 14px;cursor:pointer;border-bottom:1px solid #eef1f5}
 .receipt-overlay{z-index:100;align-items:flex-end;justify-content:center}.receipt-overlay.open{display:flex}
 .receipt{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow-y:auto}
 .receipt-img{width:100%;border-radius:8px;border:1px solid #eee;margin-top:10px}
 .receipt-btns{display:flex;gap:10px;margin-top:16px}.receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
-.auth-tabs{display:flex;background:#f2f4f7;border-radius:12px;padding:4px;margin-top:14px}
+.auth-tabs{display:flex;background:#eef1f5;border-radius:12px;padding:4px;margin-top:14px}
 .auth-tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;font-weight:800;color:#888}
 .auth-tabs button.active{background:#0a1a2e;color:#fff}.country-select{font-size:16px;font-weight:800}
 #authCode{text-align:center;font-size:26px;font-weight:900;letter-spacing:8px;padding:16px}
 .gc-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid #e8eaee;border-radius:12px;cursor:pointer;min-height:62px}
-.gc-pick.active{border-color:#00b96f;background:#f0f9f3}.gc-pick img,.gc-rate-item img{width:32px;height:32px;border-radius:50%;object-fit:contain}
+.gc-pick.active{border-color:#00b96f;background:#e6f7ef}.gc-pick img,.gc-rate-item img{width:32px;height:32px;border-radius:50%;object-fit:contain}
 .gc-pick b{font-size:13px;display:block}.gc-pick small{color:#0a7a42;font-weight:700}
-.gc-rate-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0f0f0}
+.gc-rate-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #eef1f5}
 .gc-rate-item b{color:#0a7a42}.gc-rate-item img{vertical-align:middle;margin-right:10px}
-.upload-box{border:1.5px dashed #c9d4de;border-radius:12px;padding:16px;text-align:center;color:#666;font-size:13px;cursor:pointer;background:#f7f9fb}
+.upload-box{border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;color:#666;font-size:13px;cursor:pointer;background:#f8fafc}
 .upload-box img{max-width:100%;border-radius:8px;margin-top:8px}
 .how{display:flex;gap:10px;text-align:center}.how div{flex:1}
-.how .num{width:32px;height:32px;border-radius:50%;background:#0a1a2e;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.how .num{width:32px;height:32px;border-radius:50%;background:#00b96f;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
 .how small{color:#888;display:block;margin-top:3px}
 .account-avatar{width:84px;height:84px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden;cursor:pointer}
 .account-avatar img{width:100%;height:100%;object-fit:cover}
-.order-card{border:1px solid #eef0f2;border-radius:14px;padding:14px;margin-top:12px;cursor:pointer;background:#fff}
+.order-card{border:1px solid #e8eaee;border-radius:14px;padding:14px;margin-top:12px;cursor:pointer;background:#fff}
 .order-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .order-id{font-weight:900;font-size:14px}.order-date{color:#999;font-size:12px;margin-top:2px}
 .pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;white-space:nowrap}
-.pill-green{background:#e6f9ef;color:#0a7a42}.pill-amber{background:#fff4d6;color:#8a6d00}
-.pill-red{background:#fdecea;color:#b71c1c}.pill-grey{background:#f2f4f7;color:#666}
-.order-amt{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #f5f5f5}
+.pill-green{background:#d4edda;color:#155724}.pill-amber{background:#fff3cd;color:#856404}
+.pill-red{background:#fdecea;color:#c0392b}.pill-grey{background:#eef1f5;color:#666}
+.order-amt{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #eef1f5}
 .order-amt small{color:#999;display:block;font-size:11px}.order-amt b{font-size:15px}
 .timeline{margin-top:18px}.tl-step{display:flex;gap:12px;position:relative;padding-bottom:22px;min-height:48px}
 .tl-step:last-child{padding-bottom:0}.tl-step:before{content:'';position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#e8eaee}
 .tl-step:last-child:before{display:none}.tl-step.done:before{background:#00b96f}
-.tl-dot{width:28px;height:28px;border-radius:50%;background:#f2f4f7;color:#aaa;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1}
-.tl-step.done .tl-dot{background:#00b96f;color:#fff}.tl-step.current .tl-dot{background:#0a1a2e;color:#fff;box-shadow:0 0 0 5px #e8eef5}
+.tl-dot{width:28px;height:28px;border-radius:50%;background:#eef1f5;color:#aaa;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1}
+.tl-step.done .tl-dot{background:#00b96f;color:#fff}.tl-step.current .tl-dot{background:#0a1a2e;color:#fff;box-shadow:0 0 0 5px #e6f7ef}
 .tl-step b{font-size:14px;display:block}.tl-step small{color:#999;font-size:12px}.tl-step.pending b,.tl-step.pending small{color:#bbb}
-.detail-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #f5f5f5;font-size:14px}
+.detail-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #eef1f5;font-size:14px}
 .detail-row span{color:#888}.detail-row b{text-align:right;word-break:break-word}
 .track-hero{background:#0a1a2e;color:#fff;border-radius:16px;padding:18px;margin-top:14px}
 .track-hero small{color:#9aa8bc}.track-hero .big{font-size:28px;font-weight:900;margin:4px 0}
 .copy-btn{border:0;background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;border-radius:20px;font-weight:700;font-size:12px}
 .delete-link{border:0;background:none;color:#999;font-weight:700;font-size:13px;padding:6px 0}
 .support-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.support-tile{background:#f7f9fb;border:1px solid #eef0f2;border-radius:16px;padding:16px;text-decoration:none;color:#111;display:block}
-.support-tile .icon{width:42px;height:42px;border-radius:50%;background:#e6f9ef;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.support-tile{background:#f8fafc;border:1px solid #e8eaee;border-radius:16px;padding:16px;text-decoration:none;color:#111;display:block}
+.support-tile .icon{width:42px;height:42px;border-radius:50%;background:#e6f7ef;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
 .support-tile b{display:block;font-size:15px}.support-tile small{color:#888;font-size:12px}
-.legal-item{display:flex;justify-content:space-between;width:100%;padding:15px 2px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;font-size:15px;font-weight:600;text-align:left}
+.legal-item{display:flex;justify-content:space-between;width:100%;padding:15px 2px;border:0;border-bottom:1px solid #eef1f5;background:#fff;font-size:15px;font-weight:600;text-align:left}
 .legal-text{font-size:14px;line-height:1.7;color:#444}.legal-text h4{color:#111;margin:16px 0 6px}.legal-text p{margin-bottom:10px}
-.back-btn{border:0;background:#f2f4f7;padding:8px 14px;border-radius:20px;font-weight:800;margin-bottom:14px;display:block}
+.back-btn{border:0;background:#eef1f5;padding:8px 14px;border-radius:20px;font-weight:800;margin-bottom:14px;display:block}
 </style></head>
 <body>
-<div class="top"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" class="logo-img" alt="CvaPay">
+<div class="top"><img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" class="logo-img" alt="CvaPay">
 <div class="top-right"><button class="avatar-btn" id="avatarBtn" onclick="openMenu()">C</button><button class="menu-btn" onclick="openMenu()">☰</button></div></div>
 
 <div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeMenu()"><div class="drawer">
@@ -133,7 +133,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW</div></div></div>
 
 <div class="receipt-overlay" id="aboutOverlay" onclick="if(event.target===this)closeAbout()"><div class="receipt">
-<div style="text-align:center"><img src="https://i.postimg.cc/HL887tbJ/38ced83c-15f2-d067-ee70-e86669745099.jpg" style="height:52px;border-radius:8px">
+<div style="text-align:center"><img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" style="height:52px;border-radius:8px">
 <div style="font-size:20px;font-weight:900;margin-top:8px">About CvaPay</div>
 <div class="muted">Send money to Nigeria from 20+ countries<br>and sell gift cards securely.</div>
 <div style="margin-top:12px"><span class="live">● 24/7 Support</span></div></div>
@@ -201,7 +201,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div><div class="num">3</div><b>Receiver gets NGN</b><small>Direct to bank</small></div></div></div>
 <div class="card" id="paySection" style="display:none">
 <div style="display:flex;justify-content:space-between"><b id="payOrderId"></b><b id="payOrderSummary" style="color:#0a7a42"></b></div>
-<div class="status-pill" style="background:#f0f9f3">Pay <b id="payAmountLabel2"></b> securely in the payment window.</div>
+<div class="status-pill">Pay <b id="payAmountLabel2"></b> securely in the payment window.</div>
 <div class="pay-num"><div><small>Amount to Pay</small><br><b id="payAmountBig"></b></div><div style="text-align:right"><small>Receiver Gets</small><br><b id="payReceiveBig" style="color:#0a7a42"></b></div></div>
 <div class="ref-box"><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div>
 <button class="cta" id="payBtn" onclick="payWithCard()">Pay Now</button><div class="muted" id="payMsg">Do not close while paying.</div></div>
@@ -238,7 +238,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="muted" style="text-align:left;margin-bottom:14px">Enter your order ID to see live status.</div>
 <div class="row"><input id="trackIdInput" placeholder="e.g. CVA-7K4P9X" style="text-transform:uppercase"><button class="verify-btn" onclick="trackById()">Track</button></div>
 <div id="trackIdResult"></div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Recent Orders</b><button onclick="loadMyOrders()" style="border:0;background:#f2f4f7;padding:7px 12px;border-radius:20px;font-weight:700">Refresh</button></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Recent Orders</b><button onclick="loadMyOrders()" style="border:0;background:#eef1f5;padding:7px 12px;border-radius:20px;font-weight:700">Refresh</button></div>
 <div id="myOrdersList"></div><div class="muted" style="text-align:left" id="trackHint">Login to see history on any phone.</div></div>
 <div class="card" id="trackDetailCard" style="display:none"><div id="trackResult"></div></div>
 <div class="card"><b style="font-size:16px">Need Help?</b><div class="muted" style="text-align:left">Our support team is available 24/7.</div>
@@ -257,6 +257,8 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <label>Verification Code</label>
 <input id="authCode" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
 <button class="btn-light" id="resendCodeBtn" onclick="resendCode()">Resend Code</button></div>
+<div id="authNewPasswordWrap" style="display:none"><label>New Password</label><input id="authNewPassword" type="password" autocomplete="new-password"></div>
+<button class="btn-light" id="forgotBtn" onclick="startForgot()">Forgot Password?</button>
 <div class="err-box" id="authError"></div>
 <button class="cta" id="authSubmit" onclick="submitAuth()">Login</button>
 <div class="muted">By continuing, you agree to our Terms and Privacy Policy.</div>
@@ -277,8 +279,8 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f7f9fb
 <div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()"><div class="receipt">
 <div style="text-align:center"><b style="color:#0a7a42;font-size:20px">Transaction Receipt</b><div class="muted" id="receiptDate"></div></div>
 <img id="receiptImagePreview" class="receipt-img">
-<div class="receipt-btns"><button style="background:#0a1a2e;color:#fff" onclick="shareReceiptImage()">Share Image</button>
-<button style="background:#00b96f;color:#fff" onclick="downloadReceiptImage()">Download</button></div>
+<div class="receipt-btns"><button style="background:#00b96f;color:#fff" onclick="shareReceiptImage()">Share Image</button>
+<button style="background:#0a1a2e;color:#fff" onclick="downloadReceiptImage()">Download</button></div>
 <button class="btn-light" onclick="closeReceipt()">Close</button></div></div>
 
 <div class="footer">© 2026 CvaPay<br>Send money to Nigerian bank accounts from 20+ countries. Sell gift cards for NGN.<br>
@@ -291,7 +293,7 @@ const CUR_CONFIG={XAF:{min:100,quick:[100,10000,50000,100000],methods:"Pay by Ca
 let CUR=localStorage.getItem('cvapay_currency')||'XAF';if(!CUR_CONFIG[CUR])CUR='XAF';
 let RATE=0,currentOrder=null,verified=false,allBanks=[],selectedBankCode='',selectedBankName='';
 let gcCards=[],gcVerified=false,gcSelectedBankCode='',gcSelectedBankName='',gcImageData='';
-let authMode='login',authAwaitingCode=false,pendingAuth=null,currentUser=null,currentReceipt=null,currentReceiptImageUrl=null,deferredInstall=null;
+let authMode='login',authAwaitingCode=false,pendingAuth=null,currentUser=null,currentReceipt=null,currentReceiptImageUrl=null,deferredInstall=null,authForgotStep=0;
 try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null')}catch(e){}
 function $(id){return document.getElementById(id)}
 function titleCase(s){return String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
@@ -333,18 +335,33 @@ function openAuth(){$('authOverlay').classList.add('open');$('authForm').style.d
 if(currentUser){$('authAvatar').innerHTML=avatarHtml();$('authNameText').textContent=currentUser.name;$('authSubText').textContent=currentUser.phoneEmail;$('removePhotoBtn').style.display=currentUser.profileImage?'block':'none'}
 else setAuthMode(authMode)}
 function closeAuth(){$('authOverlay').classList.remove('open')}
-function setAuthMode(m){authMode=m;authAwaitingCode=false;pendingAuth=null;
+function setAuthMode(m){authMode=m;authAwaitingCode=false;pendingAuth=null;authForgotStep=0;
 $('authTabLogin').classList.toggle('active',m==='login');$('authTabSignup').classList.toggle('active',m==='signup');
 $('authNameWrap').style.display=m==='signup'?'block':'none';
-$('authPhoneWrap').style.display='block';$('authPasswordWrap').style.display='block';$('authCodeWrap').style.display='none';
+$('authPhoneWrap').style.display='block';$('authPasswordWrap').style.display='block';
+$('authCodeWrap').style.display='none';$('authNewPasswordWrap').style.display='none';
+$('forgotBtn').style.display=m==='login'?'block':'none';
 $('authPasswordLabel').textContent=m==='signup'?'Create Password':'Password';
 $('authPassword').autocomplete=m==='signup'?'new-password':'current-password';
 $('authCode').value='';$('authSubmit').textContent=m==='signup'?'Create Account':'Login';$('authError').style.display='none'}
+async function startForgot(){
+const phoneEmail=$('authPhoneEmail').value.trim().toLowerCase(),err=$('authError');err.style.display='none';
+if(!phoneEmail.includes('@')){err.textContent='Enter your account email above first, then tap Forgot Password';err.style.display='block';return}
+const btn=$('forgotBtn');btn.disabled=true;btn.textContent='Sending code...';
+try{const d=await(await fetch('/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail})})).json();
+if(!d.success)throw new Error(d.error);
+authForgotStep=1;pendingAuth={phoneEmail};
+$('authPhoneWrap').style.display='none';$('authPasswordWrap').style.display='none';$('forgotBtn').style.display='none';
+$('authCodeWrap').style.display='block';$('authNewPasswordWrap').style.display='block';
+$('authCodeSentTo').textContent='Sent to '+phoneEmail;$('resendCodeBtn').style.display='none';
+$('authSubmit').textContent='Reset Password';$('authCode').focus();
+}catch(e){err.textContent=e.message;err.style.display='block'}
+btn.disabled=false;btn.textContent='Forgot Password?'}
 function showCodeStep(phoneEmail){authAwaitingCode=true;
-$('authNameWrap').style.display='none';$('authPhoneWrap').style.display='none';$('authPasswordWrap').style.display='none';
-$('authCodeWrap').style.display='block';$('authCodeSentTo').textContent='Sent to '+phoneEmail;
+$('authNameWrap').style.display='none';$('authPhoneWrap').style.display='none';$('authPasswordWrap').style.display='none';$('forgotBtn').style.display='none';
+$('authCodeWrap').style.display='block';$('resendCodeBtn').style.display='block';$('authCodeSentTo').textContent='Sent to '+phoneEmail;
 $('authCode').value='';$('authSubmit').textContent='Verify Code & Create Account';$('authCode').focus()}
-async function resendCode(){if(!pendingAuth)return;const btn=$('resendCodeBtn');btn.disabled=true;btn.textContent='Sending...';
+async function resendCode(){if(!pendingAuth||authForgotStep)return;const btn=$('resendCodeBtn');btn.disabled=true;btn.textContent='Sending...';
 try{const d=await(await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingAuth)})).json();
 if(!d.success)throw new Error(d.error);alert('A new verification code has been sent to your email.')}
 catch(e){$('authError').textContent=e.message;$('authError').style.display='block'}
@@ -352,6 +369,14 @@ btn.disabled=false;btn.textContent='Resend Code'}
 async function submitAuth(){
 const err=$('authError');err.style.display='none';const btn=$('authSubmit');
 try{
+if(authForgotStep===1){
+const code=$('authCode').value.trim(),password=$('authNewPassword').value;
+if(!/^\d{6}$/.test(code))throw new Error('Enter the 6-digit code sent to your email');
+if(password.length<6)throw new Error('New password must be at least 6 characters');
+btn.disabled=true;btn.textContent='Resetting...';
+const d=await(await fetch('/auth/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail:pendingAuth.phoneEmail,code,password})})).json();
+if(!d.success)throw new Error(d.error);
+alert('Password changed successfully. Please login.');setAuthMode('login');return}
 if(authMode==='signup'&&authAwaitingCode){
 const code=$('authCode').value.trim();
 if(!/^\d{6}$/.test(code))throw new Error('Enter the 6-digit code sent to your email');
@@ -379,7 +404,7 @@ if(!d.success)throw new Error(d.error);
 currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));localStorage.setItem('cvapay_token',d.token);
 applyUser();closeAuth();alert('Welcome back '+d.user.name);loadMyOrders();
 }catch(e){err.textContent=e.message;err.style.display='block'}
-finally{btn.disabled=false;btn.textContent=authAwaitingCode?'Verify Code & Create Account':(authMode==='signup'?'Create Account':'Login')}}
+finally{btn.disabled=false;btn.textContent=authForgotStep===1?'Reset Password':authAwaitingCode?'Verify Code & Create Account':(authMode==='signup'?'Create Account':'Login')}}
 function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth()}
 function handleProfileImage(input){const file=input.files[0];if(!file)return;const img=new Image();
 img.onload=async function(){const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
@@ -567,40 +592,46 @@ ${o.status==='payout_sent'?`<button class="cta" onclick="viewReceiptFor('${o.id}
 ${o.status==='payout_sent'?`<button class="btn-light" onclick="deleteOrder('${o.id}')">Remove From History</button>`:`<button class="btn-danger" onclick="deleteOrder('${o.id}')">Delete This Order</button>`}`;
 }catch(e){$('trackResult').textContent=e.message}}
 function showNotify(o,status){const b=$('notifyBanner');let msg='';
-if(status==='payout_sent')msg='Money Delivered';else if(status==='admin_approved')msg='Order Approved';
-else if(status==='paid_card')msg='Payment Received';else if(status==='payment_not_received')msg='Declined';else return;
+if(status==='payout_sent')msg='✅ Money Delivered';else if(status==='admin_approved')msg='✅ Order Approved';
+else if(status==='paid_card')msg='✅ Payment Received';else if(status==='payment_not_received')msg='❌ Order Declined';else return;
 b.className='notify-banner'+(status==='payment_not_received'?' warn':'');
-b.innerHTML=msg+'<small>'+o.id+' - '+Number(o.amountNGN).toLocaleString()+' NGN. Tap to view.</small>';
+b.innerHTML=msg+'<small>'+o.id+' • '+Number(o.amountNGN).toLocaleString()+' NGN to '+titleCase(o.receiverName||'')+' — tap to view</small>';
 b.style.display='block';b.onclick=()=>{b.style.display='none';openTrack(o.id)};
-try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>b.style.display='none',15000)}
-async function checkForUpdates(){for(const o of getMyOrders()){try{const f=await fetchOrderFresh(o.id);
-const old=lastNotified[o.id]||o.lastStatus;updateMyOrderStatus(o.id,f.status,f.paidAt);
-if(f.status!==old){lastNotified[o.id]=f.status;localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotified));showNotify(f,f.status)}}catch(e){}}}
-setInterval(checkForUpdates,5000);
-async function viewReceiptFor(id){openReceipt(await fetchOrderFresh(id))}
-function drawReceipt(o){const c=document.createElement('canvas');c.width=1080;c.height=1400;const x=c.getContext('2d');
-x.fillStyle='#fff';x.fillRect(0,0,1080,1400);x.fillStyle='#0a1a2e';x.fillRect(0,0,1080,220);
-x.fillStyle='#fff';x.font='900 64px Arial';x.fillText('CvaPay',64,110);
-x.font='26px Arial';x.fillStyle='#9aa8bc';x.fillText('PAY • TRANSFER • GROW',64,165);
-x.fillStyle='#0a7a42';x.font='900 34px Arial';x.fillText('● SUCCESSFUL',64,300);
-x.fillStyle='#888';x.font='28px Arial';x.fillText('AMOUNT RECEIVED',64,370);
-x.fillStyle='#0a1a2e';x.font='900 76px Arial';x.fillText(Number(o.amountNGN).toLocaleString()+' NGN',64,460);
-const rows=[['Reference',o.receiptId||'-'],['Order ID',o.id],['Sender',titleCase(o.senderName||'-')],['Beneficiary',titleCase(o.receiverName||'-')],['Bank',titleCase(o.receiverBankName||'-')],['Account',o.receiverAccount||'-'],['Amount Sent',Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||'')],['Rate',fmtRate(Number(o.rate||0))],['Method',o.payMethod||'Card'],['Status','PAID']];
-let y=560;rows.forEach(([k,v],i)=>{if(i%2===0){x.fillStyle='#f7f8fa';x.fillRect(64,y-34,952,60)}
-x.fillStyle='#7a8695';x.font='26px Arial';x.fillText(k.toUpperCase(),84,y+6);
-x.fillStyle='#0a1a2e';x.font='700 28px Arial';x.textAlign='right';x.fillText(String(v).slice(0,34),996,y+6);x.textAlign='left';y+=62});
-x.fillStyle='#999';x.font='24px Arial';x.textAlign='center';x.fillText('CvaPay • 24/7 Support in the app',540,1320);return c}
-function openReceipt(o){currentReceipt=o;$('receiptDate').textContent=new Date(o.paidAt||o.createdAt).toLocaleString();
-currentReceiptImageUrl=drawReceipt(o).toDataURL('image/png');
-$('receiptImagePreview').src=currentReceiptImageUrl;$('receiptOverlay').classList.add('open')}
+if(navigator.vibrate)navigator.vibrate(200)}
+async function checkForUpdates(){await syncServerOrders();
+for(const o of getMyOrders()){try{const f=await fetchOrderFresh(o.id);
+if(lastNotified[o.id]&&lastNotified[o.id]!==f.status)showNotify(f,f.status);
+lastNotified[o.id]=f.status;updateMyOrderStatus(o.id,f.status,f.paidAt)}catch(e){}}
+localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotified))}
+setInterval(checkForUpdates,30000);
+async function viewReceiptFor(id){try{const o=await fetchOrderFresh(id);currentReceipt=o;
+const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
+x.fillStyle='#ffffff';x.fillRect(0,0,800,1000);
+x.fillStyle='#0a1a2e';x.fillRect(0,0,800,180);
+x.fillStyle='#ffffff';x.font='bold 54px Arial';x.fillText('CvaPay',50,85);
+x.fillStyle='#9aa8bc';x.font='24px Arial';x.fillText('PAY • TRANSFER • GROW',50,130);
+x.fillStyle='#0a7a42';x.font='bold 40px Arial';x.fillText('Money Delivered ✓',50,260);
+x.fillStyle='#111111';x.font='bold 64px Arial';x.fillText(Number(o.amountNGN).toLocaleString()+' NGN',50,350);
+const sent=o.type==='giftcard'?('$'+Number(o.amountSend).toLocaleString()+' '+(o.cardBrand||'')):(Number(o.amountSend||o.amountXAF).toLocaleString()+' '+(o.currency||''));
+const rows=[['Order ID',o.id],['You Sent',sent],['Receiver',titleCase(o.receiverName||'-')],['Bank',titleCase(o.receiverBankName||'-')],['Account',o.receiverAccount||'-'],['Rate',fmtRate(Number(o.rate||0))],['Date',shortDate(o.paidAt||o.createdAt)],['Reference',o.receiptId||'-'],['Status','Delivered']];
+let y=440;x.font='28px Arial';
+rows.forEach(r=>{x.fillStyle='#888888';x.fillText(r[0],50,y);x.fillStyle='#111111';x.font='bold 28px Arial';
+const t=String(r[1]);x.fillText(t,750-x.measureText(t).width,y);x.font='28px Arial';
+x.strokeStyle='#eef1f5';x.beginPath();x.moveTo(50,y+18);x.lineTo(750,y+18);x.stroke();y+=58});
+x.fillStyle='#999999';x.font='24px Arial';x.fillText('Thank you for using CvaPay • cvapay.online',50,960);
+currentReceiptImageUrl=c.toDataURL('image/png');
+$('receiptImagePreview').src=currentReceiptImageUrl;
+$('receiptDate').textContent=shortDate(o.paidAt||o.createdAt);
+$('receiptOverlay').classList.add('open');
+}catch(e){alert(e.message)}}
 function closeReceipt(){$('receiptOverlay').classList.remove('open')}
 function downloadReceiptImage(){if(!currentReceiptImageUrl)return;const a=document.createElement('a');
-a.href=currentReceiptImageUrl;a.download='CvaPay-Receipt-'+(currentReceipt?currentReceipt.id:'')+'.png';a.click()}
+a.href=currentReceiptImageUrl;a.download='CvaPay-'+(currentReceipt?currentReceipt.id:'receipt')+'.png';a.click()}
 async function shareReceiptImage(){if(!currentReceiptImageUrl)return;
 try{const blob=await(await fetch(currentReceiptImageUrl)).blob();
-const file=new File([blob],'CvaPay-Receipt.png',{type:'image/png'});
+const file=new File([blob],'CvaPay-receipt.png',{type:'image/png'});
 if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'CvaPay Receipt'});
 else downloadReceiptImage()}catch(e){downloadReceiptImage()}}
-applyUser();changeCurrency(CUR);loadBanks();renderBeneficiaries();refreshMe();checkForUpdates();
+applyUser();changeCurrency(CUR);loadBanks();renderBeneficiaries();loadGiftCards();refreshMe();checkForUpdates();
 </script>
 </body></html>
