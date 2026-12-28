@@ -146,7 +146,7 @@ app.post('/auth/profile-image',async(req,res)=>{
 const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
 const img=String(req.body.profileImage||'');
-if(img&&!img.startsWith('data:[STRIPPED]res.status(400).json({error:"Invalid image"});
+if(img&&img.indexOf(';base64,')<0)return res.status(400).json({error:"Invalid image"});
 if(img.length>700000)return res.status(400).json({error:"Image too large"});
 u.profileImage=img;await saveUser(u);
 res.json({success:true,user:publicUser(u)})});
