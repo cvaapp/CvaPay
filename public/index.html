@@ -65,13 +65,28 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .bank-wrap{position:relative}.bank-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e8eaee;border-radius:0 0 12px 12px;max-height:220px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.1)}
 .bank-item{padding:12px 14px;cursor:pointer;border-bottom:1px solid #eef1f5}
 .receipt-overlay{z-index:100;align-items:flex-end;justify-content:center}.receipt-overlay.open{display:flex}
-.receipt{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow-y:auto}
+.receipt{width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:94vh;overflow-y:auto}
+.sheet-handle{width:44px;height:5px;border-radius:4px;background:#dfe6ee;margin:0 auto 18px}
 .receipt-img{width:100%;border-radius:8px;border:1px solid #eee;margin-top:10px}
 .receipt-btns{display:flex;gap:10px;margin-top:16px}.receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
-.auth-tabs{display:flex;background:#eef1f5;border-radius:12px;padding:4px;margin-top:14px}
-.auth-tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;font-weight:800;color:#888}
+.auth-tabs{display:flex;background:#eef1f5;border-radius:24px;padding:4px;margin-top:18px}
+.auth-tabs button{flex:1;padding:12px;border:0;border-radius:20px;background:transparent;font-weight:800;color:#888}
 .auth-tabs button.active{background:#0a1a2e;color:#fff}.country-select{font-size:14px;font-weight:800;color:#0a1a2e;-webkit-text-fill-color:#0a1a2e}
 #authCode{text-align:center;font-size:26px;font-weight:900;letter-spacing:8px;padding:16px}
+.auth-logo{height:54px;border-radius:10px}
+.auth-title{font-size:24px;font-weight:900;color:#0a1a2e;margin-top:10px}
+.auth-input{border-radius:16px!important;padding:15px 16px!important;background:#f8fafc!important}
+.forgot-link{width:100%;border:0;background:none;color:#0a7a42;font-weight:800;padding:12px 0 2px;text-align:right}
+.profile-card{background:linear-gradient(135deg,#0a1a2e,#12365e);color:#fff;border-radius:24px;padding:22px;text-align:center;position:relative;overflow:hidden}
+.profile-card:after{content:'';position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;border:30px solid rgba(255,255,255,.08)}
+.profile-card .muted{color:#b9c6d8}
+.profile-menu{margin-top:16px;border:1px solid #eef1f5;border-radius:20px;overflow:hidden;background:#fff}
+.profile-row{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-bottom:1px solid #eef1f5;background:#fff;text-align:left;font-weight:800;color:#111}
+.profile-row:last-child{border-bottom:0}
+.profile-row small{display:block;color:#888;font-weight:400;margin-top:2px}
+.profile-row .chev{margin-left:auto;color:#bbb;font-size:20px}
+.profile-icon{width:42px;height:42px;border-radius:50%;background:#e6f7ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.profile-icon.navy{background:#eef1f5}.profile-icon.red{background:#fdecea}
 .gc-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .gc-pick{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px solid #e8eaee;border-radius:16px;cursor:pointer;min-height:64px;background:#fff}
 .gc-pick.active{border-color:#00b96f;background:#e6f7ef}.gc-pick img,.gc-rate-item img{width:34px;height:34px;border-radius:50%;object-fit:contain}
@@ -83,7 +98,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .how{display:flex;gap:10px;text-align:center}.how div{flex:1}
 .how .num{width:32px;height:32px;border-radius:50%;background:#00b96f;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
 .how small{color:#888;display:block;margin-top:3px}
-.account-avatar{width:84px;height:84px;border-radius:50%;background:#0a1a2e;color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden;cursor:pointer}
+.account-avatar{width:88px;height:88px;border-radius:50%;background:#00b96f;color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden;cursor:pointer;border:4px solid rgba(255,255,255,.25);position:relative;z-index:1}
 .account-avatar img{width:100%;height:100%;object-fit:cover}
 .order-card{border:1px solid #e8eaee;border-radius:18px;padding:16px;margin-top:12px;cursor:pointer;background:#fff}
 .order-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -188,7 +203,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout <span>›</span></button>
 <div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW</div></div></div>
 
-<div class="receipt-overlay" id="aboutOverlay" onclick="if(event.target===this)closeAbout()"><div class="receipt">
+<div class="receipt-overlay" id="aboutOverlay" onclick="if(event.target===this)closeAbout()"><div class="receipt"><div class="sheet-handle"></div>
 <div style="text-align:center"><img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" style="height:52px;border-radius:8px">
 <div style="font-size:20px;font-weight:900;margin-top:8px">About CvaPay</div>
 <div class="muted">Send money to Nigeria from 20+ countries<br>and sell gift cards securely.</div>
@@ -205,7 +220,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="btn-light" onclick="closeAbout()">Close</button>
 <div class="muted">CvaPay • Version 1.0<br>PAY • TRANSFER • GROW</div></div></div>
 
-<div class="receipt-overlay" id="legalOverlay" onclick="if(event.target===this)closeLegal()"><div class="receipt">
+<div class="receipt-overlay" id="legalOverlay" onclick="if(event.target===this)closeLegal()"><div class="receipt"><div class="sheet-handle"></div>
 <button class="back-btn" onclick="closeLegal()">‹ Back</button><b style="font-size:20px" id="legalTitle">Legal</b>
 <div class="muted" style="text-align:left">Last updated: December 2026</div>
 <div class="legal-text" id="legalBody"></div><button class="btn-light" onclick="closeLegal()">Close</button></div></div>
@@ -372,29 +387,24 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <div id="view-track" class="section">
 <div class="page-head"><button class="back-circle" onclick="showTab('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
 <div><h2>History</h2><small>Track your transfers</small></div></div>
-
 <div class="card">
 <div class="section-title">Track Order</div>
 <div class="section-sub">Enter your order ID to see live status</div>
 <div class="search-row"><input id="trackIdInput" placeholder="e.g. CVA-7K4P9X" style="text-transform:uppercase"><button onclick="trackById()">Track</button></div>
 <div id="trackIdResult"></div>
 </div>
-
 <div class="filter-row">
 <button id="filter-all" class="active" onclick="setOrderFilter('all')">All</button>
 <button id="filter-transfer" onclick="setOrderFilter('transfer')">Transfers</button>
 <button id="filter-giftcard" onclick="setOrderFilter('giftcard')">Gift Cards</button>
 </div>
-
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <div><div class="section-title">Recent Orders</div><div class="section-sub" id="trackHint">Login to see history on any phone.</div></div>
 <button class="refresh-btn" onclick="loadMyOrders()">Refresh</button></div>
 <div id="myOrdersList"></div>
 </div>
-
 <div class="card" id="trackDetailCard" style="display:none"><div id="trackResult"></div></div>
-
 <div class="card">
 <div class="section-title">Need Help?</div>
 <div class="section-sub">Our support team is available 24/7</div>
@@ -402,37 +412,51 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <a class="support-tile" href="https://wa.me/237689352097" target="_blank"><span class="icon">💬</span><b>WhatsApp</b><small>Chat with support</small></a>
 <a class="support-tile" href="mailto:support@cvapay.online"><span class="icon">✉️</span><b>Email</b><small>Send us a message</small></a></div></div></div>
 
-<div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()"><div class="receipt">
-<div id="authForm"><div style="text-align:center"><div style="font-size:22px;font-weight:900">Welcome to CvaPay</div><div class="muted">Login to save details and orders</div></div>
+<div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()"><div class="receipt"><div class="sheet-handle"></div>
+<div id="authForm">
+<div style="text-align:center">
+<img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" class="auth-logo" alt="CvaPay">
+<div class="auth-title">Welcome to CvaPay</div>
+<div class="muted">Login to save your details and orders<br>on any phone</div>
+</div>
 <div class="auth-tabs"><button id="authTabLogin" class="active" onclick="setAuthMode('login')">Login</button><button id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button></div>
-<div id="authNameWrap" style="display:none"><label>Full Name</label><input id="authName" autocomplete="name"></div>
-<div id="authPhoneWrap"><label>Phone or Email</label><input id="authPhoneEmail" autocomplete="email"></div>
-<div id="authPasswordWrap"><label id="authPasswordLabel">Password</label><input id="authPassword" type="password" autocomplete="current-password"></div>
+<div id="authNameWrap" style="display:none"><label>Full Name</label><input id="authName" class="auth-input" autocomplete="name" placeholder="Full name"></div>
+<div id="authPhoneWrap"><label>Phone or Email</label><input id="authPhoneEmail" class="auth-input" autocomplete="email" placeholder="Phone or email"></div>
+<div id="authPasswordWrap"><label id="authPasswordLabel">Password</label><input id="authPassword" class="auth-input" type="password" autocomplete="current-password" placeholder="Password"></div>
 <div id="authCodeWrap" style="display:none">
 <div class="ok-box" style="display:block;text-align:center;padding:16px">Verification code sent to your email<br><span style="font-weight:400" id="authCodeSentTo"></span><br><span style="font-weight:400">Check your inbox and spam folder. Code expires in 10 minutes.</span></div>
 <label>Verification Code</label>
-<input id="authCode" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
+<input id="authCode" class="auth-input" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
 <button class="btn-light" id="resendCodeBtn" onclick="resendCode()">Resend Code</button></div>
-<div id="authNewPasswordWrap" style="display:none"><label>New Password</label><input id="authNewPassword" type="password" autocomplete="new-password"></div>
-<button class="btn-light" id="forgotBtn" onclick="startForgot()">Forgot Password?</button>
+<div id="authNewPasswordWrap" style="display:none"><label>New Password</label><input id="authNewPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="New password"></div>
+<button class="forgot-link" id="forgotBtn" onclick="startForgot()">Forgot Password?</button>
 <div class="err-box" id="authError"></div>
-<button class="cta" id="authSubmit" onclick="submitAuth()">Login</button>
-<div class="muted">By continuing, you agree to our Terms and Privacy Policy.</div>
+<button class="cta" id="authSubmit" onclick="submitAuth()">Login →</button>
+<div class="muted">By continuing, you agree to our <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('terms')">Terms</button> and <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('privacy')">Privacy Policy</button>.</div>
 <button class="btn-light" onclick="closeAuth()">Close</button></div>
-<div id="authLogged" style="display:none;text-align:center">
+
+<div id="authLogged" style="display:none">
+<div class="profile-card">
 <div class="account-avatar" id="authAvatar" onclick="document.getElementById('profileImageInput').click()">C</div>
 <input type="file" id="profileImageInput" accept="image/*" style="display:none" onchange="handleProfileImage(this)">
-<div class="muted">Tap photo to change profile picture</div>
-<div style="font-size:20px;font-weight:900;margin-top:12px" id="authNameText"></div>
-<div class="muted" id="authSubText"></div>
-<button class="btn-light" onclick="document.getElementById('profileImageInput').click()">Change Profile Photo</button>
-<button class="btn-light" id="removePhotoBtn" onclick="removeProfileImage()" style="display:none">Remove Profile Photo</button>
-<button class="cta" onclick="closeAuth();showTab('track')">View My Orders</button>
-<button class="btn-light" onclick="logout()">Logout</button>
-<button class="btn-danger" onclick="deleteAccount()">Delete My Account</button>
-<button class="btn-light" onclick="closeAuth()">Close</button></div></div></div>
+<div style="font-size:22px;font-weight:900;margin-top:14px;position:relative;z-index:1" id="authNameText"></div>
+<div class="muted" id="authSubText" style="position:relative;z-index:1"></div>
+<div style="margin-top:12px;position:relative;z-index:1"><span class="live">● CvaPay Account</span></div>
+</div>
+<div class="profile-menu">
+<button class="profile-row" onclick="closeAuth();showTab('track')"><span class="profile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a7a42" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span>My Orders<small>View transfers and gift cards</small></span><span class="chev">›</span></button>
+<button class="profile-row" onclick="document.getElementById('profileImageInput').click()"><span class="profile-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span>Change Profile Photo<small>Tap to upload a new photo</small></span><span class="chev">›</span></button>
+<button class="profile-row" id="removePhotoBtn" onclick="removeProfileImage()" style="display:none"><span class="profile-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></span><span>Remove Profile Photo<small>Go back to letter avatar</small></span><span class="chev">›</span></button>
+<a class="profile-row" href="https://wa.me/237689352097" target="_blank" style="text-decoration:none"><span class="profile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a7a42" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span><span>24/7 Support<small>Chat with us on WhatsApp</small></span><span class="chev">›</span></a>
+<button class="profile-row" onclick="openLegal('terms')"><span class="profile-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Terms &amp; Privacy<small>Legal information</small></span><span class="chev">›</span></button>
+<button class="profile-row" onclick="logout()"><span class="profile-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span><span>Logout<small>Sign out of this device</small></span><span class="chev">›</span></button>
+<button class="profile-row" onclick="deleteAccount()"><span class="profile-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></span><span style="color:#c0392b">Delete My Account<small>Permanently delete account</small></span><span class="chev">›</span></button>
+</div>
+<button class="btn-light" onclick="closeAuth()">Close</button>
+<div class="muted">CvaPay • PAY • TRANSFER • GROW</div>
+</div></div></div>
 
-<div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()"><div class="receipt">
+<div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()"><div class="receipt"><div class="sheet-handle"></div>
 <div style="text-align:center"><b style="color:#0a7a42;font-size:20px">Transaction Receipt</b><div class="muted" id="receiptDate"></div></div>
 <img id="receiptImagePreview" class="receipt-img">
 <div class="receipt-btns"><button style="background:#00b96f;color:#fff" onclick="shareReceiptImage()">Share Image</button>
@@ -491,7 +515,7 @@ $('menuAuthText').textContent='Login / Sign Up';$('menuLogout').style.display='n
 async function refreshMe(){if(!currentUser)return;try{const d=await(await fetch('/auth/me',{headers:authHeaders()})).json();
 if(d.success){currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));applyUser()}}catch(e){}}
 function openAuth(){$('authOverlay').classList.add('open');$('authForm').style.display=currentUser?'none':'block';$('authLogged').style.display=currentUser?'block':'none';
-if(currentUser){$('authAvatar').innerHTML=avatarHtml();$('authNameText').textContent=currentUser.name;$('authSubText').textContent=currentUser.phoneEmail;$('removePhotoBtn').style.display=currentUser.profileImage?'block':'none'}
+if(currentUser){$('authAvatar').innerHTML=avatarHtml();$('authNameText').textContent=currentUser.name;$('authSubText').textContent=currentUser.phoneEmail;$('removePhotoBtn').style.display=currentUser.profileImage?'flex':'none'}
 else setAuthMode(authMode)}
 function closeAuth(){$('authOverlay').classList.remove('open')}
 function setAuthMode(m){authMode=m;authAwaitingCode=false;pendingAuth=null;authForgotStep=0;
@@ -502,7 +526,7 @@ $('authCodeWrap').style.display='none';$('authNewPasswordWrap').style.display='n
 $('forgotBtn').style.display=m==='login'?'block':'none';
 $('authPasswordLabel').textContent=m==='signup'?'Create Password':'Password';
 $('authPassword').autocomplete=m==='signup'?'new-password':'current-password';
-$('authCode').value='';$('authSubmit').textContent=m==='signup'?'Create Account':'Login';$('authError').style.display='none'}
+$('authCode').value='';$('authSubmit').textContent=m==='signup'?'Create Account →':'Login →';$('authError').style.display='none'}
 async function startForgot(){
 const phoneEmail=$('authPhoneEmail').value.trim().toLowerCase(),err=$('authError');err.style.display='none';
 if(!phoneEmail.includes('@')){err.textContent='Enter your account email above first, then tap Forgot Password';err.style.display='block';return}
@@ -513,13 +537,13 @@ authForgotStep=1;pendingAuth={phoneEmail};
 $('authPhoneWrap').style.display='none';$('authPasswordWrap').style.display='none';$('forgotBtn').style.display='none';
 $('authCodeWrap').style.display='block';$('authNewPasswordWrap').style.display='block';
 $('authCodeSentTo').textContent='Sent to '+phoneEmail;$('resendCodeBtn').style.display='none';
-$('authSubmit').textContent='Reset Password';$('authCode').focus();
+$('authSubmit').textContent='Reset Password →';$('authCode').focus();
 }catch(e){err.textContent=e.message;err.style.display='block'}
 btn.disabled=false;btn.textContent='Forgot Password?'}
 function showCodeStep(phoneEmail){authAwaitingCode=true;
 $('authNameWrap').style.display='none';$('authPhoneWrap').style.display='none';$('authPasswordWrap').style.display='none';$('forgotBtn').style.display='none';
 $('authCodeWrap').style.display='block';$('resendCodeBtn').style.display='block';$('authCodeSentTo').textContent='Sent to '+phoneEmail;
-$('authCode').value='';$('authSubmit').textContent='Verify Code & Create Account';$('authCode').focus()}
+$('authCode').value='';$('authSubmit').textContent='Verify Code & Create Account →';$('authCode').focus()}
 async function resendCode(){if(!pendingAuth||authForgotStep)return;const btn=$('resendCodeBtn');btn.disabled=true;btn.textContent='Sending...';
 try{const d=await(await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingAuth)})).json();
 if(!d.success)throw new Error(d.error);alert('A new verification code has been sent to your email.')}
@@ -563,7 +587,7 @@ if(!d.success)throw new Error(d.error);
 currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));localStorage.setItem('cvapay_token',d.token);
 applyUser();closeAuth();alert('Welcome back '+d.user.name);showTab('home');loadMyOrders();
 }catch(e){err.textContent=e.message;err.style.display='block'}
-finally{btn.disabled=false;btn.textContent=authForgotStep===1?'Reset Password':authAwaitingCode?'Verify Code & Create Account':(authMode==='signup'?'Create Account':'Login')}}
+finally{btn.disabled=false;btn.textContent=authForgotStep===1?'Reset Password →':authAwaitingCode?'Verify Code & Create Account →':(authMode==='signup'?'Create Account →':'Login →')}}
 function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth();showTab('home')}
 function handleProfileImage(input){const file=input.files[0];if(!file)return;const img=new Image();
 img.onload=async function(){const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
