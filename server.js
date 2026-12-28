@@ -2,7 +2,9 @@ const express=require('express');const cors=require('cors');const path=require('
 const axios=require('axios');const bcrypt=require('bcryptjs');const jwt=require('jsonwebtoken');
 const crypto=require('crypto');
 const {Pool}=require('pg');require('dotenv').config();
-const app=express();app.use(cors());app.use(express.json({limit:'8mb'}));
+const app=express();
+app.use(cors({origin:['https://cvapay.online','https://www.cvapay.online']}));
+app.use(express.json({limit:'8mb'}));
 const PORT=process.env.PORT||10000;
 const FLW_SECRET=process.env.FLUTTERWAVE_SECRET_KEY;
 const FLW_PUBLIC=process.env.FLUTTERWAVE_PUBLIC_KEY;
@@ -10,11 +12,21 @@ const MARGIN_NGN=Math.min(Math.max(parseFloat(process.env.MARGIN_NGN||"0.03"),0)
 const MARGIN_PCT=0.013;
 const ADMIN_PASSWORD=process.env.ADMIN_PASSWORD;
 const JWT_SECRET=process.env.JWT_SECRET||crypto.randomBytes(32).toString('hex');
-if(!process.env.JWT_SECRET)console.log('[WARN] JWT_SECRET not set in Render, logins will reset on restart');
+if(!process.env.JWT_SECRET)console.log('[WARN] JWT_SECRET not set in Render');
 const CALLMEBOT_APIKEY=process.env.CALLMEBOT_APIKEY||"";
 const ADMIN_WHATSAPP=process.env.ADMIN_WHATSAPP||"237689352097";
 const TELEGRAM_BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN||"";
 const TELEGRAM_CHAT_ID=process.env.TELEGRAM_CHAT_ID||"";
+const RESEND_API_KEY=process.env.RESEND_API_KEY||"";
+const EMAIL_FROM=process.env.EMAIL_FROM||"CvaPay <onboarding@resend.dev>";
+
+// Simple rate limit: max attempts per IP per 15 min
+const attempts={};
+function rateLimit(max){return(req,res,next)=>{
+const key=req.ip+req.path,now=Date.now();
+attempts[key]=(attempts[key]||[]).filter(t=>now-t<15*60*1000);
+if(attempts[key].length>=max)return res.status(429).json({error:"Too many attempts. Wait 15 minutes."});
+attempts[key].push(now);next()}}
 
 const CURRENCIES={
 XAF:{name:"Cameroon",flag:"🇨🇲",min:100,quick:[100,10000,50000,100000],options:"card,applepay"},
@@ -40,16 +52,18 @@ function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_S
 function authUser(req){try{const t=(req.headers.authorization||'').replace('Bearer ','');return t?jwt.verify(t,JWT_SECRET):null}catch(e){return null}}
 function safeOrder(o){const s={...o};delete s.cardCode;delete s.cardImage;return s}
 function publicUser(u){return{name:u.name,phoneEmail:u.phoneEmail,profileImage:u.profileImage||''}}
+function maskAccount(a){a=String(a||'');return a.length>4?'******'+a.slice(-4):a}
 
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}}):null;
 let orders=[],users=[],otps={};
 async function saveOrder(order){if(!pool||!order)return;try{await pool.query(`insert into app_orders(id,data,status,updated_at) values($1,$2,$3,now()) on conflict(id) do update set data=$2,status=$3,updated_at=now()`,[order.id,JSON.stringify(order),order.status])}catch(e){console.log('[DB SAVE ORDER]',e.message)}}
-async function saveUser(u){if(!pool||!u)return;try{await pool.query(`insert into app_users(phone_email,name,password,profile_image) values($1,$2,$3,$4) on conflict(phone_email) do update set name=$2,password=$3,profile_image=$4`,[u.phoneEmail,u.name,u.password,u.profileImage||''])}catch(e){console.log('[DB SAVE USER]',e.message)}}
+async function saveUser(u){if(!pool||!u)return;try{await pool.query(`insert into app_users(phone_email,name,password,profile_image,beneficiaries) values($1,$2,$3,$4,$5) on conflict(phone_email) do update set name=$2,password=$3,profile_image=$4,beneficiaries=$5`,[u.phoneEmail,u.name,u.password,u.profileImage||'',JSON.stringify(u.beneficiaries||[])])}catch(e){console.log('[DB SAVE USER]',e.message)}}
 async function loadData(){if(!pool)return;try{
 await pool.query(`alter table app_users add column if not exists profile_image text default ''`);
+await pool.query(`alter table app_users add column if not exists beneficiaries jsonb default '[]'`);
 const o=await pool.query(`select data from app_orders order by created_at asc`);orders=o.rows.map(r=>r.data);
-const u=await pool.query(`select phone_email,name,password,profile_image from app_users`);
-users=u.rows.map(r=>({phoneEmail:r.phone_email,name:r.name,password:r.password,profileImage:r.profile_image||'',beneficiaries:[]}));
+const u=await pool.query(`select phone_email,name,password,profile_image,beneficiaries from app_users`);
+users=u.rows.map(r=>({phoneEmail:r.phone_email,name:r.name,password:r.password,profileImage:r.profile_image||'',beneficiaries:r.beneficiaries||[]}));
 console.log(`[DB] orders=${orders.length} users=${users.length}`);
 }catch(e){console.log('[DB LOAD]',e.message)}}
 setInterval(()=>orders.forEach(saveOrder),30000);
@@ -77,38 +91,55 @@ async function sendWhatsApp(msg){
 try{if(TELEGRAM_BOT_TOKEN&&TELEGRAM_CHAT_ID)await axios.post(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,{chat_id:TELEGRAM_CHAT_ID,text:msg},{timeout:8000})}catch(e){}
 if(!CALLMEBOT_APIKEY)return;
 try{await axios.get(`https://api.callmebot.com/whatsapp.php?phone=${ADMIN_WHATSAPP}&text=${encodeURIComponent(msg)}&apikey=${CALLMEBOT_APIKEY}`,{timeout:10000})}catch(e){}}
+async function sendOtpEmail(email,code){
+await axios.post('https://api.resend.com/emails',
+{from:EMAIL_FROM,to:[email],subject:'Your CvaPay code: '+code,
+html:`<div style="font-family:sans-serif"><h2>CvaPay</h2><p>Your verification code is:</p><h1>${code}</h1><p>Expires in 10 minutes. If you did not sign up, ignore this.</p></div>`},
+{headers:{Authorization:`Bearer ${RESEND_API_KEY}`},timeout:10000})}
 
-app.get('/health',(req,res)=>res.json({ok:true,db:!!pool,orders:orders.length,users:users.length,rates}));
+app.get('/health',(req,res)=>res.json({ok:true}));
 app.get('/currencies',(req,res)=>res.json(Object.entries(CURRENCIES).map(([code,c])=>({code,...c,rate:rates[code]||null,marketRate:marketRates[code]||null}))));
 app.get('/giftcards',(req,res)=>res.json(Object.entries(GIFTCARDS).map(([name,rate])=>({name,rate}))));
 app.get('/rate',(req,res)=>{const from=String(req.query.from||"XAF").toUpperCase();
 if(!CURRENCIES[from])return res.status(400).json({error:"Currency not enabled"});
 res.json({from,to:"NGN",rate:rates[from],marketRate:marketRates[from],updatedAt:liveRateUpdatedAt,live:true,source:liveRateSource,cbnUsdNgn,usdXaf,min:CURRENCIES[from].min,quick:CURRENCIES[from].quick})});
-app.get('/rate/refresh',requireAdmin,async(req,res)=>{await fetchLiveRate();res.json({refreshed:true,rates,marketRates,updatedAt:liveRateUpdatedAt})});
+app.get('/rate/refresh',rateLimit(30),requireAdmin,async(req,res)=>{await fetchLiveRate();res.json({refreshed:true,rates,marketRates,updatedAt:liveRateUpdatedAt})});
 app.get('/sitemap.xml',(req,res)=>{res.type('application/xml');res.send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://cvapay.online/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>`)});
 app.get('/robots.txt',(req,res)=>{res.type('text/plain');res.send(`User-agent: *\nAllow: /\n\nSitemap: https://cvapay.online/sitemap.xml`)});
 
-app.post('/auth/signup',(req,res)=>{
+app.post('/auth/signup',rateLimit(10),async(req,res)=>{
 const name=(req.body.name||"").trim(),phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),password=req.body.password||"";
 if(!name||!phoneEmail||!password)return res.status(400).json({error:"Fill all fields"});
+if(password.length<6)return res.status(400).json({error:"Password must be at least 6 characters"});
 if(users.find(u=>u.phoneEmail===phoneEmail))return res.status(400).json({error:"Account already exists. Please Sign In."});
-const code=String(Math.floor(100000+Math.random()*900000));
-otps[phoneEmail]={code,name,password,time:Date.now()};
+const code=String(crypto.randomInt(100000,1000000));
+otps[phoneEmail]={code,name,password,time:Date.now(),tries:0};
+const isEmail=phoneEmail.includes('@');
+if(isEmail&&RESEND_API_KEY){
+try{await sendOtpEmail(phoneEmail,code);
+return res.json({success:true,phoneEmail,message:"Code sent to your email"});
+}catch(e){console.log('[OTP EMAIL]',e.response?.data||e.message);
+return res.status(500).json({error:"Could not send email code. Try again."})}}
+// Phone signup or email not configured yet: keep old flow so frontend does not break
 res.json({success:true,phoneEmail,message:"Code sent",autoFillCode:code})});
-app.post('/auth/verify',async(req,res)=>{
+app.post('/auth/verify',rateLimit(20),async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),code=String(req.body.code||"").trim(),o=otps[phoneEmail];
-if(!o||o.code!==code)return res.status(400).json({error:"Wrong code"});
+if(!o)return res.status(400).json({error:"No code requested. Sign up again."});
 if(Date.now()-o.time>10*60*1000){delete otps[phoneEmail];return res.status(400).json({error:"Code expired, sign up again"})}
+if(o.code!==code){o.tries++;if(o.tries>=5)delete otps[phoneEmail];
+return res.status(400).json({error:"Wrong code"})}
+if(users.find(u=>u.phoneEmail===phoneEmail))return res.status(400).json({error:"Account already exists. Please Sign In."});
 const user={name:o.name,phoneEmail,password:await bcrypt.hash(o.password,10),profileImage:'',beneficiaries:[]};
 users.push(user);await saveUser(user);delete otps[phoneEmail];
 sendWhatsApp(`New CvaPay User: ${o.name} (${phoneEmail})`);
 res.json({success:true,token:signUser(user),user:publicUser(user)})});
-app.post('/auth/login',async(req,res)=>{
+app.post('/auth/login',rateLimit(20),async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),password=req.body.password||"";
 const u=users.find(x=>x.phoneEmail===phoneEmail);
 if(!u)return res.status(400).json({error:"Wrong phone/email or password"});
 const ok=u.password.startsWith('$2')?await bcrypt.compare(password,u.password):u.password===password;
 if(!ok)return res.status(400).json({error:"Wrong phone/email or password"});
+if(!u.password.startsWith('$2')){u.password=await bcrypt.hash(password,10);await saveUser(u)}
 res.json({success:true,token:signUser(u),user:publicUser(u)})});
 app.get('/auth/me',(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
@@ -117,7 +148,7 @@ app.post('/auth/profile-image',async(req,res)=>{
 const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
 const img=String(req.body.profileImage||'');
-if(img&&!img.startsWith('data:image/'))return res.status(400).json({error:"Invalid image"});
+if(img&&!img.startsWith('data:[STRIPPED] res.status(400).json({error:"Invalid image"});
 if(img.length>700000)return res.status(400).json({error:"Image too large"});
 u.profileImage=img;await saveUser(u);
 res.json({success:true,user:publicUser(u)})});
@@ -132,7 +163,7 @@ sendWhatsApp(`Account deleted: ${a.phoneEmail}`);
 res.json({success:true,message:"Account deleted"})});
 
 app.get('/banks-ng',async(req,res)=>{try{const r=await axios.get('https://api.flutterwave.com/v3/banks/NG',{headers:{Authorization:`Bearer ${FLW_SECRET}`}});res.json(r.data.data)}catch(e){res.status(500).json({error:"Could not load banks"})}});
-app.post('/resolve-account',async(req,res)=>{
+app.post('/resolve-account',rateLimit(60),async(req,res)=>{
 const account_number=String(req.body.account_number||"").trim(),bank_code=String(req.body.account_bank||req.body.bank_code||"").trim();
 if(account_number.length!==10)return res.status(400).json({error:"Enter 10-digit account number"});
 if(!bank_code)return res.status(400).json({error:"Pick a bank first"});
@@ -140,7 +171,7 @@ try{const r=await axios.post('https://api.flutterwave.com/v3/accounts/resolve',{
 res.json({success:true,account_name:r.data?.data?.account_name||"Unknown",account_number,account_bank:bank_code});
 }catch(e){res.status(400).json({success:false,error:"Account not found. Check number and bank."})}});
 
-app.post('/create-order',async(req,res)=>{
+app.post('/create-order',rateLimit(30),async(req,res)=>{
 const{senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode,receiverBankName,verifiedName}=req.body;
 const currency=String(req.body.currency||"XAF").toUpperCase(),amountSend=Number(req.body.amountSend||req.body.amountXAF),owner=authUser(req);
 if(!CURRENCIES[currency])return res.status(400).json({error:"Currency not enabled"});
@@ -149,12 +180,13 @@ if(!amountSend||!receiverAccount||!receiverBankCode)return res.status(400).json(
 if(!receiverName||!receiverName.trim())return res.status(400).json({error:"Please verify account first"});
 if(amountSend<CURRENCIES[currency].min)return res.status(400).json({error:`Minimum is ${CURRENCIES[currency].min} ${currency}`});
 const rate=rates[currency],amountNGN=Math.floor(amountSend*rate),finalReceiverName=(verifiedName||receiverName).trim();
+if(amountNGN>5000000)return res.status(400).json({error:"Amount too large. Contact support on WhatsApp."});
 const order={id:makeId("CVA"),type:"transfer",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Card",flwTxRef:"",flwId:""};
 orders.push(order);await saveOrder(order);
 sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountSend} ${currency}\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${rate}\nWaiting for payment.`);
-res.json({success:true,order})});
+res.json({success:true,order:safeOrder(order)})});
 
-app.post('/giftcard/create',async(req,res)=>{
+app.post('/giftcard/create',rateLimit(20),async(req,res)=>{
 const{senderName,senderPhone,senderEmail,receiverName,receiverAccount,receiverBankCode,receiverBankName,verifiedName,cardBrand,cardCode,cardImage}=req.body;
 const amountSend=Number(req.body.amountUSD),owner=authUser(req);
 if(!GIFTCARDS[cardBrand])return res.status(400).json({error:"Card not accepted"});
@@ -190,8 +222,8 @@ sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}\n${amount} ${currency}\nPay ${
 res.json({success:true,status:order.status,order:safeOrder(order)});
 }catch(e){res.status(500).json({error:"Verification failed",details:e.response?.data?.message||e.message})}});
 
-function myOrdersFor(u){const key=u.phoneEmail.toLowerCase(),digits=key.replace(/\D/g,'');
-return orders.filter(o=>o.owner===key||(o.senderEmail||'').toLowerCase()===key||(digits.length>=9&&String(o.senderPhone||'').replace(/\D/g,'').endsWith(digits.slice(-9))))}
+// Only orders created while logged in belong to the account. No phone matching.
+function myOrdersFor(u){return orders.filter(o=>o.owner===u.phoneEmail.toLowerCase())}
 app.get('/my-orders',(req,res)=>{const u=authUser(req);if(!u)return res.status(401).json({error:"Login first"});
 res.json(myOrdersFor(u).slice().reverse().map(safeOrder))});
 app.delete('/my-orders/:id',async(req,res)=>{
@@ -206,21 +238,22 @@ res.json({success:true,message:"Order deleted"})});
 
 app.get('/beneficiaries',(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);res.json(u?.beneficiaries||[])});
-app.post('/beneficiaries',(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
+app.post('/beneficiaries',async(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"User not found"});
 u.beneficiaries=u.beneficiaries||[];
 const b={id:Date.now(),name:req.body.name,account:req.body.account,bankCode:req.body.bankCode,bankName:req.body.bankName};
 if(!b.name||!b.account||!b.bankCode)return res.status(400).json({error:"Missing fields"});
 if(!u.beneficiaries.find(x=>x.account===b.account&&x.bankCode===b.bankCode))u.beneficiaries.push(b);
+await saveUser(u);
 res.json({success:true,beneficiaries:u.beneficiaries})});
 
+function publicOrder(o){return{id:o.id,type:o.type||"transfer",cardBrand:o.cardBrand||"",receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:maskAccount(o.receiverAccount),receiverBankName:o.receiverBankName,senderName:o.senderName,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod}}
 app.get('/payment-status/:orderId',(req,res)=>{const o=orders.find(x=>x.id===req.params.orderId);
-if(!o)return res.status(404).json({error:"Not found"});res.json({status:o.status,order:safeOrder(o)})});
+if(!o)return res.status(404).json({error:"Not found"});res.json({status:o.status,order:publicOrder(o)})});
 app.get('/track/:id',(req,res)=>{const o=orders.find(x=>x.id.toLowerCase()===String(req.params.id).toLowerCase());
-if(!o)return res.status(404).json({error:"Order not found"});res.json({success:true,order:safeOrder(o)})});
+if(!o)return res.status(404).json({error:"Order not found"});res.json({success:true,order:publicOrder(o)})});
 app.get('/order/:id',(req,res)=>{const o=orders.find(x=>x.id.toLowerCase()===String(req.params.id).toLowerCase());
-if(!o)return res.status(404).json({error:"Order not found"});
-res.json({id:o.id,type:o.type||"transfer",cardBrand:o.cardBrand||"",receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:o.receiverAccount,receiverBankName:o.receiverBankName,senderName:o.senderName,senderPhone:o.senderPhone,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod})});
+if(!o)return res.status(404).json({error:"Order not found"});res.json(publicOrder(o))});
 
 app.post('/webhook/flutterwave',async(req,res)=>{try{const data=req.body?.data;
 if(data?.status==="successful"&&data?.tx_ref&&data?.id){
@@ -245,8 +278,8 @@ sendWhatsApp(`PAYOUT SENT Order ${order.id}\n${order.amountNGN} NGN to ${order.r
 res.json({success:true,order:safeOrder(order)});
 }catch(e){order.status=prevStatus;await saveOrder(order);
 res.status(500).json({error:"Payout failed",details:e.response?.data||e.message})}}
-app.post('/admin-confirm',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
-app.post('/admin/mark-paid',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
+app.post('/admin-confirm',rateLimit(60),requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
+app.post('/admin/mark-paid',rateLimit(60),requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
 app.post('/admin-manual-verify',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
 o.verifiedManually=true;o.verifiedName=req.body.verifiedName||"Verified manually";if(req.body.verifiedName)o.receiverName=req.body.verifiedName;
 await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
@@ -259,8 +292,8 @@ o.status="payment_not_received";o.declineReason=req.body.reason||"Payment not re
 saveOrder(o);res.json({success:true,order:safeOrder(o)})}
 app.post('/admin/decline',requireAdmin,declineOrder);
 app.post('/admin-decline',requireAdmin,declineOrder);
-app.get('/admin/orders',requireAdmin,(req,res)=>res.json([...orders].reverse()));
-app.get('/orders',requireAdmin,(req,res)=>res.json([...orders].reverse()));
+app.get('/admin/orders',rateLimit(300),requireAdmin,(req,res)=>res.json([...orders].reverse()));
+app.get('/orders',rateLimit(300),requireAdmin,(req,res)=>res.json([...orders].reverse()));
 app.post('/admin/rate',requireAdmin,(req,res)=>{const newRate=parseFloat(req.body.rate);
 if(!newRate||newRate<2.05||newRate>2.65)return res.status(400).json({error:"Invalid rate"});
 rates.XAF=newRate;liveRate=newRate;liveRateUpdatedAt=new Date().toISOString();liveRateSource="manual-admin";
