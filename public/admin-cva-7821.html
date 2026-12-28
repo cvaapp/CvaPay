@@ -18,10 +18,11 @@ body{background:#0a1a2e;color:#111;max-width:640px;margin:0 auto;padding:18px 14
 .green{background:#00b96f;color:#fff}.dark{background:#0a1a2e;color:#fff}
 input{width:100%;padding:13px;border:1.5px solid #e8eaee;border-radius:12px;font-size:15px;margin:10px 0}
 .filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
-.filters button{white-space:nowrap;padding:9px 13px;border:0;border-radius:20px;background:#f2f4f7;font-weight:800}
+.filters button{white-space:nowrap;flex-shrink:0;padding:9px 13px;border:0;border-radius:20px;background:#f2f4f7;font-weight:800}
 .filters button.active{background:#0a1a2e;color:#fff}
 .order{border:1px solid #edf0f3;border-radius:14px;padding:14px;margin-top:10px;line-height:1.55;font-size:14px;word-break:break-word}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.top b{font-size:13px;word-break:break-all}
 .badge{font-size:11px;font-weight:900;padding:5px 9px;border-radius:20px;white-space:nowrap}
 .b-pending{background:#fff3e0;color:#e65100}.b-paid{background:#e6f7ee;color:#0a7a42}
 .b-failed{background:#fdecea;color:#b71c1c}.b-gift{background:#f3e8fd;color:#7b1fa2}
@@ -62,18 +63,36 @@ input{width:100%;padding:13px;border:1.5px solid #e8eaee;border-radius:12px;font
 <button data-f="all" onclick="setFilter('all',this)">All</button>
 </div>
 <input id="search" placeholder="Search ID, name, phone, account..." oninput="render()">
+<button class="btn green" style="margin-bottom:8px" onclick="enableAlerts(this)">🔔 Enable Sound Alerts</button>
 <button class="btn dark" onclick="loadOrders()">↻ Refresh</button>
 <div id="orders">Loading...</div>
 </div></div>
 
 <script>
-let FILTER='pending',ORDERS=[];
+let FILTER='pending',ORDERS=[],KNOWN_PENDING=null,AUDIO=null;
 const ACTIONABLE=['giftcard_pending','paid_card','admin_approved','waiting_payment','waiting_card_payment'];
 const FAILED=['payment_not_received','declined','failed','cancelled'];
 function pwd(){return sessionStorage.getItem('cvapay_admin_pwd')||''}
 function headers(){return{'Content-Type':'application/json','x-admin-password':pwd()}}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function money(n){return Number(n||0).toLocaleString()}
+function enableAlerts(btn){
+  AUDIO=new (window.AudioContext||window.webkitAudioContext)();
+  if('Notification' in window)Notification.requestPermission();
+  beep();btn.textContent='🔔 Alerts ON';btn.disabled=true;
+}
+function beep(){
+  if(!AUDIO)return;
+  [0,250,500].forEach(t=>{const o=AUDIO.createOscillator(),g=AUDIO.createGain();
+  o.connect(g);g.connect(AUDIO.destination);o.frequency.value=880;
+  g.gain.value=.25;o.start(AUDIO.currentTime+t/1000);o.stop(AUDIO.currentTime+t/1000+.2);});
+}
+function alertNew(n){
+  beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
+  document.title='🔴 ('+n+') New Order - CvaPay Admin';
+  if('Notification' in window&&Notification.permission==='granted')
+    new Notification('CvaPay: new pending order',{body:n+' order(s) need action'});
+}
 function show(){const l=!!pwd();loginCard.style.display=l?'none':'block';main.style.display=l?'block':'none';if(l){loadRate();loadOrders()}}
 async function login(){sessionStorage.setItem('cvapay_admin_pwd',document.getElementById('pwd').value);
 const r=await fetch('/admin/orders',{headers:headers()});
@@ -84,9 +103,17 @@ async function updateRate(){const v=prompt('Enter new XAF rate, e.g. 2.25');if(!
 const d=await(await fetch('/admin/rate',{method:'POST',headers:headers(),body:JSON.stringify({rate:Number(v)})})).json();
 if(!d.success&&!d.rate)return alert(d.error||'Failed');alert('Rate updated');loadRate()}
 function setFilter(f,btn){FILTER=f;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
-async function loadOrders(){orders.innerHTML='Loading...';try{
+async function loadOrders(){try{
 const r=await fetch('/admin/orders',{headers:headers()});if(!r.ok)throw new Error('Unauthorized');
-ORDERS=await r.json();updated.textContent='Updated '+new Date().toLocaleTimeString();renderStats();render();
+ORDERS=await r.json();
+const pendingIds=ORDERS.filter(o=>ACTIONABLE.includes(o.status)).map(o=>o.id);
+if(KNOWN_PENDING!==null){
+  const fresh=pendingIds.filter(id=>!KNOWN_PENDING.includes(id));
+  if(fresh.length)alertNew(fresh.length);
+}
+KNOWN_PENDING=pendingIds;
+if(!pendingIds.length)document.title='CvaPay Admin';
+updated.textContent='Updated '+new Date().toLocaleTimeString();renderStats();render();
 }catch(e){orders.innerHTML='❌ '+e.message}}
 function isToday(o){return new Date(o.createdAt).toDateString()===new Date().toDateString()}
 function renderStats(){
@@ -94,7 +121,12 @@ sPending.textContent=ORDERS.filter(o=>ACTIONABLE.includes(o.status)).length;
 const paid=ORDERS.filter(o=>o.status==='payout_sent'&&isToday(o));
 sPaid.textContent=paid.length;
 sFailed.textContent=ORDERS.filter(o=>FAILED.includes(o.status)&&isToday(o)).length;
-sVolume.textContent='₦'+money(paid.reduce((a,o)=>a+Number(o.amountNGN||0),0));}
+sVolume.textContent='₦'+money(paid.reduce((a,o)=>a+Number(o.amountNGN||0),0));
+document.querySelector('[data-f="pending"]').textContent='Pending ('+ORDERS.filter(o=>ACTIONABLE.includes(o.status)).length+')';
+document.querySelector('[data-f="paid"]').textContent='Paid ('+ORDERS.filter(o=>o.status==='payout_sent').length+')';
+document.querySelector('[data-f="failed"]').textContent='Failed ('+ORDERS.filter(o=>FAILED.includes(o.status)).length+')';
+document.querySelector('[data-f="giftcard"]').textContent='🎁 Gift Cards ('+ORDERS.filter(o=>o.type==='giftcard').length+')';
+document.querySelector('[data-f="all"]').textContent='All ('+ORDERS.length+')';}
 function badge(o){let c='b-pending';if(o.status==='payout_sent')c='b-paid';
 if(FAILED.includes(o.status))c='b-failed';if(o.type==='giftcard'&&o.status==='giftcard_pending')c='b-gift';
 return `<span class="badge ${c}">${esc(o.status.replaceAll('_',' ').toUpperCase())}</span>`}
