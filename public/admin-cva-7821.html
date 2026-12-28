@@ -6,181 +6,140 @@
 <title>CvaPay Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#0a1a2e;color:#111;max-width:560px;margin:0 auto;padding:18px 16px 40px}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.head h1{color:#fff;font-size:26px}
-.logout{background:#e53935;color:#fff;border:0;padding:10px 18px;border-radius:12px;font-weight:800}
-.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
-.card h2{font-size:18px;margin-bottom:12px}
-.rate{font-size:24px;font-weight:900;margin:8px 0 14px}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
-.green{background:#00b96f;color:#fff}
-.dark{background:#0a1a2e;color:#fff}
-.red{background:#e53935;color:#fff}
-.order{padding:16px 0;border-bottom:1px solid #eee;line-height:1.55;font-size:14px;word-break:break-word}
-.order:last-child{border:0}
-.order b.id{font-size:15px}
-.status{font-weight:800}
-.st-gift{color:#7b1fa2}.st-paid{color:#0a7a42}.st-wait{color:#ef6c00}.st-bad{color:#b71c1c}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.actions button{flex:1;min-width:100px;padding:12px 8px;border:0;border-radius:10px;font-weight:800;color:#fff;cursor:pointer}
-.gc-box{background:#f7f0ff;border:1px solid #e1bee7;border-radius:12px;padding:12px;margin-top:10px}
-.gc-code{background:#0a1a2e;color:#fff;border-radius:10px;padding:12px;margin-top:8px;font-family:monospace;font-size:15px;word-break:break-all}
-.gc-box img{width:100%;border-radius:10px;margin-top:10px;border:1px solid #ddd}
-.copy-btn{margin-top:8px;padding:9px 14px;border:0;border-radius:20px;background:#7b1fa2;color:#fff;font-weight:800}
+body{background:#0a1a2e;color:#111;max-width:640px;margin:0 auto;padding:18px 14px 40px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.head h1{color:#fff;font-size:26px}.head small{color:#9fb3c8;display:block;font-size:12px;margin-top:2px}
+.logout{background:#e53935;color:#fff;border:0;padding:10px 16px;border-radius:12px;font-weight:800}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:14px;padding:14px}.stat b{font-size:22px;display:block}.stat span{color:#778;font-size:12px;font-weight:700}
+.rate{font-size:22px;font-weight:900;margin:6px 0 10px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;cursor:pointer}
+.green{background:#00b96f;color:#fff}.dark{background:#0a1a2e;color:#fff}
 input{width:100%;padding:13px;border:1.5px solid #e8eaee;border-radius:12px;font-size:15px;margin:10px 0}
-.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.filters button{padding:8px 13px;border:0;border-radius:20px;background:#f2f4f7;font-weight:800}
+.filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.filters button{white-space:nowrap;padding:9px 13px;border:0;border-radius:20px;background:#f2f4f7;font-weight:800}
 .filters button.active{background:#0a1a2e;color:#fff}
+.order{border:1px solid #edf0f3;border-radius:14px;padding:14px;margin-top:10px;line-height:1.55;font-size:14px;word-break:break-word}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.badge{font-size:11px;font-weight:900;padding:5px 9px;border-radius:20px;white-space:nowrap}
+.b-pending{background:#fff3e0;color:#e65100}.b-paid{background:#e6f7ee;color:#0a7a42}
+.b-failed{background:#fdecea;color:#b71c1c}.b-gift{background:#f3e8fd;color:#7b1fa2}
+.amount{font-size:17px;font-weight:900;margin:8px 0}
 .muted{color:#888;font-size:12px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions button{flex:1;min-width:105px;padding:12px 8px;border:0;border-radius:10px;font-weight:800;color:#fff;cursor:pointer}
+.copy{margin-top:8px;padding:8px 12px;border:0;border-radius:20px;background:#eef2f7;font-weight:800}
+.gc-box{background:#f7f0ff;border:1px solid #e1bee7;border-radius:12px;padding:12px;margin-top:10px}
+.gc-code{background:#0a1a2e;color:#fff;border-radius:10px;padding:12px;margin-top:8px;font-family:monospace;word-break:break-all}
+.gc-box img{width:100%;border-radius:10px;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="head"><h1>Orders</h1><button class="logout" onclick="logout()">Logout</button></div>
+<div class="head"><div><h1>CvaPay Admin</h1><small id="updated">Orders dashboard</small></div><button class="logout" onclick="logout()">Logout</button></div>
 
 <div class="card" id="loginCard" style="display:none">
-  <h2>Admin Login</h2>
-  <input id="pwd" type="password" placeholder="Admin password">
-  <button class="btn green" onclick="login()">Login</button>
-</div>
+<h2>Admin Login</h2><input id="pwd" type="password" placeholder="Admin password">
+<button class="btn green" onclick="login()">Login</button></div>
 
 <div id="main" style="display:none">
-  <div class="card">
-    <div>Rate: 1 XAF =</div>
-    <div class="rate" id="rateText">...</div>
-    <button class="btn green" onclick="updateRate()">Update Rate</button>
-    <div class="muted" style="margin-top:8px">Auto rate updates every minute. Manual update only if needed.</div>
-  </div>
-
-  <div class="card">
-    <h2>All Orders</h2>
-    <div class="filters">
-      <button data-f="all" class="active" onclick="setFilter('all',this)">All</button>
-      <button data-f="giftcard" onclick="setFilter('giftcard',this)">🎁 Gift Cards</button>
-      <button data-f="transfer" onclick="setFilter('transfer',this)">Transfers</button>
-      <button data-f="pending" onclick="setFilter('pending',this)">Pending</button>
-    </div>
-    <button class="btn dark" onclick="loadOrders()">↻ Refresh</button>
-    <div id="orders" style="margin-top:8px">Loading...</div>
-  </div>
+<div class="stats">
+<div class="stat"><b id="sPending">0</b><span>PENDING ACTION</span></div>
+<div class="stat"><b id="sPaid">0</b><span>PAID TODAY</span></div>
+<div class="stat"><b id="sFailed">0</b><span>FAILED TODAY</span></div>
+<div class="stat"><b id="sVolume">₦0</b><span>VOLUME PAID TODAY</span></div>
 </div>
 
+<div class="card"><div>Rate: 1 XAF =</div><div class="rate" id="rateText">...</div>
+<button class="btn green" onclick="updateRate()">Update Rate</button></div>
+
+<div class="card">
+<div class="filters">
+<button data-f="pending" class="active" onclick="setFilter('pending',this)">Pending</button>
+<button data-f="paid" onclick="setFilter('paid',this)">Paid</button>
+<button data-f="failed" onclick="setFilter('failed',this)">Failed</button>
+<button data-f="giftcard" onclick="setFilter('giftcard',this)">🎁 Gift Cards</button>
+<button data-f="all" onclick="setFilter('all',this)">All</button>
+</div>
+<input id="search" placeholder="Search ID, name, phone, account..." oninput="render()">
+<button class="btn dark" onclick="loadOrders()">↻ Refresh</button>
+<div id="orders">Loading...</div>
+</div></div>
+
 <script>
-let FILTER='all', ORDERS=[];
-function pwd(){return sessionStorage.getItem('cvapay_admin_pwd')||'';}
-function headers(){return {'Content-Type':'application/json','x-admin-password':pwd()};}
-function show(){
-  const logged=!!pwd();
-  document.getElementById('loginCard').style.display=logged?'none':'block';
-  document.getElementById('main').style.display=logged?'block':'none';
-  if(logged){loadRate();loadOrders();}
-}
-async function login(){
-  const p=document.getElementById('pwd').value;
-  sessionStorage.setItem('cvapay_admin_pwd',p);
-  const r=await fetch('/admin/orders',{headers:headers()});
-  if(!r.ok){sessionStorage.removeItem('cvapay_admin_pwd');alert('Wrong password');show();return;}
-  show();
-}
-function logout(){sessionStorage.removeItem('cvapay_admin_pwd');show();}
-async function loadRate(){
-  try{const r=await fetch('/rate?from=XAF');const d=await r.json();document.getElementById('rateText').textContent=d.rate;}catch(e){}
-}
-async function updateRate(){
-  const v=prompt('Enter new XAF rate, e.g. 2.25');
-  if(!v)return;
-  const r=await fetch('/admin/rate',{method:'POST',headers:headers(),body:JSON.stringify({rate:Number(v)})});
-  const d=await r.json();
-  if(!d.success&&!d.rate)return alert(d.error||'Failed');
-  alert('Rate updated');loadRate();
-}
-function setFilter(f,btn){
-  FILTER=f;
-  document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-async function loadOrders(){
-  const box=document.getElementById('orders');box.innerHTML='Loading...';
-  try{
-    const r=await fetch('/admin/orders',{headers:headers()});
-    if(!r.ok)throw new Error('Unauthorized');
-    ORDERS=await r.json();
-    render();
-  }catch(e){box.innerHTML='❌ '+e.message;}
-}
-function statusClass(s){
-  if(s==='giftcard_pending')return 'st-gift';
-  if(s==='payout_sent'||s==='paid_card'||s==='admin_approved')return 'st-paid';
-  if(s==='payment_not_received')return 'st-bad';
-  return 'st-wait';
-}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+let FILTER='pending',ORDERS=[];
+const ACTIONABLE=['giftcard_pending','paid_card','admin_approved','waiting_payment','waiting_card_payment'];
+const FAILED=['payment_not_received','declined','failed','cancelled'];
+function pwd(){return sessionStorage.getItem('cvapay_admin_pwd')||''}
+function headers(){return{'Content-Type':'application/json','x-admin-password':pwd()}}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function money(n){return Number(n||0).toLocaleString()}
+function show(){const l=!!pwd();loginCard.style.display=l?'none':'block';main.style.display=l?'block':'none';if(l){loadRate();loadOrders()}}
+async function login(){sessionStorage.setItem('cvapay_admin_pwd',document.getElementById('pwd').value);
+const r=await fetch('/admin/orders',{headers:headers()});
+if(!r.ok){sessionStorage.removeItem('cvapay_admin_pwd');alert('Wrong password')}show()}
+function logout(){sessionStorage.removeItem('cvapay_admin_pwd');show()}
+async function loadRate(){try{const d=await(await fetch('/rate?from=XAF')).json();rateText.textContent=d.rate}catch(e){}}
+async function updateRate(){const v=prompt('Enter new XAF rate, e.g. 2.25');if(!v)return;
+const d=await(await fetch('/admin/rate',{method:'POST',headers:headers(),body:JSON.stringify({rate:Number(v)})})).json();
+if(!d.success&&!d.rate)return alert(d.error||'Failed');alert('Rate updated');loadRate()}
+function setFilter(f,btn){FILTER=f;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+async function loadOrders(){orders.innerHTML='Loading...';try{
+const r=await fetch('/admin/orders',{headers:headers()});if(!r.ok)throw new Error('Unauthorized');
+ORDERS=await r.json();updated.textContent='Updated '+new Date().toLocaleTimeString();renderStats();render();
+}catch(e){orders.innerHTML='❌ '+e.message}}
+function isToday(o){return new Date(o.createdAt).toDateString()===new Date().toDateString()}
+function renderStats(){
+sPending.textContent=ORDERS.filter(o=>ACTIONABLE.includes(o.status)).length;
+const paid=ORDERS.filter(o=>o.status==='payout_sent'&&isToday(o));
+sPaid.textContent=paid.length;
+sFailed.textContent=ORDERS.filter(o=>FAILED.includes(o.status)&&isToday(o)).length;
+sVolume.textContent='₦'+money(paid.reduce((a,o)=>a+Number(o.amountNGN||0),0));}
+function badge(o){let c='b-pending';if(o.status==='payout_sent')c='b-paid';
+if(FAILED.includes(o.status))c='b-failed';if(o.type==='giftcard'&&o.status==='giftcard_pending')c='b-gift';
+return `<span class="badge ${c}">${esc(o.status.replaceAll('_',' ').toUpperCase())}</span>`}
 function render(){
-  let list=ORDERS;
-  if(FILTER==='giftcard')list=list.filter(o=>o.type==='giftcard');
-  if(FILTER==='transfer')list=list.filter(o=>o.type!=='giftcard');
-  if(FILTER==='pending')list=list.filter(o=>['giftcard_pending','paid_card','admin_approved','waiting_payment','waiting_card_payment'].includes(o.status));
-  const box=document.getElementById('orders');
-  if(!list.length){box.innerHTML='<div style="padding:16px 0;color:#888">No orders here.</div>';return;}
-  box.innerHTML=list.map(o=>{
-    const amt=o.amountSend||o.amountXAF;
-    const isGc=o.type==='giftcard';
-    const title=isGc?`🎁 $${Number(amt).toLocaleString()} ${esc(o.cardBrand)} → ${Number(o.amountNGN).toLocaleString()} NGN`:`${Number(amt).toLocaleString()} ${esc(o.currency||'XAF')} → ${Number(o.amountNGN).toLocaleString()} NGN`;
-    const gc=isGc?`<div class="gc-box"><b>🎁 ${esc(o.cardBrand)} $${Number(amt).toLocaleString()}</b> @ ₦${Number(o.rate).toLocaleString()}/$1<div class="gc-code">${esc(o.cardCode||'No code')}</div><button class="copy-btn" onclick="copyCode('${o.id}')">Copy Code</button>${o.cardImage?`<img src="${o.cardImage}">`:''}</div>`:'';
-    let actions='';
-    if(o.status==='giftcard_pending'){
-      actions=`<button style="background:#00b96f" onclick="approveAndPay('${o.id}')">✅ Approve & Pay</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
-    }else if(o.status==='paid_card'||o.status==='admin_approved'){
-      actions=`<button style="background:#0a1a2e" onclick="markPaid('${o.id}')">Mark Paid / Payout</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
-    }else if(o.status!=='payout_sent'){
-      actions=`<button style="background:#00b96f" onclick="approveOnly('${o.id}')">Approve</button><button style="background:#0a1a2e" onclick="markPaid('${o.id}')">Mark Paid</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
-    }
-    return `<div class="order">
-      <b class="id">${esc(o.id)}</b> • <span class="status ${statusClass(o.status)}">${esc(o.status)}</span><br>
-      ${esc(o.senderName)} (${esc(o.senderPhone)}) • ${title}<br>
-      To: ${esc(o.receiverName)} • ${esc(o.receiverBankName||o.receiverBankCode)} • ${esc(o.receiverAccount)}<br>
-      <span class="muted">${new Date(o.createdAt).toLocaleString()}${o.declineReason?' • Reason: '+esc(o.declineReason):''}</span>
-      ${gc}
-      ${actions?`<div class="actions">${actions}</div>`:''}
-    </div>`;
-  }).join('');
-}
-function copyCode(id){
-  const o=ORDERS.find(x=>x.id===id);
-  if(o&&o.cardCode){navigator.clipboard.writeText(o.cardCode);alert('Code copied');}
-}
-async function post(path,body){
-  const r=await fetch(path,{method:'POST',headers:headers(),body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok||d.error)throw new Error(d.error||JSON.stringify(d.details||d));
-  return d;
-}
-async function approveOnly(id){
-  if(!confirm('Approve '+id+'?'))return;
-  try{await post('/admin/approve',{orderId:id});alert('Approved');loadOrders();}catch(e){alert(e.message);}
-}
-async function approveAndPay(id){
-  const o=ORDERS.find(x=>x.id===id);
-  if(!confirm(`Card verified good?\n\nPay ${Number(o.amountNGN).toLocaleString()} NGN to ${o.receiverName} (${o.receiverAccount}) now?`))return;
-  try{
-    await post('/admin/approve',{orderId:id});
-    await post('/admin-confirm',{orderId:id});
-    alert('✅ Paid out');loadOrders();
-  }catch(e){alert('Payout failed: '+e.message);loadOrders();}
-}
-async function markPaid(id){
-  const o=ORDERS.find(x=>x.id===id);
-  if(!confirm(`Send ${Number(o.amountNGN).toLocaleString()} NGN to ${o.receiverName} now?`))return;
-  try{await post('/admin-confirm',{orderId:id});alert('✅ Paid out');loadOrders();}catch(e){alert(e.message);}
-}
-async function decline(id){
-  const reason=prompt('Decline reason, user will see this:', 'Card already used / invalid');
-  if(reason===null)return;
-  try{await post('/admin/decline',{orderId:id,reason});alert('Declined');loadOrders();}catch(e){alert(e.message);}
-}
-show();
-setInterval(()=>{if(pwd())loadOrders();},30000);
+let list=[...ORDERS].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+if(FILTER==='pending')list=list.filter(o=>ACTIONABLE.includes(o.status));
+if(FILTER==='paid')list=list.filter(o=>o.status==='payout_sent');
+if(FILTER==='failed')list=list.filter(o=>FAILED.includes(o.status));
+if(FILTER==='giftcard')list=list.filter(o=>o.type==='giftcard');
+const q=document.getElementById('search').value.toLowerCase().trim();
+if(q)list=list.filter(o=>JSON.stringify(o).toLowerCase().includes(q));
+if(!list.length){orders.innerHTML='<p style="padding:18px 0;color:#888">No orders here. ✅</p>';return}
+orders.innerHTML=list.map(o=>{
+const amt=o.amountSend||o.amountXAF,isGc=o.type==='giftcard';
+const title=isGc?`🎁 $${money(amt)} ${esc(o.cardBrand)} → ₦${money(o.amountNGN)}`
+:`${money(amt)} ${esc(o.currency||'XAF')} → ₦${money(o.amountNGN)}`;
+const gc=isGc?`<div class="gc-box"><b>${esc(o.cardBrand)} $${money(amt)}</b> @ ₦${money(o.rate)}/$1
+<div class="gc-code">${esc(o.cardCode||'No code')}</div>
+<button class="copy" onclick="copyText('${o.id}','cardCode')">Copy Code</button>
+${o.cardImage?`<img src="${o.cardImage}">`:''}</div>`:'';
+let actions='';
+if(o.status==='giftcard_pending')actions=`<button style="background:#00b96f" onclick="approveAndPay('${o.id}')">✅ Approve & Pay</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
+else if(['paid_card','admin_approved'].includes(o.status))actions=`<button style="background:#0a1a2e" onclick="markPaid('${o.id}')">Mark Paid / Payout</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
+else if(['waiting_payment','waiting_card_payment'].includes(o.status))actions=`<button style="background:#00b96f" onclick="approveOnly('${o.id}')">Approve</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
+return `<div class="order"><div class="top"><b>${esc(o.id)}</b>${badge(o)}</div>
+<div class="amount">${title}</div>
+Sender: ${esc(o.senderName)} (${esc(o.senderPhone)})<br>
+To: <b>${esc(o.receiverName)}</b> • ${esc(o.receiverBankName||o.receiverBankCode)} • ${esc(o.receiverAccount)}
+<br><button class="copy" onclick="copyText('${o.id}','receiverAccount')">Copy Account</button>
+<div class="muted" style="margin-top:8px">${new Date(o.createdAt).toLocaleString()}${o.declineReason?' • '+esc(o.declineReason):''}</div>
+${gc}${actions?`<div class="actions">${actions}</div>`:''}</div>`}).join('')}
+function copyText(id,field){const o=ORDERS.find(x=>x.id===id);if(o&&o[field]){navigator.clipboard.writeText(o[field]);alert('Copied')}}
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:headers(),body:JSON.stringify(body)});
+const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||JSON.stringify(d.details||d));return d}
+async function approveOnly(id){if(!confirm('Approve '+id+'?'))return;
+try{await post('/admin/approve',{orderId:id});loadOrders()}catch(e){alert(e.message)}}
+async function approveAndPay(id){const o=ORDERS.find(x=>x.id===id);
+if(!confirm(`Card verified good?\n\nPay ₦${money(o.amountNGN)} to ${o.receiverName} (${o.receiverAccount}) now?`))return;
+try{await post('/admin/approve',{orderId:id});await post('/admin-confirm',{orderId:id});alert('✅ Paid out')}catch(e){alert('Payout failed: '+e.message)}loadOrders()}
+async function markPaid(id){const o=ORDERS.find(x=>x.id===id);
+if(!confirm(`Send ₦${money(o.amountNGN)} to ${o.receiverName} now?`))return;
+try{await post('/admin-confirm',{orderId:id});alert('✅ Paid out')}catch(e){alert(e.message)}loadOrders()}
+async function decline(id){const reason=prompt('Decline reason, user will see this:','Card already used / invalid');
+if(reason===null)return;try{await post('/admin/decline',{orderId:id,reason});loadOrders()}catch(e){alert(e.message)}}
+show();setInterval(()=>{if(pwd())loadOrders()},30000);
 </script>
 </body>
 </html>
