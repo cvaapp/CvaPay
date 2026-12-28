@@ -93,8 +93,32 @@ try{await axios.get(`https://api.callmebot.com/whatsapp.php?phone=${ADMIN_WHATSA
 async function sendOtpEmail(email,code){
 await axios.post('https://api.resend.com/emails',
 {from:EMAIL_FROM,to:[email],subject:'Your CvaPay code: '+code,
-html:`<div style="font-family:sans-serif"><h2>CvaPay</h2><p>Your verification code is:</p><h1>${code}</h1><p>Expires in 10 minutes. If you did not sign up, ignore this.</p></div>`},
+html:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto"><div style="background:#0a1a2e;color:#fff;padding:24px;border-radius:14px 14px 0 0"><h1 style="margin:0">CvaPay</h1><p style="color:#9aa8bc;margin:6px 0 0">PAY • TRANSFER • GROW</p></div><div style="border:1px solid #e8eaee;border-top:0;padding:24px;border-radius:0 0 14px 14px"><h2>Verify your email</h2><p>Your verification code is:</p><h1 style="letter-spacing:8px;color:#0a7a42">${code}</h1><p>Expires in 10 minutes. If you did not sign up, ignore this email.</p><p style="color:#888;font-size:13px">Need help? WhatsApp +237 689352097 or support@cvapay.online</p></div></div>`},
 {headers:{Authorization:`Bearer ${RESEND_API_KEY}`},timeout:10000})}
+async function sendTxEmail(order,subject,heading,message){
+if(!RESEND_API_KEY||!order||!order.senderEmail||!order.senderEmail.includes('@'))return;
+const amt=Number(order.amountSend||order.amountXAF).toLocaleString();
+const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto">
+<div style="background:#0a1a2e;color:#fff;padding:24px;border-radius:14px 14px 0 0">
+<h1 style="margin:0">CvaPay</h1><p style="color:#9aa8bc;margin:6px 0 0">PAY • TRANSFER • GROW</p></div>
+<div style="border:1px solid #e8eaee;border-top:0;padding:24px;border-radius:0 0 14px 14px">
+<h2 style="color:#0a7a42;margin-top:0">${heading}</h2>
+<p>Hello ${order.senderName||'Customer'},</p><p>${message}</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px">
+<tr><td style="padding:10px;border-bottom:1px solid #eee;color:#888">Order ID</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right"><b>${order.id}</b></td></tr>
+<tr><td style="padding:10px;border-bottom:1px solid #eee;color:#888">You Send</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right"><b>${order.type==='giftcard'?'$':''}${amt} ${order.type==='giftcard'?order.cardBrand:order.currency}</b></td></tr>
+<tr><td style="padding:10px;border-bottom:1px solid #eee;color:#888">Receiver Gets</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right"><b style="color:#0a7a42">${Number(order.amountNGN).toLocaleString()} NGN</b></td></tr>
+<tr><td style="padding:10px;border-bottom:1px solid #eee;color:#888">Receiver</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right"><b>${order.receiverName}</b></td></tr>
+<tr><td style="padding:10px;color:#888">Bank</td><td style="padding:10px;text-align:right"><b>${order.receiverBankName||''} ${maskAccount(order.receiverAccount)}</b></td></tr>
+</table>
+<p style="text-align:center;margin:24px 0"><a href="https://cvapay.online" style="background:#00b96f;color:#fff;text-decoration:none;padding:14px 28px;border-radius:12px;font-weight:bold">Track on CvaPay</a></p>
+<p style="color:#888;font-size:13px">Need help? WhatsApp +237 689352097 or support@cvapay.online<br>Thank you for using CvaPay.</p>
+</div></div>`;
+try{await axios.post('https://api.resend.com/emails',
+{from:EMAIL_FROM,to:[order.senderEmail],subject,html},
+{headers:{Authorization:`Bearer ${RESEND_API_KEY}`},timeout:10000});
+console.log('[EMAIL SENT]',order.id,subject);
+}catch(e){console.log('[EMAIL ERROR]',order.id,e.response?.data||e.message)}}
 
 app.get('/health',(req,res)=>res.json({ok:true}));
 app.get('/currencies',(req,res)=>res.json(Object.entries(CURRENCIES).map(([code,c])=>({code,...c,rate:rates[code]||null,marketRate:marketRates[code]||null}))));
@@ -181,6 +205,7 @@ const rate=rates[currency],amountNGN=Math.floor(amountSend*rate),finalReceiverNa
 if(amountNGN>5000000)return res.status(400).json({error:"Amount too large. Contact support on WhatsApp."});
 const order={id:makeId("CVA"),type:"transfer",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Card",flwTxRef:"",flwId:""};
 orders.push(order);await saveOrder(order);
+sendTxEmail(order,'CvaPay Order Created: '+order.id,'Order Created','Your transfer order has been created. Please complete payment to continue.');
 sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountSend} ${currency}\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${rate}\nWaiting for payment.`);
 res.json({success:true,order:safeOrder(order)})});
 
@@ -195,6 +220,7 @@ if(!receiverAccount||!receiverBankCode||!receiverName)return res.status(400).jso
 const rate=GIFTCARDS[cardBrand],amountNGN=Math.floor(amountSend*rate),finalReceiverName=(verifiedName||receiverName).trim();
 const order={id:makeId("GC"),type:"giftcard",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency:"USD",amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"giftcard_pending",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Gift Card",cardBrand,cardCode:String(cardCode).trim(),cardImage:cardImage||"",flwTxRef:"",flwId:""};
 orders.push(order);await saveOrder(order);
+sendTxEmail(order,'CvaPay Gift Card Submitted: '+order.id,'Gift Card Submitted','We received your gift card and are verifying it. This usually takes 5-30 minutes.');
 sendWhatsApp(`GIFT CARD ORDER ${order.id}\n${senderName} (${senderPhone})\n${cardBrand} $${amountSend} @ ${rate} = ${amountNGN} NGN\nReceiver: ${finalReceiverName} - ${receiverAccount}`);
 res.json({success:true,order:safeOrder(order)})});
 
@@ -216,6 +242,7 @@ const d=r.data?.data,currency=order.currency||"XAF",amount=order.amountSend||ord
 const valid=d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency;
 if(!valid)return res.status(400).json({error:"Payment not verified",flwStatus:d?.status});
 order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;order.payMethod=d.payment_type||"Card";await saveOrder(order);
+sendTxEmail(order,'CvaPay Payment Received: '+order.id,'Payment Received','Your payment was successful. We are now processing payout to the receiver bank.');
 sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}\n${amount} ${currency}\nPay ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
 res.json({success:true,status:order.status,order:safeOrder(order)});
 }catch(e){res.status(500).json({error:"Verification failed",details:e.response?.data?.message||e.message})}});
@@ -260,6 +287,7 @@ const r=await axios.get(`https://api.flutterwave.com/v3/transactions/${data.id}/
 const d=r.data?.data,currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF;
 if(d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency){
 order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;await saveOrder(order);
+sendTxEmail(order,'CvaPay Payment Received: '+order.id,'Payment Received','Your payment was successful. We are now processing payout to the receiver bank.');
 sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}. Pay ${order.amountNGN} NGN to ${order.receiverName} now.`)}}}
 res.json({ok:true})}catch(e){res.json({ok:true})}});
 
@@ -271,6 +299,7 @@ const prevStatus=order.status;
 order.status="payout_processing";await saveOrder(order);
 try{await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
 order.status="payout_sent";order.paidAt=new Date().toISOString();await saveOrder(order);
+sendTxEmail(order,'CvaPay Money Delivered: '+order.id,'Money Delivered','The receiver bank account has been credited successfully.');
 sendWhatsApp(`PAYOUT SENT Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName}`);
 res.json({success:true,order:safeOrder(order)});
 }catch(e){order.status=prevStatus;await saveOrder(order);
@@ -282,11 +311,15 @@ o.verifiedManually=true;o.verifiedName=req.body.verifiedName||"Verified manually
 await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
 app.post('/admin/approve',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
 if(o.status!=="giftcard_pending")return res.status(400).json({error:"Only pending gift cards can be approved. Current: "+o.status});
-o.status="admin_approved";await saveOrder(o);res.json({success:true,order:safeOrder(o)})});
+o.status="admin_approved";await saveOrder(o);
+sendTxEmail(o,'CvaPay Gift Card Approved: '+o.id,'Gift Card Approved','Your gift card was approved. Payout is being processed.');
+res.json({success:true,order:safeOrder(o)})});
 function declineOrder(req,res){const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
 if(["payout_sent","payout_processing","paid_card"].includes(o.status))return res.status(400).json({error:"Cannot decline a paid order: "+o.status});
 o.status="payment_not_received";o.declineReason=req.body.reason||"Payment not received.";
-saveOrder(o);res.json({success:true,order:safeOrder(o)})}
+saveOrder(o);
+sendTxEmail(o,'CvaPay Order Update: '+o.id,'Order Declined',o.declineReason);
+res.json({success:true,order:safeOrder(o)})}
 app.post('/admin/decline',requireAdmin,declineOrder);
 app.post('/admin-decline',requireAdmin,declineOrder);
 app.get('/admin/orders',rateLimit(300),requireAdmin,(req,res)=>res.json([...orders].reverse()));
@@ -297,4 +330,4 @@ rates.XAF=newRate;liveRate=newRate;liveRateUpdatedAt=new Date().toISOString();li
 res.json({success:true,rate:liveRate})});
 
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-loadData().then(()=>app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`))); 
+loadData().then(()=>app.listen(PORT,()=>console.log(`CvaPay on ${PORT}`)));
