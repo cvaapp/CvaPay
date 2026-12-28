@@ -33,13 +33,13 @@ body{background:#f7faf8;color:#111;max-width:480px;margin:0 auto;min-height:100v
 .notify-banner{display:none;margin:12px 16px 0;padding:13px 14px;border-radius:12px;background:#00b96f;color:#fff;font-weight:700;cursor:pointer}
 .notify-banner.warn{background:#e63946}.notify-banner small{display:block;font-weight:400;opacity:.9}
 .tabs{display:none}
-.card{background:#fff;margin:14px 16px;border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.card{background:#fff;margin:14px 16px;border-radius:20px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05);border:1px solid #eef1f5}
 .rate-row{display:flex;justify-content:space-between;align-items:center}.rate-row small{color:#888;font-size:12px}.rate-row .r{font-size:22px;font-weight:900}
 .live{font-size:11px;background:#e6f7ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
-.amount-label{font-size:13px;color:#888;margin:18px 0 6px;text-align:center}
+.amount-label{font-size:12px;color:#888;margin:0 0 6px;font-weight:800;letter-spacing:.5px}
 .amount-box{display:flex;align-items:center;justify-content:center;gap:8px}.amount-box span{font-size:28px;font-weight:900}
 .amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:70px;padding:0}
-.quick{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.quick{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
 .quick button{padding:8px 14px;border-radius:20px;border:1px solid #e8eaee;background:#fff;font-weight:700}
 .receive-box{background:#e6f7ef;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
 .receive-box small{color:#666}.receive-box b{font-size:20px;color:#0a7a42}
@@ -50,7 +50,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .verify-btn{background:#0a1a2e;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;white-space:nowrap}
 .ok-box{display:none;margin-top:10px;background:#e6f7ef;padding:11px 12px;border-radius:10px;font-weight:700;color:#0a7a42}
 .err-box{display:none;margin-top:10px;background:#fdecea;padding:11px 12px;border-radius:10px;font-size:13px;color:#c0392b}
-.cta{width:100%;padding:15px;border:0;border-radius:14px;background:#00b96f;color:#fff;font-size:16px;font-weight:800;margin-top:20px}
+.cta{width:100%;padding:16px;border:0;border-radius:16px;background:#00b96f;color:#fff;font-size:16px;font-weight:800;margin-top:20px}
 .btn-light{width:100%;margin-top:10px;padding:14px;border:0;background:#eef1f5;border-radius:14px;font-weight:800}
 .btn-danger{width:100%;margin-top:10px;padding:14px;border:0;background:#fdecea;color:#c0392b;border-radius:14px;font-weight:800}
 .muted{font-size:12px;color:#999;text-align:center;margin-top:10px}
@@ -70,7 +70,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .receipt-btns{display:flex;gap:10px;margin-top:16px}.receipt-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800}
 .auth-tabs{display:flex;background:#eef1f5;border-radius:12px;padding:4px;margin-top:14px}
 .auth-tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;font-weight:800;color:#888}
-.auth-tabs button.active{background:#0a1a2e;color:#fff}.country-select{font-size:16px;font-weight:800}
+.auth-tabs button.active{background:#0a1a2e;color:#fff}.country-select{font-size:14px;font-weight:800}
 #authCode{text-align:center;font-size:26px;font-weight:900;letter-spacing:8px;padding:16px}
 .gc-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid #e8eaee;border-radius:12px;cursor:pointer;min-height:62px}
@@ -120,7 +120,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .hero:after{content:'';position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:36px solid rgba(255,255,255,.14)}
 .hero-icon{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
 .hero h3{font-size:23px}.hero p{opacity:.92;margin:5px 0 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ng-pill{display:inline-flex;overflow:hidden;border-radius:6px;border:1px solid rgba(255,255,255,.7);width:30px;height:20px;flex-shrink:0}
+.ng-pill{display:inline-flex;overflow:hidden;border-radius:4px;border:1px solid rgba(255,255,255,.7);width:30px;height:20px;flex-shrink:0}
 .ng-pill i{flex:1}.ng-pill i:nth-child(1),.ng-pill i:nth-child(3){background:#008751}.ng-pill i:nth-child(2){background:#fff}
 .hero button{position:relative;z-index:1;border:0;background:#fff;color:#0a1a2e;padding:12px 20px;border-radius:24px;font-weight:900}
 .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0;text-align:center}
@@ -145,6 +145,21 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .bottom-nav button{border:0;background:none;color:#888;font-size:11px;font-weight:800}
 .bottom-nav span{display:flex;justify-content:center;margin-bottom:3px}
 .bottom-nav button.active{color:#00b96f}
+.page-head{display:flex;align-items:center;gap:14px;padding:16px 16px 2px}
+.page-head h2{font-size:24px;color:#0a1a2e}.page-head small{color:#888;display:block}
+.back-circle{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e8eaee;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.amount-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.amount-row input{border:0;outline:none;font-size:34px;font-weight:900;width:55%!important;padding:0;background:transparent}
+.cur-pill{width:46%!important;border-radius:24px!important;background:#f4f6f8!important;padding:11px 12px!important}
+.swap-wrap{display:flex;align-items:center;gap:12px;margin:18px 0}
+.swap-wrap:before,.swap-wrap:after{content:'';flex:1;height:1px;background:#e8eaee}
+.swap-circle{width:40px;height:40px;border-radius:50%;background:#00b96f;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.receive-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.receive-row .big-amt{font-size:30px;font-weight:900;color:#0a1a2e}
+.ngn-pill{display:flex;align-items:center;gap:8px;background:#f4f6f8;border:1px solid #e8eaee;border-radius:24px;padding:10px 14px;font-weight:900}
+.rate-line{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid #eef1f5;font-size:13px;color:#666}
+.section-title{font-size:17px;font-weight:900;color:#0a1a2e}
+.section-sub{font-size:12px;color:#888;margin-top:3px}
 </style></head>
 <body>
 <div class="top"><img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" class="logo-img" alt="CvaPay">
@@ -219,43 +234,70 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button id="nav-profile" onclick="openAuth()"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>Profile</button>
 </nav>
 
-<div id="view-send" class="section"><div class="card">
-<label style="margin-top:0">Send From</label>
-<select id="currencySelect" class="country-select" onchange="changeCurrency(this.value)">
-<option value="XAF">🇨🇲 Cameroon - XAF</option><option value="GHS">🇬🇭 Ghana - GHS</option>
-<option value="RWF">🇷🇼 Rwanda - RWF</option><option value="UGX">🇺🇬 Uganda - UGX</option>
-<option value="KES">🇰🇪 Kenya - KES</option><option value="ZAR">🇿🇦 South Africa - ZAR</option>
-<option value="XOF">🇨🇮 Côte d'Ivoire / Senegal - XOF</option><option value="TZS">🇹🇿 Tanzania - TZS</option>
-<option value="EGP">🇪🇬 Egypt - EGP</option><option value="ZMW">🇿🇲 Zambia - ZMW</option>
-<option value="USD">🇺🇸 USA / Global - USD</option><option value="GBP">🇬🇧 United Kingdom - GBP</option>
-<option value="EUR">🇪🇺 Europe - EUR</option><option value="CAD">🇨🇦 Canada - CAD</option>
-<option value="AED">🇦🇪 UAE - AED</option><option value="INR">🇮🇳 India - INR</option>
-<option value="USD">🇷🇺 Russia - pay in USD</option><option value="USD">🇨🇳 China - pay in USD</option>
-<option value="USD">🇯🇵 Japan - pay in USD</option><option value="USD">🇵🇰 Pakistan - pay in USD</option>
-<option value="USD">🇧🇩 Bangladesh - pay in USD</option><option value="USD">🇵🇭 Philippines - pay in USD</option>
-<option value="USD">🇮🇩 Indonesia - pay in USD</option><option value="USD">🇸🇬 Singapore - pay in USD</option>
-<option value="USD">🇸🇦 Saudi Arabia - pay in USD</option><option value="USD">🇶🇦 Qatar - pay in USD</option></select>
-<div class="muted" id="payMethodsText" style="text-align:left"></div>
-<div class="rate-row" style="margin-top:16px"><div><small id="rateLabel">1 XAF =</small><div class="r"><span id="liveRate">...</span> NGN</div></div>
-<div style="text-align:right"><span class="live">● LIVE</span><br><small id="rateUpdated"></small></div></div>
+<div id="view-send" class="section">
+<div class="page-head"><button class="back-circle" onclick="showTab('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div><h2>Transfer</h2><small>Send money to Nigeria</small></div></div>
+
+<div class="card">
 <div class="amount-label">YOU SEND</div>
-<div class="amount-box"><span id="amountCurrency">XAF</span><input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()"></div>
+<div class="amount-row">
+<input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()">
+<span id="amountCurrency" style="display:none">XAF</span>
+<select id="currencySelect" class="country-select cur-pill" onchange="changeCurrency(this.value)">
+<option value="XAF">🇨🇲 XAF</option><option value="GHS">🇬🇭 GHS</option>
+<option value="RWF">🇷🇼 RWF</option><option value="UGX">🇺🇬 UGX</option>
+<option value="KES">🇰🇪 KES</option><option value="ZAR">🇿🇦 ZAR</option>
+<option value="XOF">🇨🇮 XOF</option><option value="TZS">🇹🇿 TZS</option>
+<option value="EGP">🇪🇬 EGP</option><option value="ZMW">🇿🇲 ZMW</option>
+<option value="USD">🇺🇸 USD</option><option value="GBP">🇬🇧 GBP</option>
+<option value="EUR">🇪🇺 EUR</option><option value="CAD">🇨🇦 CAD</option>
+<option value="AED">🇦🇪 AED</option><option value="INR">🇮🇳 INR</option>
+<option value="USD">🇷🇺 USD</option><option value="USD">🇨🇳 USD</option>
+<option value="USD">🇯🇵 USD</option><option value="USD">🇵🇰 USD</option>
+<option value="USD">🇧🇩 USD</option><option value="USD">🇵🇭 USD</option>
+<option value="USD">🇮🇩 USD</option><option value="USD">🇸🇬 USD</option>
+<option value="USD">🇸🇦 USD</option><option value="USD">🇶🇦 USD</option></select>
+</div>
 <div class="quick" id="quickBox"></div>
-<div class="receive-box"><div><small>RECEIVER GETS</small><br><b id="calcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate</small><br><b id="calcRate">...</b></div></div>
+<div class="muted" id="payMethodsText" style="text-align:left"></div>
+<div class="swap-wrap"><span class="swap-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M7 4v13"/><path d="M3 13l4 4 4-4"/><path d="M17 20V7"/><path d="M13 11l4-4 4 4"/></svg></span></div>
+<div class="amount-label">RECEIVER GETS</div>
+<div class="receive-row">
+<div class="big-amt" id="calcReceive">0 NGN</div>
+<div class="ngn-pill"><span class="ng-pill"><i></i><i></i><i></i></span> NGN</div>
+</div>
+<div class="rate-line">
+<span><span id="rateLabel">1 XAF =</span> <b id="liveRate">...</b> NGN</span>
+<span><span class="live">● LIVE</span> <small id="rateUpdated"></small></span>
+</div>
+<div style="display:none"><b id="calcRate">...</b></div>
+</div>
+
+<div class="card">
+<div class="section-title">Receiver Details</div>
+<div class="section-sub">Nigerian bank account</div>
 <div id="beneficiaryBox"></div>
-<label>Your Name</label><input id="senderName"><label>Your Phone</label><input id="senderPhone" inputmode="tel">
-<label>Your Email</label><input id="senderEmail" type="email">
 <label>Receiver Bank Nigeria</label>
 <div class="bank-wrap"><input id="bankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="bankList"></div></div>
 <div id="bankSelected" class="muted" style="text-align:left;display:none">Selected: <b id="bankSelectedName" style="color:#0a7a42"></b></div>
 <label>Account Number</label>
-<div class="row"><input id="receiverAccount" maxlength="10" inputmode="numeric"><button class="verify-btn" id="verifyBtn" onclick="verifyAccount()">Verify</button></div>
+<div class="row"><input id="receiverAccount" maxlength="10" inputmode="numeric" placeholder="10-digit account number"><button class="verify-btn" id="verifyBtn" onclick="verifyAccount()">Verify</button></div>
 <div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div><div class="err-box" id="verifyError"></div>
-<label>Account Name</label><input id="receiverName" readonly>
+<label>Account Name</label><input id="receiverName" readonly placeholder="Verify account to see name">
 <button class="btn-light" id="saveBeneficiaryBtn" onclick="saveCurrentBeneficiary()" style="display:none">Save this receiver</button>
-<button class="cta" id="createBtn" onclick="createOrder()">Continue to Payment</button>
+</div>
+
+<div class="card">
+<div class="section-title">Your Details</div>
+<div class="section-sub">For receipt and updates</div>
+<label>Your Name</label><input id="senderName" placeholder="Full name">
+<label>Your Phone</label><input id="senderPhone" inputmode="tel" placeholder="Phone number">
+<label>Your Email</label><input id="senderEmail" type="email" placeholder="Email address">
+<button class="cta" id="createBtn" onclick="createOrder()">Continue to Payment →</button>
 <div class="muted" id="minText"></div>
-<div class="muted">By continuing, you agree to our <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('terms')">Terms</button> and <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('privacy')">Privacy Policy</button>.</div></div>
+<div class="muted">By continuing, you agree to our <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('terms')">Terms</button> and <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('privacy')">Privacy Policy</button>.</div>
+</div>
+
 <div class="card"><b>How it works</b><div class="how" style="margin-top:14px">
 <div><div class="num">1</div><b>Enter amount</b><small>See live rate</small></div>
 <div><div class="num">2</div><b>Pay securely</b><small>Card / Apple Pay / MoMo</small></div>
@@ -272,9 +314,9 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <b style="font-size:18px">Sell Gift Card</b>
 <div class="muted" style="text-align:left">Get NGN to Nigerian bank after verification, usually 5-30 minutes.</div>
 <label>Select Gift Card</label><input type="hidden" id="gcBrand"><div class="gc-picker" id="gcPicker">Loading...</div>
-<div class="amount-label">CARD AMOUNT</div>
+<div class="amount-label" style="margin-top:18px;text-align:center">CARD AMOUNT</div>
 <div class="amount-box"><span>$</span><input id="gcAmount" inputmode="decimal" placeholder="0" oninput="updateGcCalc()"></div>
-<div class="quick"><button onclick="setGcAmt(10)">$10</button><button onclick="setGcAmt(25)">$25</button><button onclick="setGcAmt(50)">$50</button><button onclick="setGcAmt(100)">$100</button><button onclick="setGcAmt(200)">$200</button></div>
+<div class="quick" style="justify-content:center"><button onclick="setGcAmt(10)">$10</button><button onclick="setGcAmt(25)">$25</button><button onclick="setGcAmt(50)">$50</button><button onclick="setGcAmt(100)">$100</button><button onclick="setGcAmt(200)">$200</button></div>
 <div class="receive-box"><div><small>YOU GET</small><br><b id="gcReceive">0 NGN</b></div><div style="text-align:right"><small>Rate per $1</small><br><b id="gcRate">...</b></div></div>
 <label>Your Name</label><input id="gcName"><label>Your Phone</label><input id="gcPhone" inputmode="tel">
 <label>Your Email</label><input id="gcEmail" type="email">
@@ -359,7 +401,7 @@ try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null')}catch(e)
 function $(id){return document.getElementById(id)}
 function titleCase(s){return String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
 function fmtRate(r){r=Number(r);if(Number.isInteger(r))return r.toLocaleString();if(r>=10)return r.toFixed(2);return r.toFixed(4)}
-function fit(el){el.style.width=Math.min(220,Math.max(50,Math.max(1,(el.value||'0').length)*23))+'px'}
+function fit(el){if(el.id==='gcAmount')el.style.width=Math.min(220,Math.max(50,Math.max(1,(el.value||'0').length)*23))+'px'}
 function authHeaders(){const t=localStorage.getItem('cvapay_token');return t?{Authorization:'Bearer '+t}:{}}
 function formatPhone(p){const d=String(p).replace(/\D/g,'');if(d.length===9&&d[0]==='6')return '+237 '+d;if(d.length===12&&d.startsWith('237'))return '+237 '+d.slice(3);return p}
 function avatarHtml(){if(currentUser&&currentUser.profileImage)return `<img src="${currentUser.profileImage}" alt="">`;return currentUser?String(currentUser.name||'C').charAt(0).toUpperCase():'C'}
@@ -546,7 +588,7 @@ $('payOrderId').textContent=currentOrder.id;$('payOrderSummary').textContent=cur
 $('payAmountLabel2').textContent=Number(amt).toLocaleString()+' '+CUR;$('payAmountBig').textContent=Number(amt).toLocaleString()+' '+CUR;
 $('payReceiveBig').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';$('payRef').textContent=currentOrder.id;
 $('paidSection').style.display='none';$('paySection').style.display='block';$('paySection').scrollIntoView({behavior:'smooth'});
-}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue to Payment'}
+}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue to Payment →'}
 async function payWithCard(){if(!currentOrder)return alert('Create order first');
 if(typeof FlutterwaveCheckout!=='function')return alert('Payment loading, try again');
 const btn=$('payBtn'),msg=$('payMsg');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Opening...';
