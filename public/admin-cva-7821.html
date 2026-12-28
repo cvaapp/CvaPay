@@ -34,6 +34,7 @@ input{width:100%;padding:13px;border:1.5px solid #e8eaee;border-radius:12px;font
 .gc-box{background:#f7f0ff;border:1px solid #e1bee7;border-radius:12px;padding:12px;margin-top:10px}
 .gc-code{background:#0a1a2e;color:#fff;border-radius:10px;padding:12px;margin-top:8px;font-family:monospace;word-break:break-all}
 .gc-box img{width:100%;border-radius:10px;margin-top:10px}
+.waiting{background:#fff8e1;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -72,27 +73,39 @@ input{width:100%;padding:13px;border:1.5px solid #e8eaee;border-radius:12px;font
 let FILTER='pending',ORDERS=[],KNOWN_PENDING=null,AUDIO=null;
 const ACTIONABLE=['giftcard_pending','paid_card','admin_approved','waiting_payment','waiting_card_payment'];
 const FAILED=['payment_not_received','declined','failed','cancelled'];
+const DECLINE_REASONS={
+transfer:[
+'Payment not received. Please complete payment or create a new order.',
+'Payment failed or was cancelled. Please try again.',
+'Wrong receiver bank details. Please verify and create a new order.',
+'Amount is below the minimum for this currency.',
+'Duplicate order. Please use your other order.',
+'This transaction needs compliance review. Please contact support.',
+'Custom reason...'],
+giftcard:[
+'Card already used / invalid.',
+'Wrong gift card code. Please check and submit again.',
+'Gift card balance is zero.',
+'Card photo is unclear. Please upload a clear photo.',
+'This card type or region is not accepted.',
+'Card amount does not match the amount submitted.',
+'Custom reason...']};
 function pwd(){return sessionStorage.getItem('cvapay_admin_pwd')||''}
 function headers(){return{'Content-Type':'application/json','x-admin-password':pwd()}}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function money(n){return Number(n||0).toLocaleString()}
 function enableAlerts(btn){
-  AUDIO=new (window.AudioContext||window.webkitAudioContext)();
-  if('Notification' in window)Notification.requestPermission();
-  beep();btn.textContent='🔔 Alerts ON';btn.disabled=true;
-}
-function beep(){
-  if(!AUDIO)return;
-  [0,250,500].forEach(t=>{const o=AUDIO.createOscillator(),g=AUDIO.createGain();
-  o.connect(g);g.connect(AUDIO.destination);o.frequency.value=880;
-  g.gain.value=.25;o.start(AUDIO.currentTime+t/1000);o.stop(AUDIO.currentTime+t/1000+.2);});
-}
-function alertNew(n){
-  beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
-  document.title='🔴 ('+n+') New Order - CvaPay Admin';
-  if('Notification' in window&&Notification.permission==='granted')
-    new Notification('CvaPay: new pending order',{body:n+' order(s) need action'});
-}
+AUDIO=new (window.AudioContext||window.webkitAudioContext)();
+if('Notification' in window)Notification.requestPermission();
+beep();btn.textContent='🔔 Alerts ON';btn.disabled=true}
+function beep(){if(!AUDIO)return;
+[0,250,500].forEach(t=>{const o=AUDIO.createOscillator(),g=AUDIO.createGain();
+o.connect(g);g.connect(AUDIO.destination);o.frequency.value=880;
+g.gain.value=.25;o.start(AUDIO.currentTime+t/1000);o.stop(AUDIO.currentTime+t/1000+.2)})}
+function alertNew(n){beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
+document.title='🔴 ('+n+') New Order - CvaPay Admin';
+if('Notification' in window&&Notification.permission==='granted')
+new Notification('CvaPay: new pending order',{body:n+' order(s) need action'})}
 function show(){const l=!!pwd();loginCard.style.display=l?'none':'block';main.style.display=l?'block':'none';if(l){loadRate();loadOrders()}}
 async function login(){sessionStorage.setItem('cvapay_admin_pwd',document.getElementById('pwd').value);
 const r=await fetch('/admin/orders',{headers:headers()});
@@ -107,10 +120,8 @@ async function loadOrders(){try{
 const r=await fetch('/admin/orders',{headers:headers()});if(!r.ok)throw new Error('Unauthorized');
 ORDERS=await r.json();
 const pendingIds=ORDERS.filter(o=>ACTIONABLE.includes(o.status)).map(o=>o.id);
-if(KNOWN_PENDING!==null){
-  const fresh=pendingIds.filter(id=>!KNOWN_PENDING.includes(id));
-  if(fresh.length)alertNew(fresh.length);
-}
+if(KNOWN_PENDING!==null){const fresh=pendingIds.filter(id=>!KNOWN_PENDING.includes(id));
+if(fresh.length)alertNew(fresh.length)}
 KNOWN_PENDING=pendingIds;
 if(!pendingIds.length)document.title='CvaPay Admin';
 updated.textContent='Updated '+new Date().toLocaleTimeString();renderStats();render();
@@ -126,7 +137,7 @@ document.querySelector('[data-f="pending"]').textContent='Pending ('+ORDERS.filt
 document.querySelector('[data-f="paid"]').textContent='Paid ('+ORDERS.filter(o=>o.status==='payout_sent').length+')';
 document.querySelector('[data-f="failed"]').textContent='Failed ('+ORDERS.filter(o=>FAILED.includes(o.status)).length+')';
 document.querySelector('[data-f="giftcard"]').textContent='🎁 Gift Cards ('+ORDERS.filter(o=>o.type==='giftcard').length+')';
-document.querySelector('[data-f="all"]').textContent='All ('+ORDERS.length+')';}
+document.querySelector('[data-f="all"]').textContent='All ('+ORDERS.length+')'}
 function badge(o){let c='b-pending';if(o.status==='payout_sent')c='b-paid';
 if(FAILED.includes(o.status))c='b-failed';if(o.type==='giftcard'&&o.status==='giftcard_pending')c='b-gift';
 return `<span class="badge ${c}">${esc(o.status.replaceAll('_',' ').toUpperCase())}</span>`}
@@ -148,12 +159,16 @@ const gc=isGc?`<div class="gc-box"><b>${esc(o.cardBrand)} $${money(amt)}</b> @ �
 <button class="copy" onclick="copyText('${o.id}','cardCode')">Copy Code</button>
 ${o.cardImage?`<img src="${o.cardImage}">`:''}</div>`:'';
 let actions='';
-if(o.status==='giftcard_pending')actions=`<button style="background:#00b96f" onclick="approveAndPay('${o.id}')">✅ Approve & Pay</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
-else if(['paid_card','admin_approved'].includes(o.status))actions=`<button style="background:#0a1a2e" onclick="markPaid('${o.id}')">Mark Paid / Payout</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
-else if(['waiting_payment','waiting_card_payment'].includes(o.status))actions=`<button style="background:#00b96f" onclick="approveOnly('${o.id}')">Approve</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
+if(o.status==='giftcard_pending')
+actions=`<button style="background:#00b96f" onclick="approveAndPay('${o.id}')">✅ Approve & Pay</button><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
+else if(['paid_card','admin_approved'].includes(o.status))
+actions=`<button style="background:#0a1a2e" onclick="markPaid('${o.id}')">Mark Paid / Payout</button>`;
+else if(['waiting_payment','waiting_card_payment'].includes(o.status))
+actions=`<div class="waiting" style="flex:1">⏳ Waiting for customer payment</div><button style="background:#e53935" onclick="decline('${o.id}')">Decline</button>`;
 return `<div class="order"><div class="top"><b>${esc(o.id)}</b>${badge(o)}</div>
 <div class="amount">${title}</div>
 Sender: ${esc(o.senderName)} (${esc(o.senderPhone)})<br>
+${o.senderEmail?'Email: '+esc(o.senderEmail)+'<br>':''}
 To: <b>${esc(o.receiverName)}</b> • ${esc(o.receiverBankName||o.receiverBankCode)} • ${esc(o.receiverAccount)}
 <br><button class="copy" onclick="copyText('${o.id}','receiverAccount')">Copy Account</button>
 <div class="muted" style="margin-top:8px">${new Date(o.createdAt).toLocaleString()}${o.declineReason?' • '+esc(o.declineReason):''}</div>
@@ -161,16 +176,26 @@ ${gc}${actions?`<div class="actions">${actions}</div>`:''}</div>`}).join('')}
 function copyText(id,field){const o=ORDERS.find(x=>x.id===id);if(o&&o[field]){navigator.clipboard.writeText(o[field]);alert('Copied')}}
 async function post(path,body){const r=await fetch(path,{method:'POST',headers:headers(),body:JSON.stringify(body)});
 const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||JSON.stringify(d.details||d));return d}
-async function approveOnly(id){if(!confirm('Approve '+id+'?'))return;
-try{await post('/admin/approve',{orderId:id});loadOrders()}catch(e){alert(e.message)}}
 async function approveAndPay(id){const o=ORDERS.find(x=>x.id===id);
 if(!confirm(`Card verified good?\n\nPay ₦${money(o.amountNGN)} to ${o.receiverName} (${o.receiverAccount}) now?`))return;
 try{await post('/admin/approve',{orderId:id});await post('/admin-confirm',{orderId:id});alert('✅ Paid out')}catch(e){alert('Payout failed: '+e.message)}loadOrders()}
 async function markPaid(id){const o=ORDERS.find(x=>x.id===id);
 if(!confirm(`Send ₦${money(o.amountNGN)} to ${o.receiverName} now?`))return;
 try{await post('/admin-confirm',{orderId:id});alert('✅ Paid out')}catch(e){alert(e.message)}loadOrders()}
-async function decline(id){const reason=prompt('Decline reason, user will see this:','Card already used / invalid');
-if(reason===null)return;try{await post('/admin/decline',{orderId:id,reason});loadOrders()}catch(e){alert(e.message)}}
+async function decline(id){
+const o=ORDERS.find(x=>x.id===id);if(!o)return;
+const reasons=DECLINE_REASONS[o.type==='giftcard'?'giftcard':'transfer'];
+const menu=reasons.map((r,i)=>(i+1)+'. '+r).join('\n');
+const pick=prompt('Decline '+(o.type==='giftcard'?'gift card':'transfer')+' '+id+'\nCustomer will see this reason by email.\n\n'+menu+'\n\nType a number 1-'+reasons.length+':','1');
+if(pick===null)return;
+let reason=reasons[Number(pick)-1];
+if(!reason)return alert('Invalid choice. Type a number 1-'+reasons.length);
+if(reason==='Custom reason...'){
+reason=prompt('Type the decline reason, customer will see this:','');
+if(!reason)return}
+if(!confirm('Decline '+id+'?\n\nReason: '+reason))return;
+try{await post('/admin/decline',{orderId:id,reason});alert('Declined. Customer notified by email.');loadOrders()}
+catch(e){alert(e.message)}}
 show();setInterval(()=>{if(pwd())loadOrders()},30000);
 </script>
 </body>
