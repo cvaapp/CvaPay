@@ -416,7 +416,185 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <div class="footer">© 2026 CvaPay<br>Send money to Nigerian bank accounts from 20+ countries. Sell gift cards for NGN.<br>
 24/7 Support: WhatsApp +237 689352097 • support@cvapay.online<br>
 <button onclick="openLegal('terms')">Terms</button> • <button onclick="openLegal('privacy')">Privacy</button> • <button onclick="openLegal('refund')">Refunds</button><br>
-Payments processed via licensed payment partners<br>PAY • TRANSFER • GROW</div>function changeCurrency(c){CUR=c;localStorage.setItem('cvapay_currency',c);$('currencySelect').value=c;
+Payments processed via licensed payment partners<br>PAY • TRANSFER • GROW</div>
+<script>
+const CUR_CONFIG={XAF:{min:100,quick:[100,10000,50000,100000],methods:"Pay by Card, Apple Pay"},GHS:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Ghana MoMo, Apple Pay"},RWF:{min:500,quick:[1000,5000,20000,50000],methods:"Pay by Card, Rwanda MoMo"},UGX:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Uganda MoMo"},USD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},GBP:{min:1,quick:[5,10,50,100],methods:"Pay by Card, UK Bank, Apple Pay"},EUR:{min:1,quick:[5,10,50,100],methods:"Pay by Card, EU Bank, Apple Pay"},AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay"},CAD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},KES:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, M-Pesa"},ZAR:{min:10,quick:[50,100,500,1000],methods:"Pay by Card, Bank, 1Voucher"},XOF:{min:100,quick:[1000,10000,50000,100000],methods:"Pay by Card, Mobile Money"},TZS:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Mobile Money"},EGP:{min:20,quick:[50,100,500,1000],methods:"Pay by Card"},ZMW:{min:10,quick:[20,50,100,500],methods:"Pay by Card"},INR:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, Apple Pay"}};
+let CUR=localStorage.getItem('cvapay_currency')||'XAF';if(!CUR_CONFIG[CUR])CUR='XAF';
+let RATE=0,currentOrder=null,verified=false,allBanks=[],selectedBankCode='',selectedBankName='';
+let gcCards=[],gcVerified=false,gcSelectedBankCode='',gcSelectedBankName='',gcImageData='',orderFilter='all';
+let authMode='login',authAwaitingCode=false,pendingAuth=null,currentUser=null,currentReceipt=null,currentReceiptImageUrl=null,deferredInstall=null,authForgotStep=0;
+try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null')}catch(e){}
+(function(){const ref=new URLSearchParams(location.search).get('ref');if(ref)localStorage.setItem('cvapay_referral_code',ref.trim().toUpperCase())})();
+function $(id){return document.getElementById(id)}
+function titleCase(s){return String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+function fmtRate(r){r=Number(r);if(Number.isInteger(r))return r.toLocaleString();if(r>=10)return r.toFixed(2);return r.toFixed(4)}
+function authHeaders(){const t=localStorage.getItem('cvapay_token');return t?{Authorization:'Bearer '+t}:{}}
+function formatPhone(p){const d=String(p).replace(/\D/g,'');if(d.length===9&&d[0]==='6')return '+237 '+d;if(d.length===12&&d.startsWith('237'))return '+237 '+d.slice(3);return p}
+function avatarHtml(){if(currentUser&&currentUser.profileImage)return `<img src="${currentUser.profileImage}" alt="">`;return currentUser?String(currentUser.name||'C').charAt(0).toUpperCase():'C'}
+function openMenu(){$('drawerOverlay').classList.add('open')}function closeMenu(){$('drawerOverlay').classList.remove('open')}
+function menuGo(t){closeMenu();showTab(t)}
+function aboutCvaPay(){closeMenu();$('aboutOverlay').classList.add('open')}function closeAbout(){$('aboutOverlay').classList.remove('open')}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+async function installApp(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}
+else alert('To install CvaPay:\n\nAndroid Chrome: tap ⋮ menu → Install app / Add to Home screen\niPhone Safari: tap Share → Add to Home Screen')}
+function showTab(tab){
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn,.bottom-nav button').forEach(b=>b.classList.remove('active'));
+  const page=$(tab+'Page')||$(tab+'Tab')||$(tab);
+  if(page)page.classList.add('active');
+  document.querySelectorAll('[data-tab="'+tab+'"]').forEach(b=>b.classList.add('active'));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(tab==='track'&&typeof loadOrders==='function')loadOrders();
+  if(tab==='rewards'&&typeof loadRewards==='function')loadRewards();
+  if(tab==='profile'&&typeof loadProfile==='function')loadProfile();
+}
+function openLegal(type){
+  closeMenu();
+  const titles={terms:'Terms of Service',privacy:'Privacy Policy',refund:'Refund Policy',aml:'AML Policy'};
+  if($('legalTitle'))$('legalTitle').textContent=titles[type]||'Legal';
+  document.querySelectorAll('.legal-body').forEach(el=>el.style.display='none');
+  const body=$(type+'Legal')||$('legal'+type.charAt(0).toUpperCase()+type.slice(1));
+  if(body)body.style.display='block';
+  if($('legalOverlay'))$('legalOverlay').classList.add('open');
+}
+function closeLegal(){if($('legalOverlay'))$('legalOverlay').classList.remove('open')}
+function applyUser(){
+  const loggedIn=!!currentUser;
+  document.querySelectorAll('.auth-only').forEach(el=>el.style.display=loggedIn?'':'none');
+  document.querySelectorAll('.guest-only').forEach(el=>el.style.display=loggedIn?'none':'');
+  if($('headerAvatar'))$('headerAvatar').innerHTML=avatarHtml();
+  if($('drawerAvatar'))$('drawerAvatar').innerHTML=avatarHtml();
+  if($('drawerName'))$('drawerName').textContent=loggedIn?currentUser.name:'Welcome to CvaPay';
+  if($('drawerEmail'))$('drawerEmail').textContent=loggedIn?(currentUser.email||formatPhone(currentUser.phone||'')):'Login to manage your transfers';
+  if($('profileName'))$('profileName').textContent=loggedIn?currentUser.name:'';
+  if($('profileEmail'))$('profileEmail').textContent=loggedIn?(currentUser.email||''):'';
+  if($('profilePhone'))$('profilePhone').textContent=loggedIn?formatPhone(currentUser.phone||''):'';
+  if($('referralCode'))$('referralCode').textContent=loggedIn?(currentUser.referralCode||currentUser.referral_code||'—'):'—';
+}
+function openAuth(mode){
+  closeMenu();authMode=mode||'login';authAwaitingCode=false;authForgotStep=0;
+  updateAuthUI();
+  if($('authOverlay'))$('authOverlay').classList.add('open');
+}
+function closeAuth(){if($('authOverlay'))$('authOverlay').classList.remove('open')}
+function setAuthMode(mode){authMode=mode;authAwaitingCode=false;authForgotStep=0;updateAuthUI()}
+function updateAuthUI(){
+  const isLogin=authMode==='login',isForgot=authMode==='forgot';
+  if($('authTitle'))$('authTitle').textContent=isForgot?'Reset Password':(isLogin?'Welcome Back':'Create Account');
+  if($('authSubtitle'))$('authSubtitle').textContent=isForgot?'Enter your email to receive a reset code':(isLogin?'Login to continue with CvaPay':'Join CvaPay in less than a minute');
+  if($('authNameWrap'))$('authNameWrap').style.display=(!isLogin&&!isForgot)?'':'none';
+  if($('authPhoneWrap'))$('authPhoneWrap').style.display=(!isLogin&&!isForgot)?'':'none';
+  if($('authPasswordWrap'))$('authPasswordWrap').style.display=(isForgot&&authForgotStep===0)?'none':'';
+  if($('authCodeWrap'))$('authCodeWrap').style.display=(authAwaitingCode||(isForgot&&authForgotStep===1))?'':'none';
+  if($('authSubmit'))$('authSubmit').textContent=authAwaitingCode?'Verify Code':(isForgot?(authForgotStep===0?'Send Reset Code':'Reset Password'):(isLogin?'Login':'Create Account'));
+  if($('authSwitchText'))$('authSwitchText').innerHTML=isForgot
+    ?'Remember your password? <a href="#" onclick="setAuthMode(\'login\');return false">Login</a>'
+    :(isLogin?'New to CvaPay? <a href="#" onclick="setAuthMode(\'register\');return false">Create account</a>'
+            :'Already have an account? <a href="#" onclick="setAuthMode(\'login\');return false">Login</a>');
+  if($('forgotLink'))$('forgotLink').style.display=isLogin?'':'none';
+  if($('authError'))$('authError').textContent='';
+}
+function togglePassword(id,btn){
+  const input=$(id||'authPassword');if(!input)return;
+  input.type=input.type==='password'?'text':'password';
+  if(btn)btn.textContent=input.type==='password'?'Show':'Hide';
+}
+function authError(msg){if($('authError'))$('authError').textContent=msg||'';else if(msg)alert(msg)}
+async function submitAuth(){
+  const email=($('authEmail')?.value||'').trim().toLowerCase();
+  const password=$('authPassword')?.value||'';
+  const name=($('authName')?.value||'').trim();
+  const phone=($('authPhone')?.value||'').trim();
+  const code=($('authCode')?.value||'').trim();
+  const btn=$('authSubmit');authError('');
+  if(!email)return authError('Please enter your email address.');
+  try{
+    if(btn){btn.disabled=true;btn.textContent='Please wait...'}
+    let url,body;
+    if(authMode==='forgot'&&authForgotStep===0){
+      url='/api/auth/forgot-password';body={email};
+    }else if(authMode==='forgot'&&authForgotStep===1){
+      if(!code)return authError('Please enter the reset code.');
+      if(password.length<6)return authError('Password must be at least 6 characters.');
+      url='/api/auth/reset-password';body={email,code,password};
+    }else if(authAwaitingCode){
+      if(!code)return authError('Please enter the verification code.');
+      url='/api/auth/verify-code';body={...(pendingAuth||{}),email,code};
+    }else if(authMode==='register'){
+      if(!name)return authError('Please enter your full name.');
+      if(password.length<6)return authError('Password must be at least 6 characters.');
+      pendingAuth={name,email,phone,password,referralCode:localStorage.getItem('cvapay_referral_code')||undefined};
+      url='/api/auth/register';body=pendingAuth;
+    }else{
+      if(!password)return authError('Please enter your password.');
+      url='/api/auth/login';body={email,password};
+    }
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||data.message||'Something went wrong. Please try again.');
+    if(authMode==='forgot'&&authForgotStep===0){
+      authForgotStep=1;updateAuthUI();
+      authError('Reset code sent. Check your email.');
+      return;
+    }
+    if(authMode==='forgot'&&authForgotStep===1){
+      authMode='login';authForgotStep=0;updateAuthUI();
+      authError('Password reset successful. Please login.');
+      return;
+    }
+    if(data.requiresCode||data.codeSent||data.verificationRequired){
+      authAwaitingCode=true;updateAuthUI();
+      authError('Verification code sent. Check your email.');
+      return;
+    }
+    if(data.token)localStorage.setItem('cvapay_token',data.token);
+    currentUser=data.user||data;
+    localStorage.setItem('cvapay_user',JSON.stringify(currentUser));
+    authAwaitingCode=false;pendingAuth=null;
+    closeAuth();applyUser();
+    if(typeof loadRewards==='function')loadRewards();
+    if(typeof loadOrders==='function')loadOrders();
+  }catch(e){
+    authError(e.message||'Network error. Please try again.');
+  }finally{
+    if(btn)btn.disabled=false;
+    updateAuthUI();
+  }
+}
+async function resendAuthCode(){
+  const email=($('authEmail')?.value||'').trim().toLowerCase();
+  if(!email)return authError('Please enter your email address first.');
+  try{
+    const url=authMode==='forgot'?'/api/auth/forgot-password':'/api/auth/resend-code';
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||data.message||'Could not resend code.');
+    authError('A new code has been sent to your email.');
+  }catch(e){authError(e.message||'Network error. Please try again.')}
+}
+function logout(){
+  localStorage.removeItem('cvapay_token');
+  localStorage.removeItem('cvapay_user');
+  currentUser=null;closeMenu();applyUser();showTab('send');
+}
+function requireLogin(){
+  if(currentUser)return true;
+  openAuth('login');
+  return false;
+}function initApp(){
+  if($('currencySelect'))$('currencySelect').value=CUR;
+  if($('sendCurrency'))$('sendCurrency').value=CUR;
+  document.querySelectorAll('[data-currency]').forEach(el=>{
+    el.classList.toggle('active',el.dataset.currency===CUR);
+  });
+  applyUser();
+  if(typeof changeCurrency==='function')changeCurrency(CUR);
+  if(typeof loadBanks==='function')loadBanks();
+  if(currentUser&&typeof loadRewards==='function')loadRewards();
+  if(currentUser&&typeof loadOrders==='function')loadOrders();
+}
+document.addEventListener('DOMContentLoaded',initApp);
+if(document.readyState!=='loading')initApp();async function changeCurrency(c){CUR=c;localStorage.setItem('cvapay_currency',c);$('currencySelect').value=c;
 $('rateLabel').textContent='1 '+c+' =';$('amountCurrency').textContent=c;$('payMethodsText').textContent=CUR_CONFIG[c].methods;
 $('minText').textContent='Min '+CUR_CONFIG[c].min.toLocaleString()+' '+c+' • Secure payment';
 $('quickBox').innerHTML=CUR_CONFIG[c].quick.map(v=>`<button onclick="setAmt(${v})">${v.toLocaleString()}</button>`).join('');
