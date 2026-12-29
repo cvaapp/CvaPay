@@ -588,7 +588,98 @@ async function resendAuthCode(){
     authError('A new code has been sent to your email.');
   }catch(e){authError(e.message||'Network error. Please try again.')}
 }
-function logout(){
+function showAuthError(msg){const e=$('authError');if(e){e.textContent=msg||'';e.style.display=msg?'block':'none'}else if(msg)alert(msg)}
+function updateAuthUI(){renderAuth()}
+async function submitAuth(){
+const phoneEmail=($('authPhoneEmail')?.value||'').trim().toLowerCase();
+const password=$('authPassword')?.value||'';
+const name=($('authName')?.value||'').trim();
+const code=($('authCode')?.value||'').trim();
+const newPassword=$('authNewPassword')?.value||'';
+const btn=$('authSubmit');showAuthError('');
+if(!phoneEmail)return showAuthError('Please enter your phone or email.');
+let url,body;
+if(authMode==='forgot'&&authForgotStep<2){
+url='/auth/forgot';body={phoneEmail};
+}else if(authMode==='forgot'){
+if(!code)return showAuthError('Please enter the reset code.');
+if((newPassword||password).length<6)return showAuthError('New password must be at least 6 characters.');
+url='/auth/reset';body={phoneEmail,code,password:newPassword||password};
+}else if(authAwaitingCode){
+if(!code)return showAuthError('Please enter the verification code.');
+url='/auth/verify';body={phoneEmail,code};
+}else if(authMode==='signup'){
+if(!name)return showAuthError('Please enter your full name.');
+if(password.length<6)return showAuthError('Password must be at least 6 characters.');
+pendingAuth={name,phoneEmail,password};
+url='/auth/signup';body={name,phoneEmail,password,referralCode:localStorage.getItem('cvapay_referral_code')||''};
+}else{
+if(!password)return showAuthError('Please enter your password.');
+url='/auth/login';body={phoneEmail,password};
+}
+try{
+if(btn){btn.disabled=true;btn.textContent='Please wait...'}
+const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const data=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(data.error||'Something went wrong. Please try again.');
+if(authMode==='forgot'&&authForgotStep<2){
+authForgotStep=2;renderAuth();
+$('authCodeWrap').style.display='block';
+$('authNewPasswordWrap').style.display='block';
+$('authPasswordWrap').style.display='none';
+$('authNameWrap').style.display='none';
+if(btn)btn.textContent='Reset Password';
+showAuthError('If this email has an account, a reset code has been sent.');
+return;
+}
+if(authMode==='forgot'){
+authMode='login';authForgotStep=0;renderAuth();
+showAuthError('Password changed. Please login.');
+return;
+}
+if(authMode==='signup'&&!authAwaitingCode){
+authAwaitingCode=true;renderAuth();
+$('authCodeWrap').style.display='block';
+$('authNameWrap').style.display='none';
+$('authPasswordWrap').style.display='none';
+if($('authCodeSentTo'))$('authCodeSentTo').textContent=phoneEmail;
+if(data.autoFillCode)$('authCode').value=data.autoFillCode;
+if(btn)btn.textContent='Verify Code';
+showAuthError(data.autoFillCode?'Your code has been filled in. Tap Verify Code.':'Verification code sent. Check your email.');
+return;
+}
+if(data.token)localStorage.setItem('cvapay_token',data.token);
+currentUser=data.user||null;
+localStorage.setItem('cvapay_user',JSON.stringify(currentUser));
+authAwaitingCode=false;pendingAuth=null;
+closeAuth();
+if(typeof applyUser==='function')applyUser();
+if(typeof loadRewardsData==='function')loadRewardsData();
+if(typeof loadMyOrders==='function')loadMyOrders();
+}catch(e){
+showAuthError(e.message||'Network error. Please try again.');
+}finally{
+if(btn&&!authAwaitingCode&&authMode!=='forgot'){btn.disabled=false;renderAuth()}
+else if(btn)btn.disabled=false;
+}
+}
+async function resendCode(){
+const phoneEmail=($('authPhoneEmail')?.value||'').trim().toLowerCase();
+if(!phoneEmail)return showAuthError('Please enter your phone or email first.');
+try{
+let res;
+if(authMode==='forgot'){
+res=await fetch('/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phoneEmail})});
+}else{
+if(!pendingAuth)return showAuthError('Please sign up again to get a new code.');
+res=await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...pendingAuth,referralCode:localStorage.getItem('cvapay_referral_code')||''})});
+}
+const data=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(data.error||'Could not resend code.');
+if(data.autoFillCode)$('authCode').value=data.autoFillCode;
+showAuthError('A new code has been sent.');
+}catch(e){showAuthError(e.message||'Network error. Please try again.')}
+}function logout(){
   localStorage.removeItem('cvapay_token');
   localStorage.removeItem('cvapay_user');
   currentUser=null;closeMenu();applyUser();showTab('send');
