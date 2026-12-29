@@ -679,7 +679,28 @@ if(!res.ok)throw new Error(data.error||'Could not resend code.');
 if(data.autoFillCode)$('authCode').value=data.autoFillCode;
 showAuthError('A new code has been sent.');
 }catch(e){showAuthError(e.message||'Network error. Please try again.')}
-}function logout(){
+}function renderAuth(){updateAuthUI()}
+function updateAuthUI(){
+const isLogin=authMode==='login',isSignup=authMode==='signup',isForgot=authMode==='forgot';
+if($('authLogged'))$('authLogged').style.display=currentUser?'block':'none';
+if($('authForm'))$('authForm').style.display=currentUser?'none':'block';
+if(currentUser){
+if($('authNameText'))$('authNameText').textContent=currentUser.name||'';
+if($('authSubText'))$('authSubText').textContent=currentUser.email||formatPhone(currentUser.phone||'');
+if($('authAvatar'))$('authAvatar').innerHTML=avatarHtml();
+}
+if($('authNameWrap'))$('authNameWrap').style.display=(isSignup&&!authAwaitingCode)?'block':'none';
+if($('authPhoneWrap'))$('authPhoneWrap').style.display=authAwaitingCode?'none':'block';
+if($('authPasswordWrap'))$('authPasswordWrap').style.display=((isLogin||isSignup)&&!authAwaitingCode)?'block':'none';
+if($('authCodeWrap'))$('authCodeWrap').style.display=(authAwaitingCode||(isForgot&&authForgotStep>=2))?'block':'none';
+if($('authNewPasswordWrap'))$('authNewPasswordWrap').style.display=(isForgot&&authForgotStep>=2)?'block':'none';
+if($('forgotBtn'))$('forgotBtn').style.display=(isLogin&&!authAwaitingCode)?'block':'none';
+if($('authTabLogin'))$('authTabLogin').classList.toggle('active',isLogin);
+if($('authTabSignup'))$('authTabSignup').classList.toggle('active',isSignup);
+const btn=$('authSubmit');
+if(btn){btn.disabled=false;btn.textContent=authAwaitingCode?'Verify Code':(isForgot?(authForgotStep>=2?'Reset Password':'Send Reset Code'):(isSignup?'Create Account':'Login'))}
+}
+function startForgot(){authMode='forgot';authAwaitingCode=false;authForgotStep=0;updateAuthUI()}function logout(){
   localStorage.removeItem('cvapay_token');
   localStorage.removeItem('cvapay_user');
   currentUser=null;closeMenu();applyUser();showTab('send');
