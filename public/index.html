@@ -589,7 +589,7 @@ async function resendAuthCode(){
   }catch(e){authError(e.message||'Network error. Please try again.')}
 }
 function showAuthError(msg){const e=$('authError');if(e){e.textContent=msg||'';e.style.display=msg?'block':'none'}else if(msg)alert(msg)}
-function updateAuthUI(){renderAuth()}
+function updateAuthUI(){try{renderAuth()}catch(e){}}
 async function submitAuth(){
 const phoneEmail=($('authPhoneEmail')?.value||'').trim().toLowerCase();
 const password=$('authPassword')?.value||'';
