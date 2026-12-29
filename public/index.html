@@ -457,6 +457,20 @@ function openLegal(type){
   if(body)body.style.display='block';
   if($('legalOverlay'))$('legalOverlay').classList.add('open');
 }
+function openLegal(type){
+closeMenu();
+const legalTexts={
+terms:['Terms of Service','<p>By using CvaPay, you agree to provide correct sender and receiver details. You are responsible for checking the receiver name, bank, and account number before paying.</p><p>Transfers are processed after payment is confirmed. Gift cards are paid after verification. Rates shown at the time you create an order apply to that order.</p><p>CvaPay may delay, decline, or cancel a transaction for security, compliance, incorrect details, or suspected fraud. Do not use CvaPay for illegal activity.</p><p>For help, contact support@cvapay.online or WhatsApp +237 689352097.</p>'],
+privacy:['Privacy Policy','<p>CvaPay collects the information you provide, such as your name, phone number, email address, receiver bank details, transaction details, and gift card details submitted for verification.</p><p>We use this information to create your account, process transfers and gift card sales, send receipts and verification codes, prevent fraud, and provide support.</p><p>Payments are processed by licensed payment partners. We do not sell your personal information.</p><p>You may delete your account from your profile. For privacy questions, contact support@cvapay.online.</p>'],
+refund:['Refund Policy','<p>If payment is not completed, no transfer is sent. If payment was taken but the transfer cannot be completed, contact support with your order ID.</p><p>Completed transfers sent to the bank account you confirmed cannot normally be reversed. Gift cards that are invalid, used, or already redeemed will be declined.</p><p>Approved refunds are returned through the original payment method where possible. Processing time depends on the payment partner and your bank.</p>'],
+aml:['Compliance & AML','<p>CvaPay may request identification or additional information to comply with anti-money-laundering and fraud-prevention requirements.</p><p>Transactions may be reviewed, delayed, declined, or reported where required by law. Only send money and sell gift cards that belong to you.</p>'],
+fees:['Rates & Fees','<p>The exchange rate shown before you create an order is the rate used for that order. The amount the receiver gets is shown before payment.</p><p>Your bank, card issuer, or mobile money provider may charge its own fees. Gift card rates are shown per $1 before you submit a card.</p>']
+};
+const item=legalTexts[type]||legalTexts.terms;
+$('legalTitle').textContent=item[0];
+$('legalBody').innerHTML=item[1];
+$('legalOverlay').classList.add('open');
+}
 function closeLegal(){if($('legalOverlay'))$('legalOverlay').classList.remove('open')}
 function applyUser(){
   const loggedIn=!!currentUser;
