@@ -492,7 +492,9 @@ function updateAuthUI(){
     :(isLogin?'New to CvaPay? <a href="#" onclick="setAuthMode(\'register\');return false">Create account</a>'
             :'Already have an account? <a href="#" onclick="setAuthMode(\'login\');return false">Login</a>');
   if($('forgotLink'))$('forgotLink').style.display=isLogin?'':'none';
-  if($('authError'))$('authError').textContent='';
+  if($('authError'))$('authError').textContent='';$('authPhoneWrap').style.display=authAwaitingCode?'none':'';
+$('authTabLogin').classList.toggle('active',isLogin);
+$('authTabSignup').classList.toggle('active',!isLogin&&!isForgot);
 }
 function togglePassword(id,btn){
   const input=$(id||'authPassword');if(!input)return;
