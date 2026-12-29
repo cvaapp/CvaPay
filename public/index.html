@@ -581,13 +581,25 @@ function requireLogin(){
   if(currentUser)return true;
   openAuth('login');
   return false;
+}function showTab(tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const view=$('view-'+tab)||$('view-home');
+  if(view)view.classList.add('active');
+  document.querySelectorAll('.tabs button,.bn').forEach(b=>b.classList.remove('active'));
+  const cap=tab.charAt(0).toUpperCase()+tab.slice(1);
+  if($('tab'+cap))$('tab'+cap).classList.add('active');
+  if($('bn'+cap))$('bn'+cap).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(tab==='track'&&typeof loadOrders==='function')loadOrders();
+  if(tab==='rewards'&&typeof loadRewards==='function')loadRewards();
+  if(tab==='profile'&&typeof loadProfile==='function')loadProfile();
 }function initApp(){
   if($('currencySelect'))$('currencySelect').value=CUR;
   if($('sendCurrency'))$('sendCurrency').value=CUR;
   document.querySelectorAll('[data-currency]').forEach(el=>{
     el.classList.toggle('active',el.dataset.currency===CUR);
   });
-  applyUser();
+  applyUser();showTab('home');
   if(typeof changeCurrency==='function')changeCurrency(CUR);
   if(typeof loadBanks==='function')loadBanks();
   if(currentUser&&typeof loadRewards==='function')loadRewards();
