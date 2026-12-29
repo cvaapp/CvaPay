@@ -701,6 +701,11 @@ const btn=$('authSubmit');
 if(btn){btn.disabled=false;btn.textContent=authAwaitingCode?'Verify Code':(isForgot?(authForgotStep>=2?'Reset Password':'Send Reset Code'):(isSignup?'Create Account':'Login'))}
 }
 function startForgot(){authMode='forgot';authAwaitingCode=false;authForgotStep=0;updateAuthUI()}function logout(){
+localStorage.removeItem('cvapay_token');
+localStorage.removeItem('cvapay_user');
+currentUser=null;authMode='login';authAwaitingCode=false;authForgotStep=0;
+closeMenu();closeAuth();applyUser();updateAuthUI();
+}function logout(){
   localStorage.removeItem('cvapay_token');
   localStorage.removeItem('cvapay_user');
   currentUser=null;closeMenu();applyUser();showTab('send');
