@@ -19,6 +19,7 @@ const TELEGRAM_BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN||"";
 const TELEGRAM_CHAT_ID=process.env.TELEGRAM_CHAT_ID||"";
 const RESEND_API_KEY=process.env.RESEND_API_KEY||"";
 const EMAIL_FROM=process.env.EMAIL_FROM||"CvaPay <onboarding@resend.dev>";
+const REFERRER_BONUS=500,FRIEND_BONUS=200,REFERRAL_MIN_NGN=10000;
 
 const attempts={};
 function rateLimit(max){return(req,res,next)=>{
@@ -50,22 +51,89 @@ function makeId(prefix){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=
 function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_SECRET,{expiresIn:'30d'})}
 function authUser(req){try{const t=(req.headers.authorization||'').replace('Bearer ','');return t?jwt.verify(t,JWT_SECRET):null}catch(e){return null}}
 function safeOrder(o){const s={...o};delete s.cardCode;delete s.cardImage;return s}
-function publicUser(u){return{name:u.name,phoneEmail:u.phoneEmail,profileImage:u.profileImage||''}}
+function ensureBonus(u){if(!u.bonus)u.bonus={available:0,pending:0,totalEarned:0,totalUsed:0,history:[],notifications:[]};u.bonus.history=u.bonus.history||[];u.bonus.notifications=u.bonus.notifications||[];return u.bonus}
+function makeReferralCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];const code='CVA-'+c;return users.find(u=>u.referralCode===code)?makeReferralCode():code}
+function ensureReferralCode(u){ensureBonus(u);if(!u.referralCode)u.referralCode=makeReferralCode();return u.referralCode}
+function addNotification(u,title,message){ensureBonus(u);u.bonus.notifications.unshift({id:Date.now()+Math.random(),title,message,read:false,createdAt:new Date().toISOString()});u.bonus.notifications=u.bonus.notifications.slice(0,50)}
+function addBonusHistory(u,type,amount,status,orderId,description){ensureBonus(u);u.bonus.history.unshift({id:Date.now()+Math.random(),type,amount,status,orderId:orderId||'',description,createdAt:new Date().toISOString()})}
+function publicUser(u){ensureReferralCode(u);return{name:u.name,phoneEmail:u.phoneEmail,profileImage:u.profileImage||'',referralCode:u.referralCode,referralLink:'https://cvapay.online/?ref='+u.referralCode,bonusAvailable:u.bonus.available,bonusPending:u.bonus.pending,unreadNotifications:u.bonus.notifications.filter(n=>!n.read).length}}
 function maskAccount(a){a=String(a||'');return a.length>4?'******'+a.slice(-4):a}
 
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}}):null;
 let orders=[],users=[],otps={},resetOtps={};
 async function saveOrder(order){if(!pool||!order)return;try{await pool.query(`insert into app_orders(id,data,status,updated_at) values($1,$2,$3,now()) on conflict(id) do update set data=$2,status=$3,updated_at=now()`,[order.id,JSON.stringify(order),order.status])}catch(e){console.log('[DB SAVE ORDER]',e.message)}}
-async function saveUser(u){if(!pool||!u)return;try{await pool.query(`insert into app_users(phone_email,name,password,profile_image,beneficiaries) values($1,$2,$3,$4,$5) on conflict(phone_email) do update set name=$2,password=$3,profile_image=$4,beneficiaries=$5`,[u.phoneEmail,u.name,u.password,u.profileImage||'',JSON.stringify(u.beneficiaries||[])])}catch(e){console.log('[DB SAVE USER]',e.message)}}
+async function saveUser(u){if(!pool||!u)return;ensureReferralCode(u);try{await pool.query(`insert into app_users(phone_email,name,password,profile_image,beneficiaries,referral_code,referred_by,bonus) values($1,$2,$3,$4,$5,$6,$7,$8) on conflict(phone_email) do update set name=$2,password=$3,profile_image=$4,beneficiaries=$5,referral_code=$6,referred_by=$7,bonus=$8`,[u.phoneEmail,u.name,u.password,u.profileImage||'',JSON.stringify(u.beneficiaries||[]),u.referralCode,u.referredBy||'',JSON.stringify(u.bonus)])}catch(e){console.log('[DB SAVE USER]',e.message)}}
 async function loadData(){if(!pool)return;try{
 await pool.query(`alter table app_users add column if not exists profile_image text default ''`);
 await pool.query(`alter table app_users add column if not exists beneficiaries jsonb default '[]'`);
+await pool.query(`alter table app_users add column if not exists referral_code text default ''`);
+await pool.query(`alter table app_users add column if not exists referred_by text default ''`);
+await pool.query(`alter table app_users add column if not exists bonus jsonb default '{}'`);
 const o=await pool.query(`select data from app_orders order by created_at asc`);orders=o.rows.map(r=>r.data);
-const u=await pool.query(`select phone_email,name,password,profile_image,beneficiaries from app_users`);
-users=u.rows.map(r=>({phoneEmail:r.phone_email,name:r.name,password:r.password,profileImage:r.profile_image||'',beneficiaries:r.beneficiaries||[]}));
+const u=await pool.query(`select phone_email,name,password,profile_image,beneficiaries,referral_code,referred_by,bonus from app_users`);
+users=u.rows.map(r=>({phoneEmail:r.phone_email,name:r.name,password:r.password,profileImage:r.profile_image||'',beneficiaries:r.beneficiaries||[],referralCode:r.referral_code||'',referredBy:r.referred_by||'',bonus:r.bonus||{}}));
+for(const user of users){ensureReferralCode(user);await saveUser(user)}
 console.log(`[DB] orders=${orders.length} users=${users.length}`);
 }catch(e){console.log('[DB LOAD]',e.message)}}
 setInterval(()=>orders.forEach(saveOrder),30000);
+
+async function applyBonusToOrder(req,order){
+  if(!req.body.useBonus||!order.owner)return 0;
+  const u=users.find(x=>x.phoneEmail===order.owner);if(!u)return 0;
+  ensureBonus(u);
+  const used=Math.min(Number(u.bonus.available||0),Number(order.amountNGN||0));
+  if(used<=0)return 0;
+  u.bonus.available-=used;u.bonus.totalUsed+=used;
+  order.baseAmountNGN=order.amountNGN;order.bonusUsed=used;order.amountNGN+=used;
+  addBonusHistory(u,'used',-used,'used',order.id,'Bonus added to receiver amount');
+  addNotification(u,'Bonus used',`₦${used.toLocaleString()} bonus was added to order ${order.id}.`);
+  await saveUser(u);return used;
+}
+async function refundBonus(order){
+  if(!order||!order.bonusUsed||order.bonusRefunded||!order.owner)return;
+  const u=users.find(x=>x.phoneEmail===order.owner);if(!u)return;
+  ensureBonus(u);u.bonus.available+=order.bonusUsed;u.bonus.totalUsed=Math.max(0,u.bonus.totalUsed-order.bonusUsed);
+  order.bonusRefunded=true;
+  addBonusHistory(u,'refund',order.bonusUsed,'available',order.id,'Bonus refunded because order was cancelled');
+  addNotification(u,'Bonus refunded',`₦${order.bonusUsed.toLocaleString()} bonus was returned to your wallet.`);
+  await saveUser(u);await saveOrder(order);
+}
+async function awardReferralBonus(order){
+  try{
+    if(!order||!order.owner||Number(order.baseAmountNGN||order.amountNGN)<REFERRAL_MIN_NGN)return;
+    const friend=users.find(u=>u.phoneEmail===order.owner);
+    if(!friend||!friend.referredBy||friend.referredBy===friend.phoneEmail)return;
+    ensureBonus(friend);
+    if(friend.bonus.history.find(h=>h.type==='friend_bonus'))return;
+    const referrer=users.find(u=>u.phoneEmail===friend.referredBy);
+    if(!referrer)return;
+    ensureBonus(referrer);
+    friend.bonus.available+=FRIEND_BONUS;friend.bonus.totalEarned+=FRIEND_BONUS;
+    addBonusHistory(friend,'friend_bonus',FRIEND_BONUS,'available',order.id,'Welcome referral bonus');
+    addNotification(friend,'Bonus earned',`₦${FRIEND_BONUS} bonus added to your CvaPay wallet.`);
+    referrer.bonus.available+=REFERRER_BONUS;referrer.bonus.totalEarned+=REFERRER_BONUS;
+    addBonusHistory(referrer,'referrer_bonus',REFERRER_BONUS,'available',order.id,'Your referral completed a first transaction');
+    addNotification(referrer,'Referral bonus earned',`₦${REFERRER_BONUS} bonus added to your CvaPay wallet.`);
+    await saveUser(friend);await saveUser(referrer);
+    sendWhatsApp(`REFERRAL BONUS PAID\nReferrer: ${referrer.name} +₦${REFERRER_BONUS}\nFriend: ${friend.name} +₦${FRIEND_BONUS}\nOrder: ${order.id}`);
+  }catch(e){console.log('[REFERRAL BONUS]',e.message)}
+}
+async function notifyOrderOwner(order,title,message){
+  const owner=users.find(u=>u.phoneEmail===order.owner);
+  if(owner){addNotification(owner,title,message);await saveUser(owner)}
+}
+async function failOrder(order,reason){
+  if(!order||["paid_card","payout_processing","payout_sent"].includes(order.status))return false;
+  order.status="payment_not_received";
+  order.declineReason=reason||"Payment was not completed. Please try again.";
+  await refundBonus(order);
+  await saveOrder(order);
+  await notifyOrderOwner(order,'Payment failed',`Order ${order.id}: ${order.declineReason}`);
+  sendTxEmail(order,'CvaPay Payment Failed: '+order.id,'Payment Not Completed',order.declineReason);
+  sendWhatsApp(`PAYMENT FAILED Order ${order.id}\nReason: ${order.declineReason}`);
+  return true;
+}
+
 function requireAdmin(req,res,next){const pwd=req.headers['x-admin-password']||req.body?.adminPassword||req.body?.adminKey;
 if(ADMIN_PASSWORD&&pwd&&pwd.length===ADMIN_PASSWORD.length&&crypto.timingSafeEqual(Buffer.from(pwd),Buffer.from(ADMIN_PASSWORD)))return next();
 return res.status(401).json({error:"Unauthorized - Admin only"})}
@@ -126,6 +194,36 @@ try{await axios.post('https://api.resend.com/emails',
 console.log('[EMAIL SENT]',order.id,subject);
 }catch(e){console.log('[EMAIL ERROR]',order.id,e.response?.data||e.message)}}
 
+async function performPayout(order){
+  if(order.status==="payout_sent")return{success:true,alreadySent:true};
+  if(order.status==="payout_processing")return{success:false,error:"Payout already processing"};
+  if(order.status!=="paid_card"&&order.status!=="admin_approved")return{success:false,error:"Order not paid yet: "+order.status};
+  if(!order.verifiedManually&&!order.verifiedViaFlutterwave)return{success:false,error:"SAFETY BLOCK: Verify account first"};
+  const prevStatus=order.status;
+  order.status="payout_processing";await saveOrder(order);
+  try{
+    const r=await axios.post('https://api.flutterwave.com/v3/transfers',
+      {account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,
+       narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},
+      {headers:{Authorization:`Bearer ${FLW_SECRET}`},timeout:30000});
+    order.flwTransferId=r.data?.data?.id||"";order.flwTransferStatus=r.data?.data?.status||"";
+    order.status="payout_sent";order.paidAt=new Date().toISOString();await saveOrder(order);
+    await awardReferralBonus(order);
+    await notifyOrderOwner(order,'Money delivered',`Order ${order.id}: ₦${Number(order.amountNGN).toLocaleString()} was sent to ${order.receiverName}.`);
+    sendTxEmail(order,'CvaPay Money Delivered: '+order.id,'Money Delivered','The receiver bank account has been credited successfully.');
+    sendWhatsApp(`AUTO PAYOUT SENT Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
+    return{success:true};
+  }catch(e){
+    order.status=prevStatus;order.payoutError=e.response?.data?.message||e.message;await saveOrder(order);
+    sendWhatsApp(`⚠️ AUTO PAYOUT FAILED Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName}\nReason: ${order.payoutError}\nCheck Flutterwave NGN balance, then payout manually from admin.`);
+    return{success:false,error:"Payout failed",details:e.response?.data||e.message};
+  }
+}
+async function autoPayoutTransfer(order){
+  if(order.type==="giftcard")return{success:false,error:"Gift cards are manual"};
+  return performPayout(order);
+}
+
 app.get('/health',(req,res)=>res.json({ok:true}));
 app.get('/currencies',(req,res)=>res.json(Object.entries(CURRENCIES).map(([code,c])=>({code,...c,rate:rates[code]||null,marketRate:marketRates[code]||null}))));
 app.get('/giftcards',(req,res)=>res.json(Object.entries(GIFTCARDS).map(([name,rate])=>({name,rate}))));
@@ -138,11 +236,12 @@ app.get('/robots.txt',(req,res)=>{res.type('text/plain');res.send(`User-agent: *
 
 app.post('/auth/signup',rateLimit(10),async(req,res)=>{
 const name=(req.body.name||"").trim(),phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),password=req.body.password||"";
+const referralCode=String(req.body.referralCode||req.body.ref||"").trim().toUpperCase();
 if(!name||!phoneEmail||!password)return res.status(400).json({error:"Fill all fields"});
 if(password.length<6)return res.status(400).json({error:"Password must be at least 6 characters"});
 if(users.find(u=>u.phoneEmail===phoneEmail))return res.status(400).json({error:"Account already exists. Please Sign In."});
 const code=String(crypto.randomInt(100000,1000000));
-otps[phoneEmail]={code,name,password,time:Date.now(),tries:0};
+otps[phoneEmail]={code,name,password,referralCode,time:Date.now(),tries:0};
 const isEmail=phoneEmail.includes('@');
 if(isEmail&&RESEND_API_KEY){
 try{await sendOtpEmail(phoneEmail,code);
@@ -157,10 +256,12 @@ if(Date.now()-o.time>10*60*1000){delete otps[phoneEmail];return res.status(400).
 if(o.code!==code){o.tries++;if(o.tries>=5)delete otps[phoneEmail];
 return res.status(400).json({error:"Wrong code"})}
 if(users.find(u=>u.phoneEmail===phoneEmail))return res.status(400).json({error:"Account already exists. Please Sign In."});
-const user={name:o.name,phoneEmail,password:await bcrypt.hash(o.password,10),profileImage:'',beneficiaries:[]};
+const referrer=o.referralCode?users.find(u=>ensureReferralCode(u)===o.referralCode&&u.phoneEmail!==phoneEmail):null;
+const user={name:o.name,phoneEmail,password:await bcrypt.hash(o.password,10),profileImage:'',beneficiaries:[],referralCode:makeReferralCode(),referredBy:referrer?referrer.phoneEmail:'',bonus:{available:0,pending:0,totalEarned:0,totalUsed:0,history:[],notifications:[]}};
 users.push(user);await saveUser(user);delete otps[phoneEmail];
+if(referrer){addNotification(referrer,'New referral',`${user.name} joined CvaPay using your referral code.`);await saveUser(referrer)}
 sendWelcomeEmail(user);
-sendWhatsApp(`New CvaPay User: ${o.name} (${phoneEmail})`);
+sendWhatsApp(`New CvaPay User: ${o.name} (${phoneEmail})${referrer?' Referred by '+referrer.name:''}`);
 res.json({success:true,token:signUser(user),user:publicUser(user)})});
 app.post('/auth/login',rateLimit(20),async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase(),password=req.body.password||"";
@@ -168,7 +269,8 @@ const u=users.find(x=>x.phoneEmail===phoneEmail);
 if(!u)return res.status(400).json({error:"Wrong phone/email or password"});
 const ok=u.password.startsWith('$2')?await bcrypt.compare(password,u.password):u.password===password;
 if(!ok)return res.status(400).json({error:"Wrong phone/email or password"});
-if(!u.password.startsWith('$2')){u.password=await bcrypt.hash(password,10);await saveUser(u)}
+if(!u.password.startsWith('$2'))u.password=await bcrypt.hash(password,10);
+ensureReferralCode(u);await saveUser(u);
 res.json({success:true,token:signUser(u),user:publicUser(u)})});
 app.post('/auth/forgot',rateLimit(10),async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
@@ -191,8 +293,9 @@ const u=users.find(x=>x.phoneEmail===phoneEmail);
 if(!u)return res.status(404).json({error:"Account not found"});
 u.password=await bcrypt.hash(password,10);await saveUser(u);delete resetOtps[phoneEmail];
 res.json({success:true,message:"Password changed. Please login."})});
-app.get('/auth/me',(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
+app.get('/auth/me',async(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
+ensureReferralCode(u);await saveUser(u);
 res.json({success:true,user:publicUser(u)})});
 app.post('/auth/profile-image',async(req,res)=>{
 const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
@@ -211,6 +314,25 @@ orders.forEach(o=>{if(o.owner===a.phoneEmail)o.owner=''});
 if(pool){try{await pool.query(`delete from app_users where phone_email=$1`,[a.phoneEmail])}catch(e){}}
 sendWhatsApp(`Account deleted: ${a.phoneEmail}`);
 res.json({success:true,message:"Account deleted"})});
+
+app.get('/referrals/me',async(req,res)=>{
+const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
+const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
+ensureReferralCode(u);await saveUser(u);
+const myReferrals=users.filter(x=>x.referredBy===u.phoneEmail).map(x=>{
+ensureBonus(x);
+const completed=x.bonus.history.some(h=>h.type==='friend_bonus');
+return{name:x.name,status:completed?'completed':'joined',bonusEarned:completed?REFERRER_BONUS:0}});
+res.json({success:true,referralCode:u.referralCode,referralLink:'https://cvapay.online/?ref='+u.referralCode,
+wallet:{available:u.bonus.available,pending:u.bonus.pending,totalEarned:u.bonus.totalEarned,totalUsed:u.bonus.totalUsed},
+stats:{friendsJoined:myReferrals.length,completed:myReferrals.filter(r=>r.status==='completed').length,totalEarned:u.bonus.totalEarned},
+referrals:myReferrals,history:u.bonus.history,notifications:u.bonus.notifications,
+rules:{referrerBonus:REFERRER_BONUS,friendBonus:FRIEND_BONUS,minimumNGN:REFERRAL_MIN_NGN}})});
+app.post('/referrals/notifications/read',async(req,res)=>{
+const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
+const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
+ensureBonus(u);u.bonus.notifications.forEach(n=>n.read=true);await saveUser(u);
+res.json({success:true})});
 
 app.get('/banks-ng',async(req,res)=>{try{const r=await axios.get('https://api.flutterwave.com/v3/banks/NG',{headers:{Authorization:`Bearer ${FLW_SECRET}`}});res.json(r.data.data)}catch(e){res.status(500).json({error:"Could not load banks"})}});
 app.post('/resolve-account',rateLimit(60),async(req,res)=>{
@@ -231,10 +353,11 @@ if(!receiverName||!receiverName.trim())return res.status(400).json({error:"Pleas
 if(amountSend<CURRENCIES[currency].min)return res.status(400).json({error:`Minimum is ${CURRENCIES[currency].min} ${currency}`});
 const rate=rates[currency],amountNGN=Math.floor(amountSend*rate),finalReceiverName=(verifiedName||receiverName).trim();
 if(amountNGN>5000000)return res.status(400).json({error:"Amount too large. Contact support on WhatsApp."});
-const order={id:makeId("CVA"),type:"transfer",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Card",flwTxRef:"",flwId:""};
+const order={id:makeId("CVA"),type:"transfer",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency,amountSend,amountXAF:amountSend,amountNGN,baseAmountNGN:amountNGN,bonusUsed:0,rate,fee:0,status:"waiting_payment",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Card",flwTxRef:"",flwId:""};
+await applyBonusToOrder(req,order);
 orders.push(order);await saveOrder(order);
 sendTxEmail(order,'CvaPay Order Created: '+order.id,'Order Created','Your transfer order has been created. Please complete payment to continue.');
-sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountSend} ${currency}\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${amountNGN} NGN @ ${rate}\nWaiting for payment.`);
+sendWhatsApp(`New Order ${order.id}\n${senderName} (${senderPhone}) sends ${amountSend} ${currency}\nReceiver: ${finalReceiverName} - ${receiverAccount} gets ${order.amountNGN} NGN @ ${rate}${order.bonusUsed?`\nBonus added: ₦${order.bonusUsed}`:''}\nWaiting for payment.`);
 res.json({success:true,order:safeOrder(order)})});
 
 app.post('/giftcard/create',rateLimit(20),async(req,res)=>{
@@ -246,10 +369,11 @@ if(amountSend>1000)return res.status(400).json({error:"Maximum gift card is $100
 if(!cardCode||String(cardCode).trim().length<6)return res.status(400).json({error:"Enter gift card code"});
 if(!receiverAccount||!receiverBankCode||!receiverName)return res.status(400).json({error:"Verify your bank account first"});
 const rate=GIFTCARDS[cardBrand],amountNGN=Math.floor(amountSend*rate),finalReceiverName=(verifiedName||receiverName).trim();
-const order={id:makeId("GC"),type:"giftcard",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency:"USD",amountSend,amountXAF:amountSend,amountNGN,rate,fee:0,status:"giftcard_pending",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Gift Card",cardBrand,cardCode:String(cardCode).trim(),cardImage:cardImage||"",flwTxRef:"",flwId:""};
+const order={id:makeId("GC"),type:"giftcard",receiptId:makeId("RCP"),senderName,senderPhone,senderEmail:senderEmail||"",owner:owner?owner.phoneEmail:"",receiverName:finalReceiverName,receiverAccount:String(receiverAccount).trim(),receiverBankCode,receiverBankName:receiverBankName||"",currency:"USD",amountSend,amountXAF:amountSend,amountNGN,baseAmountNGN:amountNGN,bonusUsed:0,rate,fee:0,status:"giftcard_pending",createdAt:new Date().toISOString(),declineReason:"",paidAt:null,verifiedManually:false,verifiedViaFlutterwave:true,verifiedName:finalReceiverName,payMethod:"Gift Card",cardBrand,cardCode:String(cardCode).trim(),cardImage:cardImage||"",flwTxRef:"",flwId:""};
+await applyBonusToOrder(req,order);
 orders.push(order);await saveOrder(order);
 sendTxEmail(order,'CvaPay Gift Card Submitted: '+order.id,'Gift Card Submitted','We received your gift card and are verifying it. This usually takes 5-30 minutes.');
-sendWhatsApp(`GIFT CARD ORDER ${order.id}\n${senderName} (${senderPhone})\n${cardBrand} $${amountSend} @ ${rate} = ${amountNGN} NGN\nReceiver: ${finalReceiverName} - ${receiverAccount}`);
+sendWhatsApp(`GIFT CARD ORDER ${order.id}\n${senderName} (${senderPhone})\n${cardBrand} $${amountSend} @ ${rate} = ${order.amountNGN} NGN${order.bonusUsed?`\nBonus added: ₦${order.bonusUsed}`:''}\nReceiver: ${finalReceiverName} - ${receiverAccount}`);
 res.json({success:true,order:safeOrder(order)})});
 
 app.post('/pay-card/init',async(req,res)=>{
@@ -260,20 +384,58 @@ if(!FLW_PUBLIC)return res.status(500).json({error:"FLUTTERWAVE_PUBLIC_KEY not se
 const currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF,tx_ref=order.id+'-'+Date.now();
 order.flwTxRef=tx_ref;order.status="waiting_card_payment";await saveOrder(order);
 res.json({success:true,config:{public_key:FLW_PUBLIC,tx_ref,amount,currency,payment_options:CURRENCIES[currency]?.options||"card",customer:{email:payerEmail||"customer@cvapay.online",name:payerName||order.senderName||"CvaPay Customer",phone_number:payerPhone||order.senderPhone||""},customizations:{title:"CvaPay",description:`Pay ${amount} ${currency} for ${order.amountNGN} NGN`},meta:{orderId:order.id}}})});
+
 app.post('/pay-card/verify',async(req,res)=>{
 const{orderId,transaction_id}=req.body,order=orders.find(o=>o.id===orderId);
 if(!order)return res.status(404).json({error:"Order not found"});
-if(order.status==="paid_card"||order.status==="payout_sent")return res.json({success:true,status:order.status,order:safeOrder(order)});
-if(!transaction_id)return res.status(400).json({error:"Missing transaction_id"});
+if(order.status==="payout_sent"||order.status==="payout_processing")return res.json({success:true,status:order.status,order:safeOrder(order)});
+if(order.status==="paid_card"){
+  const payout=await autoPayoutTransfer(order);
+  return res.json({success:true,status:order.status,payout,order:safeOrder(order)});
+}
+if(!transaction_id){
+  await failOrder(order,"Payment was not completed. Please try again.");
+  return res.json({success:false,status:order.status,order:safeOrder(order)});
+}
 try{const r=await axios.get(`https://api.flutterwave.com/v3/transactions/${transaction_id}/verify`,{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
 const d=r.data?.data,currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF;
 const valid=d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency;
-if(!valid)return res.status(400).json({error:"Payment not verified",flwStatus:d?.status});
+if(!valid){
+  await failOrder(order,"Payment failed or was not completed on Flutterwave. Please try again.");
+  return res.json({success:false,status:order.status,flwStatus:d?.status,order:safeOrder(order)});
+}
 order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;order.payMethod=d.payment_type||"Card";await saveOrder(order);
-sendTxEmail(order,'CvaPay Payment Received: '+order.id,'Payment Received','Your payment was successful. We are now processing payout to the receiver bank.');
-sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}\n${amount} ${currency}\nPay ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
+sendWhatsApp(`PAYMENT VERIFIED Order ${order.id}\n${amount} ${currency}\nAuto payout starting: ${order.amountNGN} NGN to ${order.receiverName} - ${order.receiverAccount}`);
+const payout=await autoPayoutTransfer(order);
+res.json({success:true,status:order.status,payout,order:safeOrder(order)});
+}catch(e){
+  console.log('[VERIFY ERROR]',e.response?.data||e.message);
+  res.status(500).json({error:"Verification failed. Please contact support if you were debited.",details:e.response?.data?.message||e.message});
+}});
+
+app.post('/pay-card/failed',async(req,res)=>{
+const{orderId,transaction_id,reason}=req.body;
+const order=orders.find(o=>o.id===orderId);
+if(!order)return res.status(404).json({error:"Order not found"});
+if(["paid_card","payout_processing","payout_sent"].includes(order.status)){
+  return res.json({success:true,status:order.status,order:safeOrder(order)});
+}
+if(transaction_id){
+  try{
+    const r=await axios.get(`https://api.flutterwave.com/v3/transactions/${transaction_id}/verify`,
+      {headers:{Authorization:`Bearer ${FLW_SECRET}`}});
+    const d=r.data?.data,currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF;
+    if(d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency){
+      order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;order.payMethod=d.payment_type||"Card";
+      await saveOrder(order);
+      const payout=await autoPayoutTransfer(order);
+      return res.json({success:true,status:order.status,payout,order:safeOrder(order)});
+    }
+  }catch(e){console.log('[PAYMENT FAILED CHECK]',e.response?.data||e.message)}
+}
+await failOrder(order,reason||"Payment was cancelled or not completed. Please try again.");
 res.json({success:true,status:order.status,order:safeOrder(order)});
-}catch(e){res.status(500).json({error:"Verification failed",details:e.response?.data?.message||e.message})}});
+});
 
 function myOrdersFor(u){return orders.filter(o=>o.owner===u.phoneEmail.toLowerCase())}
 app.get('/my-orders',(req,res)=>{const u=authUser(req);if(!u)return res.status(401).json({error:"Login first"});
@@ -284,6 +446,7 @@ const idx=orders.findIndex(o=>o.id===req.params.id);
 if(idx===-1)return res.status(404).json({error:"Order not found"});
 if(!myOrdersFor(u).find(o=>o.id===req.params.id))return res.status(403).json({error:"This order is not yours"});
 if(['paid_card','admin_approved','payout_processing','payout_sent'].includes(orders[idx].status))return res.status(400).json({error:"Paid order in processing cannot be deleted. Contact support."});
+await refundBonus(orders[idx]);
 orders.splice(idx,1);
 if(pool){try{await pool.query(`delete from app_orders where id=$1`,[req.params.id])}catch(e){}}
 res.json({success:true,message:"Order deleted"})});
@@ -299,7 +462,7 @@ if(!u.beneficiaries.find(x=>x.account===b.account&&x.bankCode===b.bankCode))u.be
 await saveUser(u);
 res.json({success:true,beneficiaries:u.beneficiaries})});
 
-function publicOrder(o){return{id:o.id,type:o.type||"transfer",cardBrand:o.cardBrand||"",receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,rate:o.rate,receiverName:o.receiverName,receiverAccount:maskAccount(o.receiverAccount),receiverBankName:o.receiverBankName,senderName:o.senderName,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod}}
+function publicOrder(o){return{id:o.id,type:o.type||"transfer",cardBrand:o.cardBrand||"",receiptId:o.receiptId,status:o.status,declineReason:o.declineReason,currency:o.currency||"XAF",amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,bonusUsed:o.bonusUsed||0,rate:o.rate,receiverName:o.receiverName,receiverAccount:maskAccount(o.receiverAccount),receiverBankName:o.receiverBankName,senderName:o.senderName,createdAt:o.createdAt,paidAt:o.paidAt,payMethod:o.payMethod}}
 app.get('/payment-status/:orderId',(req,res)=>{const o=orders.find(x=>x.id===req.params.orderId);
 if(!o)return res.status(404).json({error:"Not found"});res.json({status:o.status,order:publicOrder(o)})});
 app.get('/track/:id',(req,res)=>{const o=orders.find(x=>x.id.toLowerCase()===String(req.params.id).toLowerCase());
@@ -307,31 +470,36 @@ if(!o)return res.status(404).json({error:"Order not found"});res.json({success:t
 app.get('/order/:id',(req,res)=>{const o=orders.find(x=>x.id.toLowerCase()===String(req.params.id).toLowerCase());
 if(!o)return res.status(404).json({error:"Order not found"});res.json(publicOrder(o))});
 
-app.post('/webhook/flutterwave',async(req,res)=>{try{const data=req.body?.data;
+app.post('/webhook/flutterwave',async(req,res)=>{
+try{
+const data=req.body?.data;
 if(data?.status==="successful"&&data?.tx_ref&&data?.id){
 const order=orders.find(o=>o.flwTxRef===data.tx_ref);
-if(order&&order.status!=="paid_card"&&order.status!=="payout_sent"){
+if(order&&order.type!=="giftcard"&&order.status!=="payout_sent"&&order.status!=="payout_processing"){
+if(order.status==="paid_card"){
+  await autoPayoutTransfer(order);
+}else{
 const r=await axios.get(`https://api.flutterwave.com/v3/transactions/${data.id}/verify`,{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
 const d=r.data?.data,currency=order.currency||"XAF",amount=order.amountSend||order.amountXAF;
 if(d?.status==="successful"&&d?.tx_ref===order.flwTxRef&&Number(d?.amount)>=Number(amount)&&d?.currency===currency){
-order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;await saveOrder(order);
-sendTxEmail(order,'CvaPay Payment Received: '+order.id,'Payment Received','Your payment was successful. We are now processing payout to the receiver bank.');
-sendWhatsApp(`PAYMENT RECEIVED! Order ${order.id}. Pay ${order.amountNGN} NGN to ${order.receiverName} now.`)}}}
-res.json({ok:true})}catch(e){res.json({ok:true})}});
+order.status="paid_card";order.paidAt=new Date().toISOString();order.flwId=d.id;order.payMethod=d.payment_type||"Card";await saveOrder(order);
+sendWhatsApp(`PAYMENT VERIFIED BY WEBHOOK Order ${order.id}. Auto payout starting.`);
+await autoPayoutTransfer(order);
+}else{
+await failOrder(order,"Payment failed or was not completed on Flutterwave. Please try again.");
+}}}}
+if((data?.status==="failed"||req.body?.event==="charge.failed")&&data?.tx_ref){
+  const failedOrder=orders.find(o=>o.flwTxRef===data.tx_ref);
+  if(failedOrder)await failOrder(failedOrder,"Payment failed on Flutterwave. Please try again.");
+}
+res.json({ok:true});
+}catch(e){console.log('[WEBHOOK]',e.message);res.json({ok:true})}});
 
 async function doPayout(order,res){
-if(order.status==="payout_processing")return res.status(409).json({error:"Payout already processing, wait"});
-if(order.status!=="paid_card"&&order.status!=="admin_approved")return res.status(400).json({error:"Order not paid yet: "+order.status});
-if(!order.verifiedManually&&!order.verifiedViaFlutterwave)return res.status(400).json({error:"SAFETY BLOCK: Verify account first"});
-const prevStatus=order.status;
-order.status="payout_processing";await saveOrder(order);
-try{await axios.post('https://api.flutterwave.com/v3/transfers',{account_bank:order.receiverBankCode,account_number:order.receiverAccount,amount:order.amountNGN,narration:`CvaPay ${order.id}`,currency:"NGN",reference:order.id,debit_currency:"NGN"},{headers:{Authorization:`Bearer ${FLW_SECRET}`}});
-order.status="payout_sent";order.paidAt=new Date().toISOString();await saveOrder(order);
-sendTxEmail(order,'CvaPay Money Delivered: '+order.id,'Money Delivered','The receiver bank account has been credited successfully.');
-sendWhatsApp(`PAYOUT SENT Order ${order.id}\n${order.amountNGN} NGN to ${order.receiverName}`);
-res.json({success:true,order:safeOrder(order)});
-}catch(e){order.status=prevStatus;await saveOrder(order);
-res.status(500).json({error:"Payout failed",details:e.response?.data||e.message})}}
+const result=await performPayout(order);
+if(result.success)return res.json({success:true,order:safeOrder(order)});
+return res.status(500).json({error:result.error||"Payout failed",details:result.details||"",order:safeOrder(order)});
+}
 app.post('/admin-confirm',rateLimit(60),requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
 app.post('/admin/mark-paid',rateLimit(60),requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});doPayout(o,res)});
 app.post('/admin-manual-verify',requireAdmin,async(req,res)=>{const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
@@ -342,10 +510,11 @@ if(o.status!=="giftcard_pending")return res.status(400).json({error:"Only pendin
 o.status="admin_approved";await saveOrder(o);
 sendTxEmail(o,'CvaPay Gift Card Approved: '+o.id,'Gift Card Approved','Your gift card was approved. Payout is being processed.');
 res.json({success:true,order:safeOrder(o)})});
-function declineOrder(req,res){const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
+async function declineOrder(req,res){const o=orders.find(x=>x.id===req.body.orderId);if(!o)return res.status(404).json({error:"Not found"});
 if(["payout_sent","payout_processing","paid_card"].includes(o.status))return res.status(400).json({error:"Cannot decline a paid order: "+o.status});
 o.status="payment_not_received";o.declineReason=req.body.reason||"Payment not received.";
-saveOrder(o);
+await refundBonus(o);await saveOrder(o);
+await notifyOrderOwner(o,'Order declined',`Order ${o.id}: ${o.declineReason}`);
 sendTxEmail(o,'CvaPay Order Update: '+o.id,'Order Declined',o.declineReason);
 res.json({success:true,order:safeOrder(o)})}
 app.post('/admin/decline',requireAdmin,declineOrder);
