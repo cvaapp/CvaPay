@@ -7,12 +7,14 @@
 <meta property="og:title" content="CvaPay | Send Money to Nigeria">
 <meta property="og:description" content="Send money to Nigerian bank accounts and sell gift cards securely. 24/7 support.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://cvapay.online/">
-<meta property="og:image" content="https://i.postimg.cc/hPzsjjRb/IMG-7839.png">
-<link rel="icon" href="https://i.postimg.cc/hPzsjjRb/IMG-7839.png">
+<meta property="og:image" content="https://i.postimg.cc/BnrLXM3b/IMG-7839.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://i.postimg.cc/BnrLXM3b/IMG-7839.png">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/BnrLXM3b/IMG-7839.png">
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0a1a2e">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CvaPay">
-<link rel="apple-touch-icon" href="https://i.postimg.cc/hPzsjjRb/IMG-7839.png">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/BnrLXM3b/IMG-7839.png">
 <script src="https://checkout.flutterwave.com/v3.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
@@ -37,12 +39,8 @@ input,select{color:#111;-webkit-text-fill-color:#111}
 .card{background:#fff;margin:14px 16px;border-radius:20px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05);border:1px solid #eef1f5}
 .live{font-size:11px;background:#e6f7ef;color:#0a7a42;padding:4px 9px;border-radius:20px;font-weight:700}
 .amount-label{font-size:12px;color:#888;margin:0 0 6px;font-weight:800;letter-spacing:.5px}
-.amount-box{display:flex;align-items:center;justify-content:center;gap:8px}.amount-box span{font-size:28px;font-weight:900}
-.amount-box input{border:0;outline:none;font-size:36px;font-weight:900;width:70px;padding:0}
 .quick{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
 .quick button{padding:8px 14px;border-radius:20px;border:1px solid #e8eaee;background:#fff;font-weight:700;color:#0a1a2e}
-.receive-box{background:#e6f7ef;border-radius:12px;padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
-.receive-box small{color:#666}.receive-box b{font-size:20px;color:#0a7a42}
 label{font-size:12px;font-weight:700;color:#888;margin:16px 0 6px;display:block;text-transform:uppercase;letter-spacing:.4px}
 input,select{width:100%;padding:13px 14px;border:1.5px solid #e8eaee;border-radius:12px;font-size:15px;outline:none;background:#fff}
 input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8}
@@ -73,8 +71,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .auth-tabs button{flex:1;padding:12px;border:0;border-radius:20px;background:transparent;font-weight:800;color:#888}
 .auth-tabs button.active{background:#0a1a2e;color:#fff}.country-select{font-size:14px;font-weight:800;color:#0a1a2e;-webkit-text-fill-color:#0a1a2e}
 #authCode{text-align:center;font-size:26px;font-weight:900;letter-spacing:8px;padding:16px}
-.auth-logo{height:54px;border-radius:10px}
-.auth-title{font-size:24px;font-weight:900;color:#0a1a2e;margin-top:10px}
+.auth-logo{height:54px;border-radius:10px}.auth-title{font-size:24px;font-weight:900;color:#0a1a2e;margin-top:10px}
 .auth-input{border-radius:16px!important;padding:15px 16px!important;background:#f8fafc!important}
 .forgot-link{width:100%;border:0;background:none;color:#0a7a42;font-weight:800;padding:12px 0 2px;text-align:right}
 .profile-card{background:linear-gradient(135deg,#0a1a2e,#12365e);color:#fff;border-radius:24px;padding:22px;text-align:center;position:relative;overflow:hidden}
@@ -82,8 +79,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .profile-card .muted{color:#b9c6d8}
 .profile-menu{margin-top:16px;border:1px solid #eef1f5;border-radius:20px;overflow:hidden;background:#fff}
 .profile-row{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-bottom:1px solid #eef1f5;background:#fff;text-align:left;font-weight:800;color:#111}
-.profile-row:last-child{border-bottom:0}
-.profile-row small{display:block;color:#888;font-weight:400;margin-top:2px}
+.profile-row:last-child{border-bottom:0}.profile-row small{display:block;color:#888;font-weight:400;margin-top:2px}
 .profile-row .chev{margin-left:auto;color:#bbb;font-size:20px}
 .profile-icon{width:42px;height:42px;border-radius:50%;background:#e6f7ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .profile-icon.navy{background:#eef1f5}.profile-icon.red{background:#fdecea}
@@ -127,14 +123,16 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .legal-item{display:flex;justify-content:space-between;width:100%;padding:15px 2px;border:0;border-bottom:1px solid #eef1f5;background:#fff;font-size:15px;font-weight:600;text-align:left;color:#111}
 .legal-text{font-size:14px;line-height:1.7;color:#444}.legal-text h4{color:#111;margin:16px 0 6px}.legal-text p{margin-bottom:10px}
 .back-btn{border:0;background:#eef1f5;padding:8px 14px;border-radius:20px;font-weight:800;margin-bottom:14px;display:block}
-.home-wrap{padding:16px}
-.home-head{display:flex;justify-content:space-between;align-items:center}
+.home-wrap{padding:16px}.home-head{display:flex;justify-content:space-between;align-items:center}
 .home-head small{color:#888}.home-head h2{font-size:24px;color:#0a1a2e}
 .bell{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e8eaee;display:flex;align-items:center;justify-content:center}
-.hero{margin-top:16px;border-radius:24px;padding:22px;color:#fff;background:linear-gradient(135deg,#00b96f,#078a52);position:relative;overflow:hidden}
+.hero{margin-top:16px;border-radius:24px;padding:22px;color:#fff;background:linear-gradient(135deg,#0a1a2e,#078a52 58%,#00b96f);position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(10,26,46,.25)}
 .hero:after{content:'';position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:36px solid rgba(255,255,255,.14)}
-.hero-icon{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.hero h3{font-size:23px}.hero p{opacity:.92;margin:5px 0 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;position:relative;z-index:1}
+.card-brand{font-size:20px;font-weight:900}.card-brand span{color:#7dffc4}
+.chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#ffe9a8,#d4af37)}
+.card-num{font-size:15px;letter-spacing:3px;font-weight:700;margin-top:16px;position:relative;z-index:1}
+.hero h3{font-size:23px;position:relative;z-index:1}.hero p{opacity:.92;margin:5px 0 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
 .ng-pill{display:inline-flex;overflow:hidden;border-radius:4px;border:1px solid rgba(255,255,255,.7);width:30px;height:20px;flex-shrink:0}
 .ng-pill i{flex:1}.ng-pill i:nth-child(1),.ng-pill i:nth-child(3){background:#008751}.ng-pill i:nth-child(2){background:#fff}
 .hero button{position:relative;z-index:1;border:0;background:#fff;color:#0a1a2e;padding:12px 20px;border-radius:24px;font-weight:900}
@@ -148,18 +146,15 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .gc-home-card{background:#fff;border:1px solid #e8eaee;border-radius:18px;padding:16px;cursor:pointer}
 .gc-home-card .art{height:82px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:#f4f6f8}
 .gc-home-card .art img{width:54px;height:54px;object-fit:contain}
-.art-apple{background:linear-gradient(135deg,#eef1f5,#dfe6ee)!important}
-.art-google{background:linear-gradient(135deg,#0a1a2e,#3b2d6b)!important}
-.art-steam{background:linear-gradient(135deg,#171a21,#2a475e)!important}
-.art-xbox{background:linear-gradient(135deg,#107c10,#0a4d0a)!important}
+.art-apple{background:linear-gradient(135deg,#eef1f5,#dfe6ee)!important}.art-google{background:linear-gradient(135deg,#0a1a2e,#3b2d6b)!important}
+.art-steam{background:linear-gradient(135deg,#171a21,#2a475e)!important}.art-xbox{background:linear-gradient(135deg,#107c10,#0a4d0a)!important}
 .gc-home-card small{display:inline-block;margin-top:7px;background:#e6f7ef;color:#0a7a42;padding:4px 8px;border-radius:12px;font-weight:800}
 .trust-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .trust-card{background:#fff;border:1px solid #e8eaee;border-radius:18px;padding:16px}
 .trust-card small{color:#888;display:block;margin-top:4px}
 .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:#fff;border-top:1px solid #e8eaee;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(12px + env(safe-area-inset-bottom));z-index:60}
 .bottom-nav button{border:0;background:none;color:#888;font-size:11px;font-weight:800}
-.bottom-nav span{display:flex;justify-content:center;margin-bottom:3px}
-.bottom-nav button.active{color:#00b96f}
+.bottom-nav span{display:flex;justify-content:center;margin-bottom:3px}.bottom-nav button.active{color:#00b96f}
 .page-head{display:flex;align-items:center;gap:14px;padding:16px 16px 2px}
 .page-head h2{font-size:24px;color:#0a1a2e}.page-head small{color:#888;display:block}
 .back-circle{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e8eaee;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -173,8 +168,7 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .receive-row .big-amt{font-size:30px;font-weight:900;color:#0a1a2e}
 .ngn-pill{display:flex;align-items:center;gap:8px;background:#f4f6f8;border:1px solid #e8eaee;border-radius:24px;padding:10px 14px;font-weight:900}
 .rate-line{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid #eef1f5;font-size:13px;color:#666}
-.section-title{font-size:17px;font-weight:900;color:#0a1a2e}
-.section-sub{font-size:12px;color:#888;margin-top:3px}
+.section-title{font-size:17px;font-weight:900;color:#0a1a2e}.section-sub{font-size:12px;color:#888;margin-top:3px}
 .usd-pill{display:flex;align-items:center;background:#f4f6f8;border:1px solid #e8eaee;border-radius:24px;padding:10px 16px;font-weight:900}
 .filter-row{display:flex;gap:8px;margin:14px 16px 0}
 .filter-row button{flex:1;padding:11px;border-radius:24px;border:1px solid #e8eaee;background:#fff;font-weight:800;color:#666}
@@ -185,11 +179,9 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 .search-row button{border:0;background:#00b96f;color:#fff;border-radius:24px;padding:0 20px;font-weight:900}
 .refresh-btn{border:0;background:#eef1f5;padding:8px 14px;border-radius:20px;font-weight:800;color:#0a1a2e}
 #legalOverlay{z-index:130}#aboutOverlay{z-index:120}
-</style></head>
-<body>
+</style></head><body>
 <div class="top"><img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" class="logo-img" alt="CvaPay">
 <div class="top-right"><button class="avatar-btn" id="avatarBtn" onclick="openMenu()">C</button><button class="menu-btn" onclick="openMenu()">☰</button></div></div>
-
 <div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeMenu()"><div class="drawer">
 <div class="drawer-head"><div class="drawer-user"><div class="drawer-avatar" id="drawerAvatar">C</div><div><b id="drawerName">Welcome to CvaPay</b><br><small id="drawerSub">Login to save your orders</small></div></div><button class="drawer-close" onclick="closeMenu()">✕</button></div>
 <button class="menu-item" onclick="menuGo('home')">Home <span>›</span></button>
@@ -203,7 +195,6 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="menu-item" onclick="aboutCvaPay()">About CvaPay <span>›</span></button>
 <button class="menu-item danger" id="menuLogout" style="display:none" onclick="closeMenu();logout()">Logout <span>›</span></button>
 <div class="drawer-foot">CvaPay<br>PAY • TRANSFER • GROW</div></div></div>
-
 <div class="receipt-overlay" id="aboutOverlay" onclick="if(event.target===this)closeAbout()"><div class="receipt"><div class="sheet-handle"></div>
 <div style="text-align:center"><img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" style="height:52px;border-radius:8px">
 <div style="font-size:20px;font-weight:900;margin-top:8px">About CvaPay</div>
@@ -220,22 +211,19 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="legal-item" onclick="openLegal('fees')"><span>Rates &amp; Fees</span><span>›</span></button></div>
 <button class="btn-light" onclick="closeAbout()">Close</button>
 <div class="muted">CvaPay • Version 1.0<br>PAY • TRANSFER • GROW</div></div></div>
-
 <div class="receipt-overlay" id="legalOverlay" onclick="if(event.target===this)closeLegal()"><div class="receipt"><div class="sheet-handle"></div>
 <button class="back-btn" onclick="closeLegal()">‹ Back</button><b style="font-size:20px" id="legalTitle">Legal</b>
 <div class="muted" style="text-align:left">Last updated: December 2026</div>
 <div class="legal-text" id="legalBody"></div><button class="btn-light" onclick="closeLegal()">Close</button></div></div>
-
 <div id="notifyBanner" class="notify-banner"></div>
 <div class="tabs"><button id="tabSend" onclick="showTab('send')">Send Money</button>
 <button id="tabGift" onclick="showTab('gift')">Gift Cards</button><button id="tabTrack" onclick="showTab('track')">Track</button></div>
-
 <div id="view-home" class="section"><div class="home-wrap">
 <div class="home-head"><div><small id="homeGreeting">Hello, Welcome back</small><h2>Send Money</h2></div>
 <button class="bell" onclick="showTab('track')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div>
-<div class="hero"><div class="hero-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#078a52" stroke-width="2.2"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg></div><h3>Send Money Abroad</h3>
+<div class="hero"><div class="card-top"><div class="card-brand">Cva<span>Pay</span></div><div class="chip"></div></div><h3>Send Money Abroad</h3>
 <p>To Nigeria <span class="ng-pill"><i></i><i></i><i></i></span> Fast, easy, secure</p>
-<button onclick="showTab('send')">Send Now →</button></div>
+<button onclick="showTab('send')">Send Now →</button><div class="card-num">•••• •••• •••• NGN</div></div>
 <div class="quick-actions">
 <button onclick="showTab('send')"><span class="qa-icon qa-green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Send</button>
 <button onclick="showTab('gift')"><span class="qa-icon qa-navy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg></span>Gift Cards</button>
@@ -257,68 +245,44 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button id="nav-send" onclick="showTab('send')"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg></span>Transfer</button>
 <button id="nav-gift" onclick="showTab('gift')"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg></span>Gift Cards</button>
 <button id="nav-profile" onclick="openAuth()"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>Profile</button>
-</nav>
-
-<div id="view-send" class="section">
+</nav><div id="view-send" class="section">
 <div class="page-head"><button class="back-circle" onclick="showTab('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
 <div><h2>Transfer</h2><small>Send money to Nigeria</small></div></div>
-<div class="card">
-<div class="amount-label">YOU SEND</div>
-<div class="amount-row">
-<input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()">
+<div class="card"><div class="amount-label">YOU SEND</div>
+<div class="amount-row"><input id="amountXAF" inputmode="decimal" placeholder="0" oninput="updateCalc()">
 <span id="amountCurrency" style="display:none">XAF</span>
 <select id="currencySelect" class="country-select cur-pill" onchange="changeCurrency(this.value)">
-<option value="XAF">🇨🇲 XAF</option><option value="GHS">🇬🇭 GHS</option>
-<option value="RWF">🇷🇼 RWF</option><option value="UGX">🇺🇬 UGX</option>
-<option value="KES">🇰🇪 KES</option><option value="ZAR">🇿🇦 ZAR</option>
-<option value="XOF">🇨🇮 XOF</option><option value="TZS">🇹🇿 TZS</option>
-<option value="EGP">🇪🇬 EGP</option><option value="ZMW">🇿🇲 ZMW</option>
-<option value="USD">🇺🇸 USD</option><option value="GBP">🇬🇧 GBP</option>
-<option value="EUR">🇪🇺 EUR</option><option value="CAD">🇨🇦 CAD</option>
-<option value="AED">🇦🇪 AED</option><option value="INR">🇮🇳 INR</option>
-<option value="USD">🇷🇺 USD</option><option value="USD">🇨🇳 USD</option>
-<option value="USD">🇯🇵 USD</option><option value="USD">🇵🇰 USD</option>
-<option value="USD">🇧🇩 USD</option><option value="USD">🇵🇭 USD</option>
-<option value="USD">🇮🇩 USD</option><option value="USD">🇸🇬 USD</option>
-<option value="USD">🇸🇦 USD</option><option value="USD">🇶🇦 USD</option></select>
-</div>
-<div class="quick" id="quickBox"></div>
-<div class="muted" id="payMethodsText" style="text-align:left"></div>
+<option value="XAF">🇨🇲 XAF</option><option value="GHS">🇬🇭 GHS</option><option value="RWF">🇷🇼 RWF</option><option value="UGX">🇺🇬 UGX</option>
+<option value="KES">🇰🇪 KES</option><option value="ZAR">🇿🇦 ZAR</option><option value="XOF">🇨🇮 XOF</option><option value="TZS">🇹🇿 TZS</option>
+<option value="EGP">🇪🇬 EGP</option><option value="ZMW">🇿🇲 ZMW</option><option value="USD">🇺🇸 USD</option><option value="GBP">🇬🇧 GBP</option>
+<option value="EUR">🇪🇺 EUR</option><option value="CAD">🇨🇦 CAD</option><option value="AED">🇦🇪 AED</option><option value="INR">🇮🇳 INR</option>
+<option value="USD">🇷🇺 USD</option><option value="USD">🇨🇳 USD</option><option value="USD">🇯🇵 USD</option><option value="USD">🇵🇰 USD</option>
+<option value="USD">🇧🇩 USD</option><option value="USD">🇵🇭 USD</option><option value="USD">🇮🇩 USD</option><option value="USD">🇸🇬 USD</option>
+<option value="USD">🇸🇦 USD</option><option value="USD">🇶🇦 USD</option></select></div>
+<div class="quick" id="quickBox"></div><div class="muted" id="payMethodsText" style="text-align:left"></div>
 <div class="swap-wrap"><span class="swap-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M7 4v13"/><path d="M3 13l4 4 4-4"/><path d="M17 20V7"/><path d="M13 11l4-4 4 4"/></svg></span></div>
 <div class="amount-label">RECEIVER GETS</div>
-<div class="receive-row">
-<div class="big-amt" id="calcReceive">0 NGN</div>
-<div class="ngn-pill"><span class="ng-pill"><i></i><i></i><i></i></span> NGN</div>
-</div>
-<div class="rate-line">
-<span><span id="rateLabel">1 XAF =</span> <b id="liveRate">...</b> NGN</span>
-<span><span class="live">● LIVE</span> <small id="rateUpdated"></small></span>
-</div>
-<div style="display:none"><b id="calcRate">...</b></div>
-</div>
-<div class="card">
-<div class="section-title">Receiver Details</div>
-<div class="section-sub">Nigerian bank account</div>
-<div id="beneficiaryBox"></div>
-<label>Receiver Bank Nigeria</label>
+<div class="receive-row"><div class="big-amt" id="calcReceive">0 NGN</div>
+<div class="ngn-pill"><span class="ng-pill"><i></i><i></i><i></i></span> NGN</div></div>
+<div class="rate-line"><span><span id="rateLabel">1 XAF =</span> <b id="liveRate">...</b> NGN</span>
+<span><span class="live">● LIVE</span> <small id="rateUpdated"></small></span></div>
+<div style="display:none"><b id="calcRate">...</b></div></div>
+<div class="card"><div class="section-title">Receiver Details</div><div class="section-sub">Nigerian bank account</div>
+<div id="beneficiaryBox"></div><label>Receiver Bank Nigeria</label>
 <div class="bank-wrap"><input id="bankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="bankList"></div></div>
 <div id="bankSelected" class="muted" style="text-align:left;display:none">Selected: <b id="bankSelectedName" style="color:#0a7a42"></b></div>
 <label>Account Number</label>
 <div class="row"><input id="receiverAccount" maxlength="10" inputmode="numeric" placeholder="10-digit account number"><button class="verify-btn" id="verifyBtn" onclick="verifyAccount()">Verify</button></div>
 <div class="ok-box" id="verifyBox">✓ <span id="verifiedNameText"></span></div><div class="err-box" id="verifyError"></div>
 <label>Account Name</label><input id="receiverName" readonly placeholder="Verify account to see name">
-<button class="btn-light" id="saveBeneficiaryBtn" onclick="saveCurrentBeneficiary()" style="display:none">Save this receiver</button>
-</div>
-<div class="card">
-<div class="section-title">Your Details</div>
-<div class="section-sub">For receipt and updates</div>
+<button class="btn-light" id="saveBeneficiaryBtn" onclick="saveCurrentBeneficiary()" style="display:none">Save this receiver</button></div>
+<div class="card"><div class="section-title">Your Details</div><div class="section-sub">For receipt and updates</div>
 <label>Your Name</label><input id="senderName" placeholder="Full name">
 <label>Your Phone</label><input id="senderPhone" inputmode="tel" placeholder="Phone number">
 <label>Your Email</label><input id="senderEmail" type="email" placeholder="Email address">
 <button class="cta" id="createBtn" onclick="createOrder()">Continue to Payment →</button>
 <div class="muted" id="minText"></div>
-<div class="muted">By continuing, you agree to our <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('terms')">Terms</button> and <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('privacy')">Privacy Policy</button>.</div>
-</div>
+<div class="muted">By continuing, you agree to our <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('terms')">Terms</button> and <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('privacy')">Privacy Policy</button>.</div></div>
 <div class="card"><b>How it works</b><div class="how" style="margin-top:14px">
 <div><div class="num">1</div><b>Enter amount</b><small>See live rate</small></div>
 <div><div class="num">2</div><b>Pay securely</b><small>Card / Apple Pay / MoMo</small></div>
@@ -330,90 +294,59 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <div class="ref-box"><small style="opacity:.7">ORDER REFERENCE</small><br><b id="payRef"></b></div>
 <button class="cta" id="payBtn" onclick="payWithCard()">Pay Now</button><div class="muted" id="payMsg">Do not close while paying.</div></div>
 <div class="card" id="paidSection" style="display:none"><div class="ok-box" style="display:block">Payment received<br><span id="paidText" style="font-weight:400"></span></div></div></div>
-
 <div id="view-gift" class="section">
 <div class="page-head"><button class="back-circle" onclick="showTab('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
 <div><h2>Gift Cards</h2><small>Sell gift card for NGN</small></div></div>
-<div class="card">
-<div class="section-title">Select Gift Card</div>
-<div class="section-sub">Choose your card brand</div>
-<input type="hidden" id="gcBrand"><div class="gc-picker" id="gcPicker">Loading...</div>
-</div>
-<div class="card">
-<div class="amount-label">CARD AMOUNT</div>
-<div class="amount-row">
-<input id="gcAmount" inputmode="decimal" placeholder="0" oninput="updateGcCalc()">
-<div class="usd-pill">USD</div>
-</div>
+<div class="card"><div class="section-title">Select Gift Card</div><div class="section-sub">Choose your card brand</div>
+<input type="hidden" id="gcBrand"><div class="gc-picker" id="gcPicker">Loading...</div></div>
+<div class="card"><div class="amount-label">CARD AMOUNT</div>
+<div class="amount-row"><input id="gcAmount" inputmode="decimal" placeholder="0" oninput="updateGcCalc()"><div class="usd-pill">USD</div></div>
 <div class="quick"><button onclick="setGcAmt(10)">$10</button><button onclick="setGcAmt(25)">$25</button><button onclick="setGcAmt(50)">$50</button><button onclick="setGcAmt(100)">$100</button><button onclick="setGcAmt(200)">$200</button></div>
 <div class="swap-wrap"><span class="swap-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M7 4v13"/><path d="M3 13l4 4 4-4"/><path d="M17 20V7"/><path d="M13 11l4-4 4 4"/></svg></span></div>
 <div class="amount-label">YOU GET</div>
-<div class="receive-row">
-<div class="big-amt" id="gcReceive">0 NGN</div>
-<div class="ngn-pill"><span class="ng-pill"><i></i><i></i><i></i></span> NGN</div>
-</div>
+<div class="receive-row"><div class="big-amt" id="gcReceive">0 NGN</div>
+<div class="ngn-pill"><span class="ng-pill"><i></i><i></i><i></i></span> NGN</div></div>
 <div class="rate-line"><span>Rate per $1</span><b id="gcRate" style="color:#0a7a42">...</b></div>
-<div class="muted" style="text-align:left">Min $10 • Max $1000 • Paid after verification, usually 5-30 minutes</div>
-</div>
-<div class="card">
-<div class="section-title">Card Details</div>
-<div class="section-sub">Only submit a card you own</div>
+<div class="muted" style="text-align:left">Min $10 • Max $1000 • Paid after verification, usually 5-30 minutes</div></div>
+<div class="card"><div class="section-title">Card Details</div><div class="section-sub">Only submit a card you own</div>
 <label>Gift Card Code</label><input id="gcCode" autocomplete="off" placeholder="Enter card code">
 <label>Card Photo</label>
 <div class="upload-box" onclick="document.getElementById('gcImageInput').click()">Tap to upload clear photo<img id="gcImagePreview" style="display:none"></div>
 <input type="file" id="gcImageInput" accept="image/*" style="display:none" onchange="handleGcImage(this)">
-<div class="status-pill">Used or redeemed cards will be declined.</div>
-</div>
-<div class="card">
-<div class="section-title">Your Bank Details</div>
-<div class="section-sub">NGN will be sent here</div>
+<div class="status-pill">Used or redeemed cards will be declined.</div></div>
+<div class="card"><div class="section-title">Your Bank Details</div><div class="section-sub">NGN will be sent here</div>
 <label>Your Bank Nigeria</label>
 <div class="bank-wrap"><input id="gcBankSearch" placeholder="Search bank e.g. OPAY" autocomplete="off"><div class="bank-list" id="gcBankList"></div></div>
 <label>Account Number</label>
 <div class="row"><input id="gcAccount" maxlength="10" inputmode="numeric" placeholder="10-digit account number"><button class="verify-btn" id="gcVerifyBtn" onclick="verifyGcAccount()">Verify</button></div>
 <div class="ok-box" id="gcVerifyBox">✓ <span id="gcVerifiedNameText"></span></div><div class="err-box" id="gcVerifyError"></div>
-<label>Account Name</label><input id="gcReceiverName" readonly placeholder="Verify account to see name">
-</div>
-<div class="card">
-<div class="section-title">Your Details</div>
-<div class="section-sub">For receipt and updates</div>
+<label>Account Name</label><input id="gcReceiverName" readonly placeholder="Verify account to see name"></div>
+<div class="card"><div class="section-title">Your Details</div><div class="section-sub">For receipt and updates</div>
 <label>Your Name</label><input id="gcName" placeholder="Full name">
 <label>Your Phone</label><input id="gcPhone" inputmode="tel" placeholder="Phone number">
 <label>Your Email</label><input id="gcEmail" type="email" placeholder="Email address">
-<button class="cta" id="gcSubmitBtn" onclick="submitGiftCard()">Sell Gift Card →</button>
-</div>
+<button class="cta" id="gcSubmitBtn" onclick="submitGiftCard()">Sell Gift Card →</button></div>
 <div class="card" id="gcDoneSection" style="display:none"><div class="ok-box" style="display:block">Gift card submitted<br><span id="gcDoneText" style="font-weight:400"></span></div></div>
 <div class="card"><div class="section-title">Today's Gift Card Rates</div><div id="gcRateList" style="margin-top:8px">Loading...</div></div></div>
-
 <div id="view-track" class="section">
 <div class="page-head"><button class="back-circle" onclick="showTab('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1a2e" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
 <div><h2>History</h2><small>Track your transfers</small></div></div>
-<div class="card">
-<div class="section-title">Track Order</div>
-<div class="section-sub">Enter your order ID to see live status</div>
+<div class="card"><div class="section-title">Track Order</div><div class="section-sub">Enter your order ID to see live status</div>
 <div class="search-row"><input id="trackIdInput" placeholder="e.g. CVA-7K4P9X" style="text-transform:uppercase"><button onclick="trackById()">Track</button></div>
-<div id="trackIdResult"></div>
-</div>
+<div id="trackIdResult"></div></div>
 <div class="filter-row">
 <button id="filter-all" class="active" onclick="setOrderFilter('all')">All</button>
 <button id="filter-transfer" onclick="setOrderFilter('transfer')">Transfers</button>
-<button id="filter-giftcard" onclick="setOrderFilter('giftcard')">Gift Cards</button>
-</div>
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center">
+<button id="filter-giftcard" onclick="setOrderFilter('giftcard')">Gift Cards</button></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
 <div><div class="section-title">Recent Orders</div><div class="section-sub" id="trackHint">Login to see history on any phone.</div></div>
 <button class="refresh-btn" onclick="loadMyOrders()">Refresh</button></div>
-<div id="myOrdersList"></div>
-</div>
+<div id="myOrdersList"></div></div>
 <div class="card" id="trackDetailCard" style="display:none"><div id="trackResult"></div></div>
-<div class="card">
-<div class="section-title">Need Help?</div>
-<div class="section-sub">Our support team is available 24/7</div>
+<div class="card"><div class="section-title">Need Help?</div><div class="section-sub">Our support team is available 24/7</div>
 <div class="support-grid">
 <a class="support-tile" href="https://wa.me/237689352097" target="_blank"><span class="icon">💬</span><b>WhatsApp</b><small>Chat with support</small></a>
-<a class="support-tile" href="mailto:support@cvapay.online"><span class="icon">✉️</span><b>Email</b><small>Send us a message</small></a></div></div></div>
-
-<div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()"><div class="receipt"><div class="sheet-handle"></div>
+<a class="support-tile" href="mailto:support@cvapay.online"><span class="icon">✉️</span><b>Email</b><small>Send us a message</small></a></div></div></div><div class="receipt-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()"><div class="receipt"><div class="sheet-handle"></div>
 <div id="authForm">
 <div style="text-align:center">
 <img src="https://i.postimg.cc/HL887tbJ/----e86669745099.jpg" class="auth-logo" alt="CvaPay">
@@ -435,7 +368,6 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="cta" id="authSubmit" onclick="submitAuth()">Login →</button>
 <div class="muted">By continuing, you agree to our <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('terms')">Terms</button> and <button style="border:0;background:none;color:#0a7a42;font-weight:700" onclick="openLegal('privacy')">Privacy Policy</button>.</div>
 <button class="btn-light" onclick="closeAuth()">Close</button></div>
-
 <div id="authLogged" style="display:none">
 <div class="profile-card">
 <div class="account-avatar" id="authAvatar" onclick="document.getElementById('profileImageInput').click()">C</div>
@@ -456,20 +388,16 @@ input:focus,select:focus{border-color:#00b96f}input[readonly]{background:#f4f6f8
 <button class="btn-light" onclick="closeAuth()">Close</button>
 <div class="muted">CvaPay • PAY • TRANSFER • GROW</div>
 </div></div></div>
-
 <div class="receipt-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()"><div class="receipt"><div class="sheet-handle"></div>
 <div style="text-align:center"><b style="color:#0a7a42;font-size:20px">Transaction Receipt</b><div class="muted" id="receiptDate"></div></div>
 <img id="receiptImagePreview" class="receipt-img">
 <div class="receipt-btns"><button style="background:#00b96f;color:#fff" onclick="shareReceiptImage()">Share Image</button>
 <button style="background:#0a1a2e;color:#fff" onclick="downloadReceiptImage()">Download</button></div>
 <button class="btn-light" onclick="closeReceipt()">Close</button></div></div>
-
 <div class="footer">© 2026 CvaPay<br>Send money to Nigerian bank accounts from 20+ countries. Sell gift cards for NGN.<br>
 24/7 Support: WhatsApp +237 689352097 • support@cvapay.online<br>
 <button onclick="openLegal('terms')">Terms</button> • <button onclick="openLegal('privacy')">Privacy</button> • <button onclick="openLegal('refund')">Refunds</button><br>
-Payments processed via licensed payment partners<br>PAY • TRANSFER • GROW</div>
-
-<script>
+Payments processed via licensed payment partners<br>PAY • TRANSFER • GROW</div><script>
 const CUR_CONFIG={XAF:{min:100,quick:[100,10000,50000,100000],methods:"Pay by Card, Apple Pay"},GHS:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Ghana MoMo, Apple Pay"},RWF:{min:500,quick:[1000,5000,20000,50000],methods:"Pay by Card, Rwanda MoMo"},UGX:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Uganda MoMo"},USD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},GBP:{min:1,quick:[5,10,50,100],methods:"Pay by Card, UK Bank, Apple Pay"},EUR:{min:1,quick:[5,10,50,100],methods:"Pay by Card, EU Bank, Apple Pay"},AED:{min:5,quick:[10,50,100,500],methods:"Pay by Card, Apple Pay"},CAD:{min:1,quick:[5,10,50,100],methods:"Pay by Card, Apple Pay"},KES:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, M-Pesa"},ZAR:{min:10,quick:[50,100,500,1000],methods:"Pay by Card, Bank, 1Voucher"},XOF:{min:100,quick:[1000,10000,50000,100000],methods:"Pay by Card, Mobile Money"},TZS:{min:1000,quick:[5000,20000,50000,100000],methods:"Pay by Card, Mobile Money"},EGP:{min:20,quick:[50,100,500,1000],methods:"Pay by Card"},ZMW:{min:10,quick:[20,50,100,500],methods:"Pay by Card"},INR:{min:50,quick:[100,500,1000,5000],methods:"Pay by Card, Apple Pay"}};
 let CUR=localStorage.getItem('cvapay_currency')||'XAF';if(!CUR_CONFIG[CUR])CUR='XAF';
 let RATE=0,currentOrder=null,verified=false,allBanks=[],selectedBankCode='',selectedBankName='';
@@ -487,8 +415,7 @@ function menuGo(t){closeMenu();showTab(t)}
 function aboutCvaPay(){closeMenu();$('aboutOverlay').classList.add('open')}function closeAbout(){$('aboutOverlay').classList.remove('open')}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 async function installApp(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}
-else alert('To install CvaPay:\n\nAndroid Chrome: tap ⋮ menu → Install app / Add to Home screen\niPhone Safari: tap Share → Add to Home Screen')}
-const LEGAL={
+else alert('To install CvaPay:\n\nAndroid Chrome: tap ⋮ menu → Install app / Add to Home screen\niPhone Safari: tap Share → Add to Home Screen')}const LEGAL={
 terms:{title:'Terms of Service',body:`<h4>1. Service</h4><p>CvaPay allows users to send money to Nigerian bank accounts and sell eligible gift cards. By using CvaPay, you agree to these terms.</p><h4>2. Accurate Information</h4><p>You must provide correct sender, receiver and bank details. CvaPay is not responsible for delays or losses caused by incorrect account details you confirmed.</p><h4>3. Verification</h4><p>We may request identity or transaction information and may delay, decline or cancel a transaction for security, fraud prevention or compliance reasons.</p><h4>4. Gift Cards</h4><p>Only submit gift cards you legally own. Used, stolen, invalid or already redeemed cards will be declined.</p><h4>5. Availability</h4><p>Rates and services may change or be temporarily unavailable due to payment partners, banks or network issues.</p>`},
 privacy:{title:'Privacy Policy',body:`<h4>Information We Collect</h4><p>Name, phone, email, profile photo, receiver bank details, transaction history and gift card information you submit.</p><h4>How We Use It</h4><p>To process transactions, verify accounts, prevent fraud, provide support and improve CvaPay.</p><h4>Sharing</h4><p>We share necessary information with payment and banking partners to complete your transaction. We do not sell your personal information.</p><h4>Your Rights</h4><p>You may request access, correction or deletion of your account information. You can delete your account from My Account in the app.</p><h4>Security</h4><p>We use reasonable technical measures to protect your information. Never share your password or gift card code with anyone outside CvaPay.</p>`},
 refund:{title:'Refund Policy',body:`<h4>Before Payout</h4><p>If payment is received but payout has not been sent and the transaction cannot be completed, you may request a refund review through support.</p><h4>After Payout</h4><p>Once NGN has been sent to the receiver bank account you confirmed, the transaction is final and cannot be reversed by CvaPay.</p><h4>Gift Cards</h4><p>Declined gift cards are not paid. Approved and paid gift card transactions are final.</p><h4>Processing Time</h4><p>Approved refunds are returned through the original payment method where possible. Bank and payment partner timelines may apply.</p>`},
@@ -514,8 +441,7 @@ $('trackHint').textContent='Showing orders saved to your account.';
 }else{$('drawerName').textContent='Welcome to CvaPay';$('drawerSub').textContent='Login to save your orders';
 $('menuAuthText').textContent='Login / Sign Up';$('menuLogout').style.display='none'}}
 async function refreshMe(){if(!currentUser)return;try{const d=await(await fetch('/auth/me',{headers:authHeaders()})).json();
-if(d.success){currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));applyUser()}}catch(e){}}
-function openAuth(){$('authOverlay').classList.add('open');$('authForm').style.display=currentUser?'none':'block';$('authLogged').style.display=currentUser?'block':'none';
+if(d.success){currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));applyUser()}}catch(e){}}function openAuth(){$('authOverlay').classList.add('open');$('authForm').style.display=currentUser?'none':'block';$('authLogged').style.display=currentUser?'block':'none';
 if(currentUser){$('authAvatar').innerHTML=avatarHtml();$('authNameText').textContent=currentUser.name;$('authSubText').textContent=currentUser.phoneEmail;$('removePhotoBtn').style.display=currentUser.profileImage?'flex':'none'}
 else setAuthMode(authMode)}
 function closeAuth(){$('authOverlay').classList.remove('open')}
@@ -549,8 +475,7 @@ async function resendCode(){if(!pendingAuth||authForgotStep)return;const btn=$('
 try{const d=await(await fetch('/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingAuth)})).json();
 if(!d.success)throw new Error(d.error);alert('A new verification code has been sent to your email.')}
 catch(e){$('authError').textContent=e.message;$('authError').style.display='block'}
-btn.disabled=false;btn.textContent='Resend Code'}
-async function submitAuth(){
+btn.disabled=false;btn.textContent='Resend Code'}async function submitAuth(){
 const err=$('authError');err.style.display='none';const btn=$('authSubmit');
 try{
 if(authForgotStep===1){
@@ -589,8 +514,7 @@ currentUser=d.user;localStorage.setItem('cvapay_user',JSON.stringify(d.user));lo
 applyUser();closeAuth();alert('Welcome back '+d.user.name);showTab('home');loadMyOrders();
 }catch(e){err.textContent=e.message;err.style.display='block'}
 finally{btn.disabled=false;btn.textContent=authForgotStep===1?'Reset Password →':authAwaitingCode?'Verify Code & Create Account →':(authMode==='signup'?'Create Account →':'Login →')}}
-function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth();showTab('home')}
-function handleProfileImage(input){const file=input.files[0];if(!file)return;const img=new Image();
+function logout(){currentUser=null;localStorage.removeItem('cvapay_user');localStorage.removeItem('cvapay_token');applyUser();closeAuth();showTab('home')}function handleProfileImage(input){const file=input.files[0];if(!file)return;const img=new Image();
 img.onload=async function(){const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
 const side=Math.min(img.width,img.height);canvas.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
 try{const r=await fetch('/auth/profile-image',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({profileImage:canvas.toDataURL('image/jpeg',.82)})});
@@ -624,8 +548,7 @@ async function loadBanks(){try{allBanks=await(await fetch('/banks-ng')).json()||
 setupBank('bankSearch','bankList',(code,name)=>{selectedBankCode=code;selectedBankName=name;verified=false;$('verifyBox').style.display='none';$('receiverName').value='';$('receiverAccount').readOnly=false;$('saveBeneficiaryBtn').style.display='none';
 if(code){$('bankSelectedName').textContent=name;$('bankSelected').style.display='block'}else $('bankSelected').style.display='none'});
 setupBank('gcBankSearch','gcBankList',(code,name)=>{gcSelectedBankCode=code;gcSelectedBankName=name;gcVerified=false;$('gcVerifyBox').style.display='none';$('gcReceiverName').value='';$('gcAccount').readOnly=false})}
-async function resolveBank(acc,code){const d=await(await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc,account_bank:code})})).json();if(!d.success)throw new Error(d.error||'Not found');return d.account_name}
-async function verifyAccount(){const acc=$('receiverAccount').value.trim();$('verifyError').style.display='none';
+async function resolveBank(acc,code){const d=await(await fetch('/resolve-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_number:acc,account_bank:code})})).json();if(!d.success)throw new Error(d.error||'Not found');return d.account_name}async function verifyAccount(){const acc=$('receiverAccount').value.trim();$('verifyError').style.display='none';
 if(!selectedBankCode)return alert('Search and select bank first');if(acc.length!==10)return alert('Enter 10 digits');
 const btn=$('verifyBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
 try{const name=await resolveBank(acc,selectedBankCode);verified=true;$('receiverName').value=name;$('verifiedNameText').textContent=titleCase(name);$('verifyBox').style.display='block';$('receiverAccount').readOnly=true;$('saveBeneficiaryBtn').style.display='block'}
@@ -665,8 +588,7 @@ $('payOrderId').textContent=currentOrder.id;$('payOrderSummary').textContent=cur
 $('payAmountLabel2').textContent=Number(amt).toLocaleString()+' '+CUR;$('payAmountBig').textContent=Number(amt).toLocaleString()+' '+CUR;
 $('payReceiveBig').textContent=currentOrder.amountNGN.toLocaleString()+' NGN';$('payRef').textContent=currentOrder.id;
 $('paidSection').style.display='none';$('paySection').style.display='block';$('paySection').scrollIntoView({behavior:'smooth'});
-}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue to Payment →'}
-async function payWithCard(){if(!currentOrder)return alert('Create order first');
+}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Continue to Payment →'}async function payWithCard(){if(!currentOrder)return alert('Create order first');
 if(typeof FlutterwaveCheckout!=='function')return alert('Payment loading, try again');
 const btn=$('payBtn'),msg=$('payMsg');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Opening...';
 try{const d=await(await fetch('/pay-card/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:currentOrder.id,payerEmail:$('senderEmail').value.trim(),payerName:$('senderName').value.trim(),payerPhone:$('senderPhone').value.trim()})})).json();
@@ -710,8 +632,7 @@ if(!d.success)throw new Error(d.error);saveMyOrder(d.order);
 $('gcDoneText').textContent=d.order.id+' submitted. You will get '+d.order.amountNGN.toLocaleString()+' NGN after approval.';
 $('gcDoneSection').style.display='block';$('gcDoneSection').scrollIntoView({behavior:'smooth'});
 $('gcCode').value='';gcImageData='';$('gcImagePreview').style.display='none';checkForUpdates();
-}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Sell Gift Card →'}
-function getMyOrders(){try{return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]')}catch(e){return[]}}
+}catch(e){alert(e.message)}btn.disabled=false;btn.textContent='Sell Gift Card →'}function getMyOrders(){try{return JSON.parse(localStorage.getItem('cvapay_my_orders')||'[]')}catch(e){return[]}}
 function saveMyOrders(l){localStorage.setItem('cvapay_my_orders',JSON.stringify(l.slice(0,50)))}
 let lastNotified={};try{lastNotified=JSON.parse(localStorage.getItem('cvapay_last_status')||'{}')}catch(e){}
 function saveMyOrder(o){const l=getMyOrders();if(!l.find(x=>x.id===o.id)){l.unshift({id:o.id,type:o.type||'transfer',cardBrand:o.cardBrand||'',currency:o.currency||'XAF',amountSend:o.amountSend||o.amountXAF,amountXAF:o.amountXAF,amountNGN:o.amountNGN,receiverName:o.receiverName,createdAt:o.createdAt||new Date().toISOString(),paidAt:o.paidAt||null,lastStatus:o.status});saveMyOrders(l);lastNotified[o.id]=o.status;localStorage.setItem('cvapay_last_status',JSON.stringify(lastNotified))}}
@@ -746,8 +667,7 @@ box.innerHTML=html||`<div class="empty-state"><div class="empty-icon"><svg width
 async function trackById(){const id=$('trackIdInput').value.trim().toUpperCase();if(!id)return alert('Enter order ID');
 $('trackIdResult').innerHTML='<div class="muted">Checking...</div>';
 try{const o=await fetchOrderFresh(id);$('trackIdResult').innerHTML='';openTrack(o.id)}
-catch(e){$('trackIdResult').innerHTML='<div class="err-box" style="display:block">Order not found. Check the ID and try again.</div>'}}
-let trackTimer=null,currentTrackId=null;
+catch(e){$('trackIdResult').innerHTML='<div class="err-box" style="display:block">Order not found. Check the ID and try again.</div>'}}let trackTimer=null,currentTrackId=null;
 async function openTrack(id){currentTrackId=id;showTab('track');$('trackDetailCard').style.display='block';
 await refreshTrackDetail(id);if(trackTimer)clearInterval(trackTimer);
 trackTimer=setInterval(()=>{if(currentTrackId)refreshTrackDetail(currentTrackId)},5000);
