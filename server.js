@@ -51,12 +51,13 @@ function makeId(prefix){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=
 function signUser(u){return jwt.sign({phoneEmail:u.phoneEmail,name:u.name},JWT_SECRET,{expiresIn:'30d'})}
 function authUser(req){try{const t=(req.headers.authorization||'').replace('Bearer ','');return t?jwt.verify(t,JWT_SECRET):null}catch(e){return null}}
 function safeOrder(o){const s={...o};delete s.cardCode;delete s.cardImage;return s}
-function ensureBonus(u){if(!u.bonus)u.bonus={available:0,pending:0,totalEarned:0,totalUsed:0,history:[],notifications:[]};u.bonus.history=u.bonus.history||[];u.bonus.notifications=u.bonus.notifications||[];return u.bonus}
+function ensureBonus(u){if(!u.bonus||typeof u.bonus!=='object')u.bonus={};const b=u.bonus;b.available=Number(b.available)||0;b.pending=Number(b.pending)||0;b.totalEarned=Number(b.totalEarned)||0;b.totalUsed=Number(b.totalUsed)||0;b.history=Array.isArray(b.history)?b.history:[];b.notifications=Array.isArray(b.notifications)?b.notifications:[];return b}
+function repairBonusFromHistory(u){ensureBonus(u);users.filter(x=>x.referredBy===u.phoneEmail).forEach(f=>{ensureBonus(f);const fb=f.bonus.history.find(h=>h.type==='friend_bonus');if(fb&&!u.bonus.history.find(h=>h.type==='referrer_bonus'&&h.orderId===fb.orderId)){addBonusHistory(u,'referrer_bonus',REFERRER_BONUS,'available',fb.orderId,'Your referral completed a first transaction');addNotification(u,'Referral bonus earned',`₦${REFERRER_BONUS} bonus added to your CvaPay wallet.`)}});if(u.bonus.history.length){const earned=u.bonus.history.filter(h=>h.type==='friend_bonus'||h.type==='referrer_bonus').reduce((s,h)=>s+Number(h.amount||0),0);const available=u.bonus.history.reduce((s,h)=>s+Number(h.amount||0),0);u.bonus.totalEarned=earned;u.bonus.available=Math.max(0,available)}}
 function makeReferralCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];const code='CVA-'+c;return users.find(u=>u.referralCode===code)?makeReferralCode():code}
 function ensureReferralCode(u){ensureBonus(u);if(!u.referralCode)u.referralCode=makeReferralCode();return u.referralCode}
 function addNotification(u,title,message){ensureBonus(u);u.bonus.notifications.unshift({id:Date.now()+Math.random(),title,message,read:false,createdAt:new Date().toISOString()});u.bonus.notifications=u.bonus.notifications.slice(0,50)}
 function addBonusHistory(u,type,amount,status,orderId,description){ensureBonus(u);u.bonus.history.unshift({id:Date.now()+Math.random(),type,amount,status,orderId:orderId||'',description,createdAt:new Date().toISOString()})}
-function publicUser(u){ensureReferralCode(u);return{name:u.name,phoneEmail:u.phoneEmail,profileImage:u.profileImage||'',referralCode:u.referralCode,referralLink:'https://cvapay.online/?ref='+u.referralCode,bonusAvailable:u.bonus.available,bonusPending:u.bonus.pending,unreadNotifications:u.bonus.notifications.filter(n=>!n.read).length}}
+function publicUser(u){ensureReferralCode(u);const isEmail=String(u.phoneEmail||'').includes('@');return{name:u.name,phoneEmail:u.phoneEmail,email:isEmail?u.phoneEmail:'',phone:isEmail?'':u.phoneEmail,profileImage:u.profileImage||'',photo:u.profileImage||'',referralCode:u.referralCode,referralLink:'https://cvapay.online/?ref='+u.referralCode,bonusAvailable:u.bonus.available,bonusPending:u.bonus.pending,unreadNotifications:u.bonus.notifications.filter(n=>!n.read).length}}
 function maskAccount(a){a=String(a||'');return a.length>4?'******'+a.slice(-4):a}
 
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}}):null;
@@ -72,7 +73,7 @@ await pool.query(`alter table app_users add column if not exists bonus jsonb def
 const o=await pool.query(`select data from app_orders order by created_at asc`);orders=o.rows.map(r=>r.data);
 const u=await pool.query(`select phone_email,name,password,profile_image,beneficiaries,referral_code,referred_by,bonus from app_users`);
 users=u.rows.map(r=>({phoneEmail:r.phone_email,name:r.name,password:r.password,profileImage:r.profile_image||'',beneficiaries:r.beneficiaries||[],referralCode:r.referral_code||'',referredBy:r.referred_by||'',bonus:r.bonus||{}}));
-for(const user of users){ensureReferralCode(user);await saveUser(user)}
+for(const user of users){ensureReferralCode(user);repairBonusFromHistory(user);await saveUser(user)}
 console.log(`[DB] orders=${orders.length} users=${users.length}`);
 }catch(e){console.log('[DB LOAD]',e.message)}}
 setInterval(()=>orders.forEach(saveOrder),30000);
@@ -270,7 +271,7 @@ if(!u)return res.status(400).json({error:"Wrong phone/email or password"});
 const ok=u.password.startsWith('$2')?await bcrypt.compare(password,u.password):u.password===password;
 if(!ok)return res.status(400).json({error:"Wrong phone/email or password"});
 if(!u.password.startsWith('$2'))u.password=await bcrypt.hash(password,10);
-ensureReferralCode(u);await saveUser(u);
+ensureReferralCode(u);repairBonusFromHistory(u);await saveUser(u);
 res.json({success:true,token:signUser(u),user:publicUser(u)})});
 app.post('/auth/forgot',rateLimit(10),async(req,res)=>{
 const phoneEmail=(req.body.phoneEmail||"").trim().toLowerCase();
@@ -295,16 +296,19 @@ u.password=await bcrypt.hash(password,10);await saveUser(u);delete resetOtps[pho
 res.json({success:true,message:"Password changed. Please login."})});
 app.get('/auth/me',async(req,res)=>{const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
-ensureReferralCode(u);await saveUser(u);
+ensureReferralCode(u);repairBonusFromHistory(u);await saveUser(u);
 res.json({success:true,user:publicUser(u)})});
-app.post('/auth/profile-image',async(req,res)=>{
+async function profileImageHandler(req,res){
 const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
-const img=String(req.body.profileImage||'');
+const img=String(req.body.profileImage||req.body.photo||req.body.image||'');
 if(img&&img.indexOf(';base64,')<0)return res.status(400).json({error:"Invalid image"});
-if(img.length>700000)return res.status(400).json({error:"Image too large"});
+if(img.length>2000000)return res.status(400).json({error:"Image too large"});
 u.profileImage=img;await saveUser(u);
-res.json({success:true,user:publicUser(u)})});
+res.json({success:true,user:publicUser(u)})}
+app.post('/auth/profile-image',profileImageHandler);
+app.patch('/auth/profile',profileImageHandler);
+app.post('/auth/profile',profileImageHandler);
 app.delete('/auth/account',async(req,res)=>{
 const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const idx=users.findIndex(x=>x.phoneEmail===a.phoneEmail);
@@ -318,7 +322,7 @@ res.json({success:true,message:"Account deleted"})});
 app.get('/referrals/me',async(req,res)=>{
 const a=authUser(req);if(!a)return res.status(401).json({error:"Login first"});
 const u=users.find(x=>x.phoneEmail===a.phoneEmail);if(!u)return res.status(404).json({error:"Account not found"});
-ensureReferralCode(u);await saveUser(u);
+ensureReferralCode(u);repairBonusFromHistory(u);await saveUser(u);
 const myReferrals=users.filter(x=>x.referredBy===u.phoneEmail).map(x=>{
 ensureBonus(x);
 const completed=x.bonus.history.some(h=>h.type==='friend_bonus');
