@@ -916,7 +916,60 @@ if(el&&currentUser){e.preventDefault();e.stopPropagation();picker.click()}
 },true);
 }
 setTimeout(function(){applyUser()},500);
-setInterval(function(){if(currentUser)applyUser()},3000);function logout(){
+setInterval(function(){if(currentUser)applyUser()},3000);function findNum(obj,words){
+if(!obj||typeof obj!=='object')return null;
+for(const k in obj){
+const key=k.toLowerCase();
+if(words.some(w=>key.indexOf(w)>-1)&&typeof obj[k]==='number')return obj[k];
+}
+for(const k in obj){
+const v=findNum(obj[k],words);
+if(v!==null)return v;
+}
+return null;
+}
+function setMoneyNear(label,value){
+document.querySelectorAll('div,span,p').forEach(el=>{
+if(el.children.length||el.textContent.trim()!==label)return;
+const box=el.parentElement;
+if(!box)return;
+box.querySelectorAll('div,span,p,b,strong').forEach(x=>{
+if(!x.children.length&&/^₦[\d,]+$/.test(x.textContent.trim()))x.textContent='₦'+Number(value||0).toLocaleString();
+});
+});
+}
+async function loadRewardsData(){
+if(!currentUser)return;
+const token=localStorage.getItem('cvapay_token')||'';
+const paths=['/rewards','/referrals','/auth/rewards','/wallet/rewards','/rewards/me'];
+let data=null;
+for(const p of paths){
+try{
+const res=await fetch(p,{headers:{'Authorization':'Bearer '+token}});
+if(res.ok){data=await res.json();break}
+}catch(e){}
+}
+if(!data)return;
+console.log('REWARDS DATA',data);
+const bonus=findNum(data,['bonusbalance','bonus_balance','bonuswallet','bonus_wallet','walletbalance','balance']);
+const pending=findNum(data,['pending']);
+const earned=findNum(data,['totalearned','total_earned','earned','totalbonus','total_bonus']);
+const joined=findNum(data,['friendsjoined','friends_joined','joined','totalreferrals','referralcount']);
+const completed=findNum(data,['completed']);
+if(bonus!==null){
+if($('bonusBalance'))$('bonusBalance').textContent='₦'+Number(bonus).toLocaleString();
+document.querySelectorAll('div,span,p,h1,h2').forEach(el=>{
+if(!el.children.length&&el.textContent.trim()==='₦0'&&el.parentElement&&el.parentElement.textContent.indexOf('BONUS WALLET')>-1)el.textContent='₦'+Number(bonus).toLocaleString();
+});
+}
+if(pending!==null)setMoneyNear('Pending',pending);
+if(earned!==null)setMoneyNear('Total Earned',earned);
+if($('pendingBonus')&&pending!==null)$('pendingBonus').textContent='₦'+Number(pending).toLocaleString();
+if($('totalEarned')&&earned!==null)$('totalEarned').textContent='₦'+Number(earned).toLocaleString();
+if($('friendsJoined')&&joined!==null)$('friendsJoined').textContent=joined;
+if($('completedReferrals')&&completed!==null)$('completedReferrals').textContent=completed;
+}
+setTimeout(function(){loadRewardsData()},1000);function logout(){
   localStorage.removeItem('cvapay_token');
   localStorage.removeItem('cvapay_user');
   currentUser=null;closeMenu();applyUser();showTab('send');
