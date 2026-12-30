@@ -826,7 +826,39 @@ localStorage.removeItem('cvapay_token');
 localStorage.removeItem('cvapay_user');
 currentUser=null;authMode='login';authAwaitingCode=false;authForgotStep=0;
 closeMenu();closeAuth();applyUser();updateAuthUI();
-}function logout(){
+}function userPhoto(){
+if(!currentUser)return '';
+return currentUser.photo||currentUser.photoUrl||currentUser.profilePicture||currentUser.profile_picture||currentUser.avatar||currentUser.avatarUrl||currentUser.image||'';
+}
+function applyUser(){
+if(!currentUser){
+try{currentUser=JSON.parse(localStorage.getItem('cvapay_user')||'null')}catch(e){}
+}
+const loggedIn=!!currentUser;
+const first=loggedIn?String(currentUser.name||'').trim().split(' ')[0]:'';
+document.querySelectorAll('.auth-only').forEach(el=>el.style.display=loggedIn?'':'none');
+document.querySelectorAll('.guest-only').forEach(el=>el.style.display=loggedIn?'none':'');
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;
+while(node=walker.nextNode()){
+const t=node.nodeValue.trim();
+if(t==='Hello, Welcome'||t==='Hello Welcome')node.nodeValue=loggedIn?'Hello, '+first:'Hello, Welcome';
+else if(/^Hello,\s/.test(t)&&loggedIn)node.nodeValue='Hello, '+first;
+else if(t==='Welcome to CvaPay')node.nodeValue=loggedIn?'Welcome, '+first:'Welcome to CvaPay';
+else if(t==='Login to see your orders'||t==='Login to see your order')node.nodeValue=loggedIn?'Your orders':'Login to see your orders';
+else if(t==='Login to manage your transfers'&&loggedIn)node.nodeValue=currentUser.email||formatPhone(currentUser.phone||'');
+}
+if($('drawerName'))$('drawerName').textContent=loggedIn?currentUser.name:'Welcome to CvaPay';
+if($('drawerEmail'))$('drawerEmail').textContent=loggedIn?(currentUser.email||formatPhone(currentUser.phone||'')):'Login to manage your transfers';
+const photo=userPhoto();
+const initial=loggedIn&&first?first[0].toUpperCase():'👤';
+document.querySelectorAll('[id*="avatar" i],[class*="avatar" i],[id*="profilePic" i],[class*="profile-pic" i]').forEach(el=>{
+if(el.tagName==='IMG'){if(photo)el.src=photo;return}
+el.innerHTML=photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':initial;
+});
+}
+setTimeout(function(){applyUser()},500);
+setInterval(function(){if(currentUser)applyUser()},3000);function logout(){
   localStorage.removeItem('cvapay_token');
   localStorage.removeItem('cvapay_user');
   currentUser=null;closeMenu();applyUser();showTab('send');
